@@ -82,6 +82,9 @@
     activeRecipeId: null,
     activeServings: 1,
     activeRecipeBatch: null,
+    activeRecipeSlot: null,
+    activeRecipeDraft: null,
+    activeSwapIngIdx: null,
     planShopExpanded: true,
     draftPeople: [],
     fridge: {
@@ -235,6 +238,9 @@
     var el = document.getElementById(id);
     if (el) el.hidden = true;
     if (id === 'modal-recipe') {
+      state.activeRecipeDraft = null;
+      state.activeSwapIngIdx = null;
+      state.activeRecipeSlot = null;
       releaseWakeLock();
     }
   }
@@ -1079,7 +1085,7 @@
   }
 
   // ==================== RENDER: RECIPE MODAL ====================
-  function openRecipeModal(recipeId, batchContext, dayIdx) {
+  function openRecipeModal(recipeId, batchContext, dayIdx, slotAttr) {
     var recipeMap = getRecipeMap();
     var recipe = recipeMap[recipeId];
     if (!recipe) return;
@@ -1090,6 +1096,9 @@
 
     state.activeRecipeId = recipeId;
     state.activeRecipeDayIdx = modalDayIdx;
+    state.activeRecipeSlot = slotAttr || null;
+    state.activeRecipeDraft = null;
+    state.activeSwapIngIdx = null;
     state.activeRecipeBatch = batchContext && (batchContext.isBatch || (batchContext.mealsPerDay || 1) > 1)
       ? batchContext
       : null;
@@ -1106,9 +1115,22 @@
     openModal('modal-recipe');
   }
 
+  function saveAdaptedRecipeDraft() {
+    if (!state.activeRecipeDraft) return null;
+    var saved = Object.assign({}, state.activeRecipeDraft, {
+      id: 'custom_sub_' + Date.now()
+    });
+    delete saved._substitutions;
+    state.customRecipes.unshift(saved);
+    saveJson(STORAGE_KEYS.customRecipes, state.customRecipes);
+    renderRecipes();
+    return saved;
+  }
+
   function renderRecipeModalBody() {
     var recipeMap = getRecipeMap();
-    var recipe = recipeMap[state.activeRecipeId];
+    var baseRecipe = recipeMap[state.activeRecipeId];
+    var recipe = state.activeRecipeDraft || baseRecipe;
     if (!recipe) return;
     var mult = state.activeServings;
     var peopleList = state.prefs.people || [];
@@ -1139,14 +1161,47 @@
       return '<option value="' + s.id + '"' + sel + '>' + s.label + '</option>';
     }).join('');
 
-    var ingsHtml = (recipe.ingredients || []).map(function (ing) {
+    var hasAnySubstitutable = false;
+    var ingsHtml = (recipe.ingredients || []).map(function (ing, idx) {
       var amtStr = ing.amount > 0 && ing.unit !== 'по вкусу'
         ? formatNum(ing.amount * mult) + ' ' + ing.unit
         : 'по вкусу';
+      var subs = (RecipeGenerator && RecipeGenerator.getIngredientSubstitutes)
+        ? RecipeGenerator.getIngredientSubstitutes(ing, state.prefs.excludedIngredients)
+        : [];
+      if (subs.length > 0) hasAnySubstitutable = true;
+      var isPickerOpen = state.activeSwapIngIdx === idx;
+      var swapBtnHtml = subs.length > 0
+        ? '<button type="button" class="ing-swap-btn' + (isPickerOpen ? ' ing-swap-btn--active' : '') + '" data-open-ing-swap="' + idx + '" title="Заменить продукт" aria-label="Заменить ' + escapeHtml(ing.name) + '">⇄</button>'
+        : '';
+      var pickerHtml = '';
+      if (isPickerOpen) {
+        var chipsHtml = subs.map(function (sub) {
+          return '<button type="button" class="ing-swap-chip" data-pick-ing-sub="' + escapeHtml(sub.key) + '" data-swap-idx="' + idx + '">' + escapeHtml(sub.name) + '</button>';
+        }).join('');
+        pickerHtml =
+          '<div class="ing-swap-picker">' +
+            '<div class="ing-swap-picker__head">' +
+              '<span>Заменить «' + escapeHtml(ing.name) + '» на:</span>' +
+              '<button type="button" class="ing-swap-picker__close" data-close-ing-swap aria-label="Закрыть выбор замены">✕</button>' +
+            '</div>' +
+            '<div class="ing-swap-chips">' + chipsHtml + '</div>' +
+            '<div class="ing-swap-custom">' +
+              '<input type="text" id="custom-ing-swap-input" class="text-input" placeholder="Или введите свой (напр. треска)" maxlength="40" />' +
+              '<button type="button" class="btn btn--soft btn--sm" data-apply-custom-sub="' + idx + '">Ок</button>' +
+            '</div>' +
+          '</div>';
+      }
       return (
-        '<li>' +
-          '<label><input type="checkbox" /> <span>' + escapeHtml(ing.name) + '</span></label>' +
-          '<strong>' + escapeHtml(amtStr) + '</strong>' +
+        '<li class="detail-ing-item">' +
+          '<div class="detail-ing-main">' +
+            '<label><input type="checkbox" /> <span>' + escapeHtml(ing.name) + '</span></label>' +
+            '<div class="detail-ing-right">' +
+              '<strong>' + escapeHtml(amtStr) + '</strong>' +
+              swapBtnHtml +
+            '</div>' +
+          '</div>' +
+          pickerHtml +
         '</li>'
       );
     }).join('');
@@ -1260,6 +1315,24 @@
         '<button type="button" class="cook-btn" id="btn-cook-timer-reset" hidden title="Сбросить таймер">✕</button>' +
       '</div>';
 
+    var adaptBannerHtml = '';
+    if (state.activeRecipeDraft) {
+      var subsSummary = (state.activeRecipeDraft._substitutions || []).map(function (s) {
+        return escapeHtml(s.from) + ' → ' + escapeHtml(s.to);
+      }).join(', ');
+      var adaptButtons = state.activeRecipeSlot
+        ? '<button type="button" class="btn btn--primary btn--sm" id="btn-adapt-apply-plan">✅ Применить в плане</button>' +
+          '<button type="button" class="btn btn--soft btn--sm" id="btn-adapt-save-only">💾 В сборник</button>' +
+          '<button type="button" class="btn btn--soft btn--sm" id="btn-adapt-reset">↩ Сбросить</button>'
+        : '<button type="button" class="btn btn--primary btn--sm" id="btn-adapt-save-only">💾 Сохранить в сборник</button>' +
+          '<button type="button" class="btn btn--soft btn--sm" id="btn-adapt-reset">↩ Сбросить</button>';
+      adaptBannerHtml =
+        '<div class="adapt-banner">' +
+          '<div class="adapt-banner__title">✨ Рецепт адаптирован: ' + subsSummary + '</div>' +
+          '<div class="adapt-banner__actions">' + adaptButtons + '</div>' +
+        '</div>';
+    }
+
     var body = document.getElementById('modal-recipe-body');
     body.innerHTML =
       '<div class="detail-hero" style="background:linear-gradient(135deg,' + grad[0] + ',' + grad[1] + ')">' +
@@ -1272,6 +1345,7 @@
       '</div>' +
 
       (plateBadges ? '<div class="detail-plates">' + plateBadges + '</div>' : '') +
+      adaptBannerHtml +
       prepBannerHtml +
       cookToolbarHtml +
 
@@ -1293,7 +1367,9 @@
         '<div class="detail-kbju__item"><span class="detail-kbju__num">' + formatNum(recipe.carbs * mult) + ' г</span><span class="detail-kbju__lbl">Углеводы</span></div>' +
       '</div>' +
 
-      '<h3 class="detail-section-title">Ингредиенты (на ' + formatNum(mult) + ' порц.)</h3>' +
+      '<h3 class="detail-section-title">Ингредиенты (на ' + formatNum(mult) + ' порц.)' +
+        (hasAnySubstitutable ? '<span class="detail-section-hint">Нажмите ⇄ чтобы заменить продукт</span>' : '') +
+      '</h3>' +
       '<ul class="detail-ingredients">' + ingsHtml + '</ul>' +
 
       '<h3 class="detail-section-title">Приготовление</h3>' +
@@ -2355,7 +2431,7 @@
         if (dayAttr !== null && slotAttr) {
           batchCtx = Planner.getSlotBatchInfo(state.plan, dayIdxNum, slotAttr);
         }
-        openRecipeModal(rId, batchCtx, dayIdxNum);
+        openRecipeModal(rId, batchCtx, dayIdxNum, slotAttr);
       }
     });
 
@@ -2473,6 +2549,99 @@
     });
 
     document.getElementById('modal-recipe-body').addEventListener('click', function (e) {
+      var openSwapBtn = e.target.closest('[data-open-ing-swap]');
+      if (openSwapBtn) {
+        var openIdx = Number(openSwapBtn.getAttribute('data-open-ing-swap'));
+        state.activeSwapIngIdx = state.activeSwapIngIdx === openIdx ? null : openIdx;
+        renderRecipeModalBody();
+        return;
+      }
+      if (e.target.closest('[data-close-ing-swap]')) {
+        state.activeSwapIngIdx = null;
+        renderRecipeModalBody();
+        return;
+      }
+      var pickSubBtn = e.target.closest('[data-pick-ing-sub]');
+      if (pickSubBtn && RecipeGenerator && RecipeGenerator.substituteIngredientInRecipe) {
+        var subIdx = Number(pickSubBtn.getAttribute('data-swap-idx'));
+        var subKey = pickSubBtn.getAttribute('data-pick-ing-sub');
+        var curRec = state.activeRecipeDraft || getRecipeMap()[state.activeRecipeId];
+        var oldIngName = curRec && curRec.ingredients && curRec.ingredients[subIdx] ? curRec.ingredients[subIdx].name : '';
+        var adapted = RecipeGenerator.substituteIngredientInRecipe(curRec, subIdx, subKey);
+        var newIngName = adapted && adapted.ingredients && adapted.ingredients[subIdx] ? adapted.ingredients[subIdx].name : '';
+        state.activeRecipeDraft = adapted;
+        state.activeSwapIngIdx = null;
+        renderRecipeModalBody();
+        showToast('Заменено: ' + oldIngName + ' → ' + newIngName);
+        return;
+      }
+      var applyCustomBtn = e.target.closest('[data-apply-custom-sub]');
+      if (applyCustomBtn && RecipeGenerator && RecipeGenerator.substituteIngredientInRecipe) {
+        var customIdx = Number(applyCustomBtn.getAttribute('data-apply-custom-sub'));
+        var customInp = document.getElementById('custom-ing-swap-input');
+        var customVal = customInp ? customInp.value.trim() : '';
+        if (!customVal) {
+          showToast('Введите название продукта для замены');
+          return;
+        }
+        var curRecC = state.activeRecipeDraft || getRecipeMap()[state.activeRecipeId];
+        var oldIngC = curRecC && curRecC.ingredients && curRecC.ingredients[customIdx] ? curRecC.ingredients[customIdx].name : '';
+        var adaptedC = RecipeGenerator.substituteIngredientInRecipe(curRecC, customIdx, customVal);
+        var newIngC = adaptedC && adaptedC.ingredients && adaptedC.ingredients[customIdx] ? adaptedC.ingredients[customIdx].name : customVal;
+        state.activeRecipeDraft = adaptedC;
+        state.activeSwapIngIdx = null;
+        renderRecipeModalBody();
+        showToast('Заменено: ' + oldIngC + ' → ' + newIngC);
+        return;
+      }
+      if (e.target.id === 'btn-adapt-reset') {
+        state.activeRecipeDraft = null;
+        state.activeSwapIngIdx = null;
+        renderRecipeModalBody();
+        showToast('Возвращен исходный рецепт');
+        return;
+      }
+      if (e.target.id === 'btn-adapt-save-only') {
+        var savedOnly = saveAdaptedRecipeDraft();
+        if (!savedOnly) return;
+        state.activeRecipeId = savedOnly.id;
+        state.activeRecipeDraft = null;
+        state.activeSwapIngIdx = null;
+        renderRecipeModalBody();
+        showToast('Адаптированный рецепт сохранен в сборник! 💾');
+        return;
+      }
+      if (e.target.id === 'btn-adapt-apply-plan') {
+        var savedPlanRec = saveAdaptedRecipeDraft();
+        if (!savedPlanRec) return;
+        var targetSlot = state.activeRecipeSlot || 'lunch';
+        var startD = (state.activeRecipeBatch && state.activeRecipeBatch.isBatch)
+          ? state.activeRecipeBatch.startDay
+          : state.activeRecipeDayIdx;
+        var endD = (state.activeRecipeBatch && state.activeRecipeBatch.isBatch)
+          ? state.activeRecipeBatch.endDay
+          : state.activeRecipeDayIdx;
+        for (var ad = startD; ad <= endD; ad++) {
+          state.plan = Planner.setMeal(state.plan, ad, targetSlot, savedPlanRec.id);
+          if (targetSlot === 'lunch_dinner') {
+            delete state.eatenMeals[ad + ':lunch'];
+            delete state.eatenMeals[ad + ':dinner'];
+          } else {
+            delete state.eatenMeals[ad + ':' + targetSlot];
+          }
+        }
+        saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
+        saveJson(STORAGE_KEYS.plan, state.plan);
+        state.activeRecipeId = savedPlanRec.id;
+        state.activeRecipeDraft = null;
+        state.activeSwapIngIdx = null;
+        renderPlan();
+        if (state.tab === 'shopping') renderShopping();
+        renderRecipeModalBody();
+        showToast('Рецепт обновлен в плане и списке покупок! ✅');
+        return;
+      }
+
       var presetBtn = e.target.closest('[data-preset-servings]');
       if (presetBtn) {
         state.activeServings = Number(presetBtn.getAttribute('data-preset-servings')) || 1;
@@ -2482,7 +2651,7 @@
       if (e.target.id === 'btn-wake-lock') {
         toggleWakeLock();
       } else if (e.target.id === 'btn-cook-timer') {
-        var rObj = getRecipeMap()[state.activeRecipeId];
+        var rObj = state.activeRecipeDraft || getRecipeMap()[state.activeRecipeId];
         var dMin = Number(e.target.getAttribute('data-default-min')) || (rObj && rObj.timeMin) || 10;
         startOrToggleRecipeTimer(dMin, rObj ? rObj.title : 'Готовка');
       } else if (e.target.id === 'btn-cook-timer-reset') {
@@ -2499,7 +2668,16 @@
       } else if (e.target.id === 'btn-assign-meal') {
         var dayIdx = Number(document.getElementById('assign-day-select').value);
         var slot = document.getElementById('assign-slot-select').value;
-        state.plan = Planner.setMeal(state.plan, dayIdx, slot, state.activeRecipeId);
+        var assignRecipeId = state.activeRecipeId;
+        if (state.activeRecipeDraft) {
+          var savedAssign = saveAdaptedRecipeDraft();
+          if (savedAssign) {
+            assignRecipeId = savedAssign.id;
+            state.activeRecipeId = savedAssign.id;
+            state.activeRecipeDraft = null;
+          }
+        }
+        state.plan = Planner.setMeal(state.plan, dayIdx, slot, assignRecipeId);
         if (slot === 'lunch_dinner') {
           delete state.eatenMeals[dayIdx + ':lunch'];
           delete state.eatenMeals[dayIdx + ':dinner'];
@@ -2512,6 +2690,14 @@
         renderPlan();
         closeModal('modal-recipe');
         showToast('Блюдо добавлено в ' + PPApp.DAYS[dayIdx].label.toLowerCase());
+      }
+    });
+
+    document.getElementById('modal-recipe-body').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target && e.target.id === 'custom-ing-swap-input') {
+        e.preventDefault();
+        var applyBtn = document.querySelector('#modal-recipe-body [data-apply-custom-sub]');
+        if (applyBtn) applyBtn.click();
       }
     });
 

@@ -824,10 +824,539 @@
     return scored.slice(0, 3);
   }
 
+  // Russian morphological forms for readable live recipe adaptation
+  var RU_FORMS = {
+    chicken: {
+      nom: 'курица', gen: 'курицы', acc: 'курицу', ins: 'курицей',
+      phrases: [['куриным филе', 'ins'], ['куриного филе', 'gen'], ['куриной грудки', 'gen'], ['куриной грудкой', 'ins'], ['куриную грудку', 'acc'], ['куриная грудка', 'nom'], ['куриное филе', 'nomacc'], ['филе курицы', 'nomacc'], ['курица', 'nom'], ['курицы', 'gen'], ['курицу', 'acc'], ['курицей', 'ins']]
+    },
+    turkey: {
+      nom: 'индейка', gen: 'индейки', acc: 'индейку', ins: 'индейкой',
+      phrases: [['филе индейки', 'nomacc'], ['грудки индейки', 'gen'], ['грудку индейки', 'acc'], ['грудкой индейки', 'ins'], ['грудка индейки', 'nom'], ['индейка', 'nom'], ['индейки', 'gen'], ['индейку', 'acc'], ['индейкой', 'ins']]
+    },
+    beef: {
+      nom: 'говядина', gen: 'говядины', acc: 'говядину', ins: 'говядиной',
+      phrases: [['говядина нежирная', 'nom'], ['нежирную говядину', 'acc'], ['нежирной говядины', 'gen'], ['нежирной говядиной', 'ins'], ['говядина', 'nom'], ['говядины', 'gen'], ['говядину', 'acc'], ['говядиной', 'ins']]
+    },
+    salmon_steak: {
+      nom: 'стейк лосося', gen: 'стейка лосося', acc: 'стейк лосося', ins: 'стейком лосося',
+      phrases: [['стейком лосося', 'ins'], ['стейка лосося', 'gen'], ['стейк лосося', 'nomacc'], ['лососем', 'ins'], ['лосося', 'gen'], ['лосось', 'nomacc']]
+    },
+    pink_salmon: {
+      nom: 'горбуша', gen: 'горбуши', acc: 'горбушу', ins: 'горбушей',
+      phrases: [['филе горбуши', 'nomacc'], ['горбуши', 'gen'], ['горбушу', 'acc'], ['горбушей', 'ins'], ['горбуша', 'nom']]
+    },
+    mackerel: {
+      nom: 'скумбрия', gen: 'скумбрии', acc: 'скумбрию', ins: 'скумбрией',
+      phrases: [['филе скумбрии', 'nomacc'], ['скумбрии', 'gen'], ['скумбрию', 'acc'], ['скумбрией', 'ins'], ['скумбрия', 'nom']]
+    },
+    white_fish: {
+      nom: 'минтай', gen: 'минтая', acc: 'минтая', ins: 'минтаем',
+      phrases: [['филе минтая или хека', 'nomacc'], ['минтая или хека', 'gen'], ['минтаем или хеком', 'ins'], ['минтай или хек', 'nomacc'], ['минтаем', 'ins'], ['минтая', 'gen'], ['минтай', 'nom'], ['хека', 'gen'], ['хеком', 'ins'], ['хек', 'nom'], ['треской', 'ins'], ['трески', 'gen'], ['треску', 'acc'], ['треска', 'nom']]
+    },
+    tuna: {
+      nom: 'тунец', gen: 'тунца', acc: 'тунца', ins: 'тунцом',
+      phrases: [['тунец в собственном соку', 'nom'], ['консервированный тунец', 'nomacc'], ['тунцом', 'ins'], ['тунца', 'gen'], ['тунец', 'nom']]
+    },
+    egg: {
+      nom: 'яйцо', gen: 'яйца', acc: 'яйцо', ins: 'яйцом',
+      phrases: [['куриные яйца', 'nomacc'], ['куриное яйцо', 'nomacc'], ['яйцо куриное', 'nomacc'], ['яйцами', 'ins'], ['яйцом', 'ins'], ['яиц', 'gen'], ['яйца', 'gen'], ['яйцо', 'nomacc']]
+    },
+    cottage_cheese: {
+      nom: 'творог', gen: 'творога', acc: 'творог', ins: 'творогом',
+      phrases: [['творог 5%', 'nomacc'], ['творогом', 'ins'], ['творога', 'gen'], ['творог', 'nomacc']]
+    },
+    soft_curd: {
+      nom: 'мягкий творог', gen: 'мягкого творога', acc: 'мягкий творог', ins: 'мягким творогом',
+      phrases: [['мягким творогом', 'ins'], ['мягкого творога', 'gen'], ['мягкий творог', 'nomacc']]
+    },
+    tofu: {
+      nom: 'тофу', gen: 'тофу', acc: 'тофу', ins: 'тофу',
+      phrases: [['сыр тофу', 'nomacc'], ['тофу', 'nomacc']]
+    },
+    buckwheat: {
+      nom: 'гречка', gen: 'гречки', acc: 'гречку', ins: 'гречкой',
+      phrases: [['гречкой', 'ins'], ['гречки', 'gen'], ['гречку', 'acc'], ['гречка', 'nom']]
+    },
+    oats: {
+      nom: 'овсянка', gen: 'овсянки', acc: 'овсянку', ins: 'овсянкой',
+      phrases: [['овсяных хлопьев', 'gen'], ['овсяными хлопьями', 'ins'], ['овсяные хлопья', 'nomacc'], ['овсянкой', 'ins'], ['овсянки', 'gen'], ['овсянку', 'acc'], ['овсянка', 'nom']]
+    },
+    brown_rice: {
+      nom: 'бурый рис', gen: 'бурого риса', acc: 'бурый рис', ins: 'бурым рисом',
+      phrases: [['бурый рис отварной', 'nomacc'], ['бурым рисом', 'ins'], ['бурого риса', 'gen'], ['бурый рис', 'nomacc']]
+    },
+    quinoa: {
+      nom: 'киноа', gen: 'киноа', acc: 'киноа', ins: 'киноа',
+      phrases: [['киноа', 'nomacc']]
+    },
+    bulgur: {
+      nom: 'булгур', gen: 'булгура', acc: 'булгур', ins: 'булгуром',
+      phrases: [['булгуром', 'ins'], ['булгура', 'gen'], ['булгур', 'nomacc']]
+    },
+    pasta: {
+      nom: 'цельнозерновая паста', gen: 'цельнозерновой пасты', acc: 'цельнозерновую пасту', ins: 'цельнозерновой пастой',
+      phrases: [['цельнозерновой пастой', 'ins'], ['цельнозерновой пасты', 'gen'], ['цельнозерновую пасту', 'acc'], ['цельнозерновая паста', 'nom'], ['паста цельнозерновая', 'nom'], ['пастой', 'ins'], ['пасты', 'gen'], ['пасту', 'acc'], ['паста', 'nom']]
+    },
+    bread: {
+      nom: 'цельнозерновой хлеб', gen: 'цельнозернового хлеба', acc: 'цельнозерновой хлеб', ins: 'цельнозерновым хлебом',
+      phrases: [['цельнозерновым хлебом', 'ins'], ['цельнозернового хлеба', 'gen'], ['цельнозерновой хлеб', 'nomacc'], ['цельнозерновым хлебцем', 'ins'], ['хлеб цельнозерновой', 'nomacc']]
+    },
+    sweet_potato: {
+      nom: 'батат', gen: 'бататом', acc: 'батат', ins: 'бататом',
+      phrases: [['бататом', 'ins'], ['батата', 'gen'], ['батат', 'nomacc']]
+    },
+    potato: {
+      nom: 'картофель', gen: 'картофеля', acc: 'картофель', ins: 'картофелем',
+      phrases: [['картофелем', 'ins'], ['картофеля', 'gen'], ['картофель', 'nomacc'], ['картошкой', 'ins'], ['картошки', 'gen'], ['картошку', 'acc'], ['картошка', 'nom']]
+    },
+    chickpeas: {
+      nom: 'нут', gen: 'нута', acc: 'нут', ins: 'нутом',
+      phrases: [['отварным нутом', 'ins'], ['отварного нута', 'gen'], ['отварной нут', 'nomacc'], ['нут отварной', 'nomacc'], ['нутом', 'ins'], ['нута', 'gen'], ['нут', 'nomacc']]
+    },
+    lentils: {
+      nom: 'чечевица', gen: 'чечевицы', acc: 'чечевицу', ins: 'чечевицей',
+      phrases: [['красная чечевица', 'nom'], ['красной чечевицы', 'gen'], ['красную чечевицу', 'acc'], ['красной чечевицей', 'ins'], ['чечевицей', 'ins'], ['чечевицы', 'gen'], ['чечевицу', 'acc'], ['чечевица', 'nom']]
+    },
+    beans: {
+      nom: 'фасоль', gen: 'фасоли', acc: 'фасоль', ins: 'фасолью',
+      phrases: [['отварная фасоль', 'nomacc'], ['фасолью', 'ins'], ['фасоли', 'gen'], ['фасоль', 'nomacc']]
+    },
+    rice_flour: {
+      nom: 'рисовая мука', gen: 'рисовой муки', acc: 'рисовую муку', ins: 'рисовой мукой',
+      phrases: [['рисовой мукой', 'ins'], ['рисовой муке', 'ins'], ['рисовой муки', 'gen'], ['рисовую муку', 'acc'], ['рисовая мука', 'nom']]
+    },
+    broccoli: { nom: 'брокколи', gen: 'брокколи', acc: 'брокколи', ins: 'брокколи', phrases: [['овощная смесь или брокколи', 'nomacc'], ['брокколи', 'nomacc']] },
+    cauliflower: { nom: 'цветная капуста', gen: 'цветной капусты', acc: 'цветную капусту', ins: 'цветной капустой', phrases: [['цветной капустой', 'ins'], ['цветной капусты', 'gen'], ['цветную капусту', 'acc'], ['цветная капуста', 'nom']] },
+    zucchini: { nom: 'кабачок', gen: 'кабачка', acc: 'кабачок', ins: 'кабачком', phrases: [['кабачками', 'ins'], ['кабачком', 'ins'], ['кабачков', 'gen'], ['кабачка', 'gen'], ['кабачки', 'nomacc'], ['кабачок', 'nomacc']] },
+    eggplant: { nom: 'баклажан', gen: 'баклажана', acc: 'баклажан', ins: 'баклажаном', phrases: [['баклажанами', 'ins'], ['баклажаном', 'ins'], ['баклажанов', 'gen'], ['баклажана', 'gen'], ['баклажаны', 'nomacc'], ['баклажан', 'nomacc']] },
+    cucumber: { nom: 'огурец', gen: 'огурца', acc: 'огурец', ins: 'огурцом', phrases: [['огурцами', 'ins'], ['огурцом', 'ins'], ['огурцов', 'gen'], ['огурца', 'gen'], ['огурцы', 'nomacc'], ['огурец', 'nomacc']] },
+    tomato: { nom: 'томаты', gen: 'томатов', acc: 'томаты', ins: 'томатами', phrases: [['томаты в собственном соку', 'nomacc'], ['томаты черри', 'nomacc'], ['томатами черри', 'ins'], ['томатов черри', 'gen'], ['томатами', 'ins'], ['томатов', 'gen'], ['томаты', 'nomacc'], ['помидорами', 'ins'], ['помидоров', 'gen'], ['помидоры', 'nomacc']] },
+    bell_pepper: { nom: 'болгарский перец', gen: 'болгарского перца', acc: 'болгарский перец', ins: 'болгарским перцем', phrases: [['болгарским перцем', 'ins'], ['болгарского перца', 'gen'], ['болгарский перец', 'nomacc'], ['перец болгарский', 'nomacc']] },
+    spinach: { nom: 'шпинат', gen: 'шпината', acc: 'шпинат', ins: 'шпинатом', phrases: [['шпинатом', 'ins'], ['шпината', 'gen'], ['шпинат', 'nomacc']] },
+    lettuce: { nom: 'салат', gen: 'салата', acc: 'салат', ins: 'салатом', phrases: [['салат листовой', 'nomacc'], ['листьями салата', 'ins'], ['листья салата', 'nomacc'], ['рукколой', 'ins'], ['рукколы', 'gen'], ['руккола', 'nom']] },
+    cabbage: { nom: 'капуста', gen: 'капусты', acc: 'капусту', ins: 'капустой', phrases: [['капуста свежая', 'nom'], ['свежей капустой', 'ins'], ['капустой', 'ins'], ['капусты', 'gen'], ['капусту', 'acc'], ['капуста', 'nom']] },
+    carrot: { nom: 'морковь', gen: 'моркови', acc: 'морковь', ins: 'морковью', phrases: [['морковью', 'ins'], ['моркови', 'gen'], ['морковь', 'nomacc']] },
+    onion: { nom: 'лук', gen: 'лука', acc: 'лук', ins: 'луком', phrases: [['лук репчатый', 'nomacc'], ['луком', 'ins'], ['лука', 'gen'], ['лук', 'nomacc']] },
+    mushrooms: { nom: 'шампиньоны', gen: 'шампиньонов', acc: 'шампиньоны', ins: 'шампиньонами', phrases: [['шампиньонами', 'ins'], ['шампиньонов', 'gen'], ['шампиньоны', 'nomacc']] },
+    green_beans: { nom: 'стручковая фасоль', gen: 'стручковой фасоли', acc: 'стручковую фасоль', ins: 'стручковой фасолью', phrases: [['стручковой фасолью', 'ins'], ['стручковой фасоли', 'gen'], ['стручковую фасоль', 'acc'], ['стручковая фасоль', 'nom']] },
+    pumpkin: { nom: 'тыква', gen: 'тыквы', acc: 'тыкву', ins: 'тыквой', phrases: [['тыквой', 'ins'], ['тыквы', 'gen'], ['тыкву', 'acc'], ['тыква', 'nom']] },
+    berries: { nom: 'ягоды', gen: 'ягод', acc: 'ягоды', ins: 'ягодами', phrases: [['свежими ягодами', 'ins'], ['ягодами', 'ins'], ['ягод', 'gen'], ['ягоды', 'nomacc']] },
+    banana: { nom: 'банан', gen: 'банана', acc: 'банан', ins: 'бананом', phrases: [['бананом', 'ins'], ['банана', 'gen'], ['бананы', 'nomacc'], ['банан', 'nomacc']] },
+    apple: { nom: 'яблоко', gen: 'яблока', acc: 'яблоко', ins: 'яблоком', phrases: [['яблоками', 'ins'], ['яблоком', 'ins'], ['яблока', 'gen'], ['яблоки', 'nomacc'], ['яблоко', 'nomacc']] },
+    pear: { nom: 'груша', gen: 'груши', acc: 'грушу', ins: 'грушей', phrases: [['грушей', 'ins'], ['груши', 'gen'], ['грушу', 'acc'], ['груша', 'nom']] },
+    kiwi: { nom: 'киви', gen: 'киви', acc: 'киви', ins: 'киви', phrases: [['киви', 'nomacc']] },
+    olive_oil: { nom: 'оливковое масло', gen: 'оливкового масла', acc: 'оливковое масло', ins: 'оливковым маслом', phrases: [['оливковым маслом', 'ins'], ['оливкового масла', 'gen'], ['оливковое масло', 'nomacc']] },
+    nuts: { nom: 'орехи', gen: 'орехов', acc: 'орехи', ins: 'орехами', phrases: [['грецкие орехи или миндаль', 'nomacc'], ['грецкими орехами', 'ins'], ['грецких орехов', 'gen'], ['грецкие орехи', 'nomacc'], ['миндалем', 'ins'], ['миндаля', 'gen'], ['миндаль', 'nomacc'], ['орехами', 'ins'], ['орехов', 'gen'], ['орехи', 'nomacc']] },
+    chia: { nom: 'семена чиа', gen: 'семян чиа', acc: 'семена чиа', ins: 'семенами чиа', phrases: [['семенами чиа', 'ins'], ['семян чиа', 'gen'], ['семена чиа', 'nomacc'], ['чиа', 'nomacc']] },
+    hummus: { nom: 'хумус', gen: 'хумуса', acc: 'хумус', ins: 'хумусом', phrases: [['хумусом', 'ins'], ['хумуса', 'gen'], ['хумус', 'nomacc']] },
+    light_cheese: { nom: 'легкий сыр', gen: 'легкого сыра', acc: 'легкий сыр', ins: 'легким сыром', phrases: [['легким сыром', 'ins'], ['легкого сыра', 'gen'], ['легкий сыр', 'nomacc'], ['сыр легкий', 'nomacc'], ['сыром', 'ins'], ['сыра', 'gen'], ['сыр', 'nomacc']] },
+    feta: { nom: 'фета', gen: 'феты', acc: 'фету', ins: 'фетой', phrases: [['сыром фета', 'ins'], ['сыра фета', 'gen'], ['сыр фета', 'nomacc'], ['фетой', 'ins'], ['феты', 'gen'], ['фету', 'acc'], ['фета', 'nom']] },
+    greek_yogurt: { nom: 'греческий йогурт', gen: 'греческого йогурта', acc: 'греческий йогурт', ins: 'греческим йогуртом', phrases: [['греческим йогуртом', 'ins'], ['греческого йогурта', 'gen'], ['греческий йогурт', 'nomacc'], ['йогурт греческий', 'nomacc'], ['йогуртом', 'ins'], ['йогурта', 'gen'], ['йогурт', 'nomacc']] },
+    milk: { nom: 'молоко', gen: 'молока', acc: 'молоко', ins: 'молоком', phrases: [['молоком', 'ins'], ['молока', 'gen'], ['молоко', 'nomacc']] }
+  };
+
+  var SUBSTITUTION_GROUPS = {
+    turkey: ['chicken', 'beef', 'pink_salmon', 'white_fish', 'salmon_steak', 'mackerel', 'tuna', 'tofu'],
+    chicken: ['turkey', 'beef', 'pink_salmon', 'white_fish', 'salmon_steak', 'mackerel', 'tuna', 'tofu'],
+    beef: ['turkey', 'chicken', 'salmon_steak', 'pink_salmon', 'mackerel', 'tofu'],
+    salmon_steak: ['pink_salmon', 'mackerel', 'white_fish', 'turkey', 'chicken', 'beef', 'tuna', 'tofu'],
+    pink_salmon: ['salmon_steak', 'white_fish', 'mackerel', 'turkey', 'chicken', 'tuna', 'tofu'],
+    mackerel: ['salmon_steak', 'pink_salmon', 'white_fish', 'chicken', 'turkey', 'beef', 'tofu'],
+    white_fish: ['pink_salmon', 'salmon_steak', 'mackerel', 'chicken', 'turkey', 'tuna', 'tofu'],
+    tuna: ['pink_salmon', 'white_fish', 'chicken', 'turkey', 'egg', 'tofu', 'cottage_cheese'],
+    tofu: ['chicken', 'turkey', 'white_fish', 'pink_salmon', 'cottage_cheese', 'egg'],
+    cottage_cheese: ['soft_curd', 'greek_yogurt', 'tofu', 'feta', 'light_cheese'],
+    soft_curd: ['cottage_cheese', 'greek_yogurt', 'tofu'],
+    egg: ['tofu', 'cottage_cheese', 'turkey', 'chicken', 'tuna'],
+
+    buckwheat: ['bulgur', 'quinoa', 'brown_rice', 'pasta', 'sweet_potato', 'lentils'],
+    bulgur: ['buckwheat', 'quinoa', 'brown_rice', 'pasta', 'sweet_potato'],
+    brown_rice: ['buckwheat', 'quinoa', 'bulgur', 'pasta', 'sweet_potato'],
+    quinoa: ['bulgur', 'buckwheat', 'brown_rice', 'pasta', 'lentils'],
+    pasta: ['buckwheat', 'bulgur', 'quinoa', 'brown_rice'],
+    sweet_potato: ['potato', 'buckwheat', 'quinoa', 'brown_rice', 'pumpkin'],
+    potato: ['sweet_potato', 'buckwheat', 'brown_rice', 'cauliflower'],
+    chickpeas: ['beans', 'lentils', 'quinoa', 'bulgur'],
+    lentils: ['chickpeas', 'beans', 'buckwheat', 'quinoa'],
+    beans: ['chickpeas', 'lentils', 'buckwheat', 'quinoa'],
+    oats: ['quinoa', 'buckwheat', 'rice_flour'],
+    rice_flour: ['oats'],
+    bread: ['oats', 'buckwheat'],
+
+    broccoli: ['cauliflower', 'zucchini', 'green_beans', 'spinach', 'bell_pepper'],
+    cauliflower: ['broccoli', 'zucchini', 'green_beans', 'pumpkin'],
+    zucchini: ['eggplant', 'broccoli', 'cauliflower', 'bell_pepper', 'pumpkin'],
+    eggplant: ['zucchini', 'bell_pepper', 'mushrooms', 'broccoli'],
+    green_beans: ['broccoli', 'zucchini', 'cauliflower', 'spinach'],
+    spinach: ['broccoli', 'lettuce', 'zucchini', 'mushrooms'],
+    mushrooms: ['zucchini', 'eggplant', 'broccoli', 'bell_pepper'],
+    pumpkin: ['sweet_potato', 'zucchini', 'carrot', 'cauliflower'],
+    carrot: ['bell_pepper', 'pumpkin', 'zucchini', 'tomato'],
+    onion: ['bell_pepper', 'carrot', 'zucchini'],
+    cucumber: ['bell_pepper', 'tomato', 'cabbage', 'lettuce'],
+    tomato: ['bell_pepper', 'cucumber', 'lettuce'],
+    bell_pepper: ['tomato', 'cucumber', 'zucchini', 'broccoli'],
+    lettuce: ['spinach', 'cabbage', 'cucumber'],
+    cabbage: ['lettuce', 'cucumber', 'bell_pepper', 'broccoli'],
+
+    berries: ['banana', 'apple', 'pear', 'kiwi'],
+    banana: ['apple', 'pear', 'berries', 'kiwi'],
+    apple: ['pear', 'banana', 'berries', 'kiwi'],
+    pear: ['apple', 'banana', 'berries', 'kiwi'],
+    kiwi: ['apple', 'pear', 'berries', 'banana'],
+
+    light_cheese: ['feta', 'tofu', 'cottage_cheese', 'greek_yogurt'],
+    feta: ['light_cheese', 'tofu', 'cottage_cheese'],
+    greek_yogurt: ['soft_curd', 'cottage_cheese', 'hummus'],
+    milk: ['greek_yogurt'],
+    olive_oil: ['nuts', 'hummus'],
+    nuts: ['chia', 'olive_oil'],
+    chia: ['nuts'],
+    hummus: ['greek_yogurt', 'feta', 'olive_oil']
+  };
+
+  var NON_REPLACEABLE_KEYS = {
+    honey: true,
+    cocoa: true
+  };
+
+  function isCyrillicLetter(ch) {
+    return !!ch && /[а-яёА-ЯЁ]/.test(ch);
+  }
+
+  function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function matchSentenceCase(replacement, original) {
+    if (!original || !replacement) return replacement;
+    var first = original.charAt(0);
+    if (first === first.toUpperCase() && first !== first.toLowerCase()) {
+      return replacement.charAt(0).toUpperCase() + replacement.slice(1);
+    }
+    return replacement;
+  }
+
+  function getFormsForItem(item) {
+    if (item && RU_FORMS[item.key]) {
+      return RU_FORMS[item.key];
+    }
+    var low = String((item && item.name) || '').toLowerCase();
+    return {
+      nom: low,
+      gen: low,
+      acc: low,
+      ins: low,
+      phrases: low ? [[low, 'nomacc']] : []
+    };
+  }
+
+  function formatWithPrepS(nounIns) {
+    var s = String(nounIns || '').trim().toLowerCase();
+    var needsSo = /^(?:шп|ск|ст|св|см|сл|сн|сп|ср|сх|сц|сч|ш|щ|ль|зд|зн)/.test(s);
+    return (needsSo ? 'со ' : 'с ') + nounIns;
+  }
+
+  function replacePhraseSafely(text, phrase, replacementForCtx) {
+    var lowerText = text.toLowerCase();
+    var needle = phrase.toLowerCase();
+    var out = '';
+    var pos = 0;
+    while (pos < text.length) {
+      var idx = lowerText.indexOf(needle, pos);
+      if (idx === -1) {
+        out += text.slice(pos);
+        break;
+      }
+      var before = idx > 0 ? text.charAt(idx - 1) : '';
+      var after = idx + needle.length < text.length ? text.charAt(idx + needle.length) : '';
+      if (isCyrillicLetter(before) || isCyrillicLetter(after)) {
+        out += text.slice(pos, idx + 1);
+        pos = idx + 1;
+        continue;
+      }
+      var prefix = text.slice(0, idx);
+      var isStart = idx === 0 || /[:(\n]\s*$/.test(prefix);
+      var rawSeg = text.slice(idx, idx + needle.length);
+      var repl = typeof replacementForCtx === 'function'
+        ? replacementForCtx(isStart, rawSeg, prefix)
+        : replacementForCtx;
+      out += text.slice(pos, idx) + matchSentenceCase(repl, rawSeg);
+      pos = idx + needle.length;
+    }
+    return out;
+  }
+
+  function replaceIngredientText(text, oldItem, newItem) {
+    var result = String(text || '');
+    if (!result || !oldItem || !newItem) return result;
+    var oldF = getFormsForItem(oldItem);
+    var newF = getFormsForItem(newItem);
+
+    var phrasePairs = (oldF.phrases || []).slice();
+    var oldNameLow = String(oldItem.name || '').toLowerCase();
+    if (oldNameLow && !phrasePairs.some(function (p) { return p[0] === oldNameLow; })) {
+      phrasePairs.push([oldNameLow, 'nomacc']);
+    }
+    phrasePairs.sort(function (a, b) { return b[0].length - a[0].length; });
+
+    var prepFixRegex = new RegExp('(^|[\\s(])(со|с)\\s+' + escapeRegExp('__PP_INS__'), 'gi');
+    var placeholder = '__PP_REPL__';
+    var chosenValues = [];
+
+    phrasePairs.forEach(function (pair) {
+      var phrase = pair[0];
+      var grammarCase = pair[1];
+      result = replacePhraseSafely(result, phrase, function (isStart, rawSeg, prefix) {
+        var effCase = grammarCase;
+        if (effCase === 'nomacc') {
+          var trimmedPre = String(prefix || '').replace(/\s+$/, '');
+          if (/(?:^|[\s,(])со?$/i.test(trimmedPre)) {
+            effCase = 'ins';
+          } else if (/(?:^|[\s,(])(?:из|без|от|для|до|после)$/i.test(trimmedPre)) {
+            effCase = 'gen';
+          }
+        }
+        var val;
+        if (effCase === 'nom') val = newF.nom;
+        else if (effCase === 'gen') val = newF.gen;
+        else if (effCase === 'acc') val = newF.acc;
+        else if (effCase === 'ins') val = newF.ins;
+        else val = isStart ? newF.nom : newF.acc;
+
+        var idxToken = chosenValues.length;
+        chosenValues.push({ val: matchSentenceCase(val, rawSeg), isIns: effCase === 'ins' });
+        return placeholder + idxToken + '_';
+      });
+    });
+
+    chosenValues.forEach(function (entry, idxToken) {
+      var tok = placeholder + idxToken + '_';
+      if (entry.isIns) {
+        result = result.replace(new RegExp('(^|[\\s(])(со|с)\\s+' + escapeRegExp(tok), 'gi'), function (_, pre, prep) {
+          var fixed = formatWithPrepS(entry.val.toLowerCase());
+          var cased = prep.charAt(0) === prep.charAt(0).toUpperCase()
+            ? fixed.charAt(0).toUpperCase() + fixed.slice(1)
+            : fixed;
+          return pre + cased.replace(entry.val.toLowerCase(), entry.val);
+        });
+      }
+      result = result.split(tok).join(entry.val);
+    });
+
+    void prepFixRegex;
+    return result;
+  }
+
+  function findDbEntryByKeyOrName(keyOrName) {
+    var k = String(keyOrName || '').trim();
+    for (var i = 0; i < INGREDIENT_DB.length; i++) {
+      if (INGREDIENT_DB[i].key === k) return Object.assign({}, INGREDIENT_DB[i], { isUnknown: false });
+    }
+    return matchIngredient(k);
+  }
+
+  function getIngredientSubstitutes(ing, excludedIngredients) {
+    if (!ing || !ing.name || ing.unit === 'по вкусу' || !(Number(ing.amount) > 0)) {
+      return [];
+    }
+    var matched = matchIngredient(ing.name);
+    if (!matched || matched.isUnknown || NON_REPLACEABLE_KEYS[matched.key]) {
+      return [];
+    }
+    var candidates = SUBSTITUTION_GROUPS[matched.key] || [];
+    if (candidates.length === 0) return [];
+
+    var excluded = normalizeExcluded(excludedIngredients);
+    var out = [];
+    candidates.forEach(function (candKey) {
+      if (candKey === matched.key) return;
+      var entry = findDbEntryByKeyOrName(candKey);
+      if (!entry || entry.isUnknown) return;
+      if (isItemExcluded(entry, excluded)) return;
+      out.push(entry);
+    });
+    return out.slice(0, 8);
+  }
+
+  function buildSwapCookingTip(oldItem, newItem) {
+    if (!oldItem || !newItem || oldItem.key === newItem.key) return null;
+    if (newItem.key === 'tuna' && oldItem.key !== 'tuna') {
+      return {
+        timeDelta: -5,
+        tip: '💡 Совет по замене: тунец в собственном соку уже готов — просто слейте жидкость и добавьте его в самом конце без обжаривания.'
+      };
+    }
+    if (newItem.key === 'beef' && oldItem.key !== 'beef') {
+      return {
+        timeDelta: 10,
+        tip: '💡 Совет по замене: нарежьте говядину тонкими полосками поперек волокон и тушите под крышкой на 10–15 минут дольше до мягкости.'
+      };
+    }
+    if (newItem.proteinType === 'fish' && oldItem.proteinType !== 'fish') {
+      return {
+        timeDelta: -3,
+        tip: '💡 Совет по замене: рыба готовится быстрее птицы — достаточно 3–4 минут на сковороде с каждой стороны или 12–15 минут в духовке при 180 °C.'
+      };
+    }
+    if (newItem.proteinType === 'poultry' && oldItem.proteinType === 'fish') {
+      return {
+        timeDelta: 5,
+        tip: '💡 Совет по замене: нарежьте птицу небольшими кусочками и готовьте до полной готовности (12–15 минут на сковороде или 20–25 минут в духовке).'
+      };
+    }
+    if (newItem.key === 'tofu' && oldItem.key !== 'tofu') {
+      return {
+        timeDelta: -3,
+        tip: '💡 Совет по замене: промокните тофу бумажным полотенцем, нарежьте кубиками и обжарьте со специями или каплей соевого соуса по 2–3 минуты с каждой стороны.'
+      };
+    }
+    if (newItem.key === 'oats' && oldItem.key === 'rice_flour') {
+      return {
+        timeDelta: 0,
+        tip: '💡 Совет по замене: измельчите овсяные хлопья в блендере в муку перед замешиванием.'
+      };
+    }
+    if (newItem.key === 'sweet_potato' && oldItem.subType === 'grain') {
+      return {
+        timeDelta: 5,
+        tip: '💡 Совет по замене: нарежьте батат мелкими кубиками — он запечется или сварится за 15–18 минут.'
+      };
+    }
+    return null;
+  }
+
+  function substituteIngredientInRecipe(recipe, ingIndex, targetKeyOrName) {
+    if (!recipe || !Array.isArray(recipe.ingredients) || !recipe.ingredients[ingIndex]) {
+      return recipe;
+    }
+    var oldIng = recipe.ingredients[ingIndex];
+    var oldItem = matchIngredient(oldIng.name);
+    var newItem = findDbEntryByKeyOrName(targetKeyOrName);
+    if (!oldItem || !newItem || oldItem.key === newItem.key) {
+      return recipe;
+    }
+
+    var oldAmt = Number(oldIng.amount) || 0;
+    var newAmt = oldAmt;
+    var newUnit = newItem.unit || oldIng.unit || 'г';
+
+    if ((oldIng.unit || 'г') === newUnit && oldAmt > 0) {
+      var oldDensity = oldItem.per100 ? oldItem.per100.kcal : (oldItem.perUnit ? oldItem.perUnit.kcal : 100);
+      var newDensity = newItem.per100 ? newItem.per100.kcal : (newItem.perUnit ? newItem.perUnit.kcal : 100);
+      var ratio = Math.max(oldDensity, newDensity) / Math.max(1, Math.min(oldDensity, newDensity));
+      if (ratio <= 2.2) {
+        newAmt = oldAmt;
+      } else {
+        newAmt = newItem.defaultAmount || 100;
+      }
+    } else {
+      newAmt = newItem.defaultAmount || 100;
+    }
+
+    var oldMacros = calcIngredientMacros(oldItem, oldAmt);
+    var newMacros = calcIngredientMacros(newItem, newAmt);
+
+    var nextIngredients = recipe.ingredients.map(function (ing, idx) {
+      if (idx !== ingIndex) return Object.assign({}, ing);
+      return {
+        name: newItem.name,
+        amount: newAmt,
+        unit: newUnit,
+        aisle: newItem.aisle || ing.aisle || 'custom'
+      };
+    });
+
+    var newTitle = replaceIngredientText(recipe.title, oldItem, newItem);
+    if (newTitle === recipe.title) {
+      var newF = getFormsForItem(newItem);
+      var insLow = String(newF.ins || newItem.name).toLowerCase();
+      if (newTitle.toLowerCase().indexOf(insLow) === -1) {
+        newTitle = newTitle + ' (' + formatWithPrepS(insLow) + ')';
+      }
+    }
+    var newDesc = replaceIngredientText(recipe.description || '', oldItem, newItem);
+
+    var rawSteps = (recipe.steps || []).filter(function (st) {
+      return String(st || '').indexOf('💡 Совет по замене:') !== 0;
+    });
+    var nextSteps = rawSteps.map(function (st) {
+      return replaceIngredientText(st, oldItem, newItem);
+    });
+
+    var tipInfo = buildSwapCookingTip(oldItem, newItem);
+    var nextTime = Math.max(3, Math.min(60, Math.round((Number(recipe.timeMin) || 15) + (tipInfo ? tipInfo.timeDelta : 0))));
+    if (tipInfo && tipInfo.tip) {
+      nextSteps.push(tipInfo.tip);
+    }
+
+    var nextCalories = Math.max(20, Math.round((Number(recipe.calories) || 0) - oldMacros.kcal + newMacros.kcal));
+    var nextProtein = Math.max(0, Math.round(((Number(recipe.protein) || 0) - oldMacros.p + newMacros.p) * 10) / 10);
+    var nextFat = Math.max(0, Math.round(((Number(recipe.fat) || 0) - oldMacros.f + newMacros.f) * 10) / 10);
+    var nextCarbs = Math.max(0, Math.round(((Number(recipe.carbs) || 0) - oldMacros.c + newMacros.c) * 10) / 10);
+    var nextFiber = Math.max(0, Math.round(((Number(recipe.fiber) || 0) - oldMacros.fiber + newMacros.fiber) * 10) / 10);
+
+    // Recompute metadata & tags from updated ingredients
+    var dbItems = nextIngredients.map(function (ing) {
+      return matchIngredient(ing.name);
+    });
+    var hasFish = dbItems.some(function (i) { return i.proteinType === 'fish'; });
+    var hasMeat = dbItems.some(function (i) { return i.proteinType === 'meat'; });
+    var hasPoultry = dbItems.some(function (i) { return i.proteinType === 'poultry'; });
+    var hasDairy = dbItems.some(function (i) { return i.role === 'dairy' || i.subType === 'sweet_dairy'; });
+    var hasEgg = dbItems.some(function (i) { return i.subType === 'egg'; });
+    var hasOmega3 = dbItems.some(function (i) { return !!i.isOmega3; });
+    var hasVeggies = dbItems.some(function (i) { return i.role === 'veggie' || i.role === 'fruit'; });
+    var hasComplexCarbs = dbItems.some(function (i) { return !!i.isComplex; });
+    var hasHealthyFats = dbItems.some(function (i) { return !!i.isHealthyFat || i.isOmega3; });
+
+    var proteinType = hasFish ? 'fish'
+      : hasMeat ? 'meat'
+      : hasPoultry ? 'poultry'
+      : (hasDairy || hasEgg) ? 'dairy_egg'
+      : 'plant';
+
+    var tags = [];
+    if (!hasFish && !hasMeat && !hasPoultry) tags.push('vegetarian');
+    if (!hasDairy) tags.push('dairy-free');
+    if (hasOmega3) tags.push('omega-3');
+    if (nextTime <= 15) tags.push('quick');
+    if (nextProtein >= 20) tags.push('high-protein');
+    if (hasComplexCarbs) tags.push('complex-carbs');
+    if (hasHealthyFats) tags.push('healthy-fats');
+    if (nextFiber >= 6) tags.push('high-fiber');
+
+    var prevSubs = Array.isArray(recipe._substitutions) ? recipe._substitutions.slice() : [];
+    prevSubs.push({ from: oldIng.name, to: newItem.name });
+
+    return Object.assign({}, recipe, {
+      title: newTitle,
+      description: newDesc,
+      timeMin: nextTime,
+      calories: nextCalories,
+      protein: nextProtein,
+      fat: nextFat,
+      carbs: nextCarbs,
+      fiber: nextFiber,
+      proteinType: proteinType,
+      hasVeggies: hasVeggies,
+      hasComplexCarbs: hasComplexCarbs,
+      hasHealthyFats: hasHealthyFats,
+      tags: tags,
+      ingredients: nextIngredients,
+      steps: nextSteps,
+      _substitutions: prevSubs
+    });
+  }
+
   var RecipeGenerator = {
     INGREDIENT_DB: INGREDIENT_DB,
     QUICK_INGREDIENTS: QUICK_INGREDIENTS,
+    matchIngredient: matchIngredient,
     parseUserIngredients: parseUserIngredients,
+    getIngredientSubstitutes: getIngredientSubstitutes,
+    substituteIngredientInRecipe: substituteIngredientInRecipe,
     generateRecipe: generateRecipe,
     generateRecipeOptions: generateRecipeOptions,
     findMatchingExistingRecipes: findMatchingExistingRecipes
