@@ -1730,6 +1730,14 @@
     var replacedCustom = 0;
     decoded.plan.days.forEach(function (day) {
       if (!day || !day.meals) return;
+      if (decoded.prefs.sameLunchDinner && day.meals.lunch && day.meals.lunch === day.meals.dinner && !recipeMap[day.meals.lunch]) {
+        var ldPool = PPApp.DEFAULT_RECIPES.filter(function (r) { return r.category === 'lunch'; });
+        if (ldPool.length > 0) {
+          day.meals.lunch = ldPool[0].id;
+          day.meals.dinner = ldPool[0].id;
+          replacedCustom += 1;
+        }
+      }
       Object.keys(day.meals).forEach(function (slot) {
         var rid = day.meals[slot];
         if (rid && !recipeMap[rid]) {
@@ -2365,27 +2373,35 @@
       if (lockBtn) {
         e.stopPropagation();
         var lSlot = lockBtn.getAttribute('data-lock-slot');
-        if (lSlot === 'lunch_dinner') {
-          var bothLocked = !!(state.lockedMeals[state.selectedDayIdx + ':lunch'] || state.lockedMeals[state.selectedDayIdx + ':dinner']);
-          if (bothLocked) {
-            delete state.lockedMeals[state.selectedDayIdx + ':lunch'];
-            delete state.lockedMeals[state.selectedDayIdx + ':dinner'];
-            showToast('Замок снят 🔓');
-          } else {
-            state.lockedMeals[state.selectedDayIdx + ':lunch'] = true;
-            state.lockedMeals[state.selectedDayIdx + ':dinner'] = true;
-            showToast('Блюдо закреплено 🔒 — сохранится при обновлении недели');
-          }
-        } else {
-          var lKey = state.selectedDayIdx + ':' + lSlot;
-          if (state.lockedMeals[lKey]) {
-            delete state.lockedMeals[lKey];
-            showToast('Замок снят 🔓');
-          } else {
-            state.lockedMeals[lKey] = true;
-            showToast('Блюдо закреплено 🔒 — сохранится при обновлении недели');
+        var lockBatch = Planner.getSlotBatchInfo(state.plan, state.selectedDayIdx, lSlot);
+        var anyLocked = false;
+        for (var lkd = lockBatch.startDay; lkd <= lockBatch.endDay; lkd++) {
+          if (lSlot === 'lunch_dinner') {
+            if (state.lockedMeals[lkd + ':lunch'] || state.lockedMeals[lkd + ':dinner']) {
+              anyLocked = true;
+              break;
+            }
+          } else if (state.lockedMeals[lkd + ':' + lSlot]) {
+            anyLocked = true;
+            break;
           }
         }
+        for (var lb = lockBatch.startDay; lb <= lockBatch.endDay; lb++) {
+          if (lSlot === 'lunch_dinner') {
+            if (anyLocked) {
+              delete state.lockedMeals[lb + ':lunch'];
+              delete state.lockedMeals[lb + ':dinner'];
+            } else {
+              state.lockedMeals[lb + ':lunch'] = true;
+              state.lockedMeals[lb + ':dinner'] = true;
+            }
+          } else if (anyLocked) {
+            delete state.lockedMeals[lb + ':' + lSlot];
+          } else {
+            state.lockedMeals[lb + ':' + lSlot] = true;
+          }
+        }
+        showToast(anyLocked ? 'Замок снят 🔓' : 'Блюдо закреплено 🔒 — сохранится при обновлении недели');
         saveJson(STORAGE_KEYS.lockedMeals, state.lockedMeals);
         renderPlan();
         return;
@@ -2394,14 +2410,23 @@
       if (swapBtn) {
         e.stopPropagation();
         var slot = swapBtn.getAttribute('data-swap-slot');
-        var isSlotLocked = slot === 'lunch_dinner'
-          ? !!(state.lockedMeals[state.selectedDayIdx + ':lunch'] || state.lockedMeals[state.selectedDayIdx + ':dinner'])
-          : !!state.lockedMeals[state.selectedDayIdx + ':' + slot];
+        var batch = Planner.getSlotBatchInfo(state.plan, state.selectedDayIdx, slot);
+        var isSlotLocked = false;
+        for (var sd = batch.startDay; sd <= batch.endDay; sd++) {
+          if (slot === 'lunch_dinner') {
+            if (state.lockedMeals[sd + ':lunch'] || state.lockedMeals[sd + ':dinner']) {
+              isSlotLocked = true;
+              break;
+            }
+          } else if (state.lockedMeals[sd + ':' + slot]) {
+            isSlotLocked = true;
+            break;
+          }
+        }
         if (isSlotLocked) {
           showToast('Блюдо закреплено 🔒 — сначала снимите замок');
           return;
         }
-        var batch = Planner.getSlotBatchInfo(state.plan, state.selectedDayIdx, slot);
         state.plan = Planner.swapMeal(state.plan, state.selectedDayIdx, slot, getAllRecipes(), state.prefs);
         for (var bd = batch.startDay; bd <= batch.endDay; bd++) {
           if (slot === 'lunch_dinner') {

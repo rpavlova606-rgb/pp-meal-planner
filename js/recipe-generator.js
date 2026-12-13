@@ -107,6 +107,7 @@
     var bestScore = 0;
 
     INGREDIENT_DB.forEach(function (entry) {
+      if (entry.key === 'pasta' && norm.indexOf('томатн') !== -1) return;
       var candidates = [entry.name].concat(entry.aliases || []);
       candidates.forEach(function (cand) {
         var cNorm = normalizeText(cand);
@@ -903,7 +904,7 @@
       phrases: [['цельнозерновым хлебом', 'ins'], ['цельнозернового хлеба', 'gen'], ['цельнозерновой хлеб', 'nomacc'], ['цельнозерновым хлебцем', 'ins'], ['хлеб цельнозерновой', 'nomacc']]
     },
     sweet_potato: {
-      nom: 'батат', gen: 'бататом', acc: 'батат', ins: 'бататом',
+      nom: 'батат', gen: 'батата', acc: 'батат', ins: 'бататом',
       phrases: [['бататом', 'ins'], ['батата', 'gen'], ['батат', 'nomacc']]
     },
     potato: {
@@ -1116,6 +1117,8 @@
             effCase = 'ins';
           } else if (/(?:^|[\s,(])(?:из|без|от|для|до|после)$/i.test(trimmedPre)) {
             effCase = 'gen';
+          } else if (/(?:ый|ий|ой|ая|яя|ое|ее)$/i.test(trimmedPre)) {
+            effCase = 'nom';
           }
         }
         var val;
@@ -1145,6 +1148,9 @@
       result = result.split(tok).join(entry.val);
     });
 
+    result = result.replace(/(^|[\s(])(запеченн)(?:ый|ая)(\s+(?:горбуш|скумбри|куриц|индейк|говядин|треск|рыб))/gi, '$1$2ая$3');
+    result = result.replace(/(^|[\s(])(запеченн)(?:ый|ая)(\s+(?:стейк|минта|хек|тун|тоф))/gi, '$1$2ый$3');
+
     void prepFixRegex;
     return result;
   }
@@ -1159,6 +1165,10 @@
 
   function getIngredientSubstitutes(ing, excludedIngredients) {
     if (!ing || !ing.name || ing.unit === 'по вкусу' || !(Number(ing.amount) > 0)) {
+      return [];
+    }
+    var normName = normalizeText(ing.name);
+    if (normName === 'зелень свежая' || normName === 'зелень') {
       return [];
     }
     var matched = matchIngredient(ing.name);
