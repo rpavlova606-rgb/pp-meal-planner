@@ -1,0 +1,2358 @@
+(function () {
+  'use strict';
+
+  var PPApp = window.PPApp;
+  var Planner = PPApp.Planner;
+  var RecipeGenerator = PPApp.RecipeGenerator;
+
+  var STORAGE_KEYS = {
+    plan: 'pp_plan_v5',
+    prefs: 'pp_prefs_v5',
+    favorites: 'pp_favorites_v1',
+    shoppingChecked: 'pp_shopping_checked_v1',
+    shoppingManual: 'pp_shopping_manual_v1',
+    customRecipes: 'pp_custom_recipes_v1',
+    lockedMeals: 'pp_locks_v1',
+    eatenMeals: 'pp_eaten_v1',
+    waterLog: 'pp_water_v1'
+  };
+
+  var EXCLUDED_PRESETS = ['Брокколи', 'Грибы', 'Рыба', 'Орехи', 'Мед', 'Лук', 'Сельдерей', 'Творог'];
+
+  function getTodayDayIdx() {
+    return (new Date().getDay() + 6) % 7;
+  }
+
+  function swapDayKeyedMap(mapObj, idxA, idxB) {
+    var src = mapObj || {};
+    var next = {};
+    var pA = idxA + ':';
+    var pB = idxB + ':';
+    Object.keys(src).forEach(function (k) {
+      if (k.indexOf(pA) === 0) {
+        next[pB + k.slice(pA.length)] = src[k];
+      } else if (k.indexOf(pB) === 0) {
+        next[pA + k.slice(pB.length)] = src[k];
+      } else {
+        next[k] = src[k];
+      }
+    });
+    return next;
+  }
+
+  var state = {
+    tab: 'plan',
+    planMode: 'day', // 'day' | 'week'
+    selectedDayIdx: getTodayDayIdx(),
+    activeRecipeDayIdx: null,
+    searchQuery: '',
+    selectedCat: 'all',
+    selectedTag: '',
+    prefs: Planner.normalizePrefs(loadJson(STORAGE_KEYS.prefs, null)),
+    customRecipes: loadJson(STORAGE_KEYS.customRecipes, []),
+    favorites: loadJson(STORAGE_KEYS.favorites, {}),
+    shoppingChecked: loadJson(STORAGE_KEYS.shoppingChecked, {}),
+    shoppingManual: loadJson(STORAGE_KEYS.shoppingManual, []),
+    lockedMeals: loadJson(STORAGE_KEYS.lockedMeals, {}),
+    eatenMeals: loadJson(STORAGE_KEYS.eatenMeals, {}),
+    waterLog: loadJson(STORAGE_KEYS.waterLog, {}),
+    shopDays: 7,
+    swapSourceDayIdx: 0,
+    plan: loadJson(STORAGE_KEYS.plan, null),
+    activeRecipeId: null,
+    activeServings: 1,
+    activeRecipeBatch: null,
+    planShopExpanded: true,
+    draftPeople: [],
+    fridge: {
+      ingredients: [],
+      category: 'auto',
+      style: 'auto',
+      variant: 0,
+      servings: 1,
+      options: [],
+      selectedOptionIdx: 0,
+      parsedItems: [],
+      savedIds: {}
+    },
+    phoneUrl: ''
+  };
+
+  function loadJson(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function saveJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {
+      // Ignore quota errors
+    }
+  }
+
+  function getAllRecipes() {
+    var custom = (state.customRecipes || []).map(function (r) {
+      return r && r.category === 'snack' ? Object.assign({}, r, { category: 'fruit' }) : r;
+    });
+    return PPApp.DEFAULT_RECIPES.concat(custom);
+  }
+
+  function getRecipeMap() {
+    return Planner.buildRecipeMap(getAllRecipes());
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function pluralizeDays(n) {
+    if (n === 1) return '1 день';
+    if (n >= 2 && n <= 4) return n + ' дня';
+    return n + ' дней';
+  }
+
+  function pluralizePortions(n) {
+    var mod10 = n % 10;
+    var mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return n + ' порция';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return n + ' порции';
+    return n + ' порций';
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.hidden = true;
+    }, 2600);
+  }
+
+  function copyToClipboard(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { showToast(successMsg || 'Скопировано'); },
+        function () { fallbackCopy(text, successMsg); }
+      );
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(successMsg || 'Скопировано');
+    } catch (e) {
+      showToast('Не удалось скопировать');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function shareOrCopy(title, text, fallbackToast) {
+    if (navigator.share) {
+      navigator.share({ title: title, text: text }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        copyToClipboard(text, fallbackToast);
+      });
+    } else {
+      copyToClipboard(text, fallbackToast);
+    }
+  }
+
+  function formatNum(n) {
+    var r = Math.round(n * 10) / 10;
+    return r % 1 === 0 ? String(Math.round(r)) : String(r);
+  }
+
+  function ensurePlan() {
+    if (!state.plan || !Array.isArray(state.plan.days) || state.plan.days.length !== 7) {
+      state.plan = Planner.generateWeeklyPlan(getAllRecipes(), state.prefs);
+      saveJson(STORAGE_KEYS.plan, state.plan);
+    }
+  }
+
+  // ==================== NAVIGATION & MODALS ====================
+  function switchTab(tabName) {
+    state.tab = tabName;
+    document.querySelectorAll('.view').forEach(function (v) {
+      v.classList.toggle('view--active', v.id === 'view-' + tabName);
+    });
+    document.querySelectorAll('.bottom-nav__item').forEach(function (btn) {
+      btn.classList.toggle('bottom-nav__item--active', btn.getAttribute('data-tab') === tabName);
+    });
+    if (tabName === 'shopping') renderShopping();
+    if (tabName === 'recipes') renderRecipes();
+    if (tabName === 'settings') renderSettings();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function openModal(id) {
+    var el = document.getElementById(id);
+    if (el) el.hidden = false;
+  }
+
+  function closeModal(id) {
+    var el = document.getElementById(id);
+    if (el) el.hidden = true;
+  }
+
+  function getActivePerson() {
+    var list = state.prefs.people || Planner.DEFAULT_PEOPLE;
+    var idx = state.prefs.activePersonIdx || 0;
+    return list[idx] || list[0];
+  }
+
+  function getPeopleSummaryText() {
+    var list = state.prefs.people || [];
+    return list.map(function (per) {
+      var n = Planner.calculatePersonNorm(per, state.prefs.balanceGoal);
+      return per.name + ' ' + n.targetCalories + ' ккал';
+    }).join(' + ');
+  }
+
+  function renderPeopleTabs(dayPlan, recipeMap) {
+    var tabsEl = document.getElementById('plan-people-tabs');
+    var labelEl = document.getElementById('plan-people-label');
+    if (!tabsEl) return;
+    var list = state.prefs.people || [];
+    if (labelEl) {
+      labelEl.textContent = list.length === 2
+        ? '👥 Рацион сразу на двоих'
+        : list.length === 1
+          ? '👤 Рацион на 1 человека'
+          : '👥 Рацион на ' + list.length + ' чел.';
+    }
+    var combined = dayPlan && recipeMap ? Planner.computeDayCombinedInfo(dayPlan, recipeMap, state.prefs) : null;
+
+    tabsEl.innerHTML = list.map(function (per, idx) {
+      var n = Planner.calculatePersonNorm(per, state.prefs.balanceGoal);
+      var icon = per.gender === 'female' ? '👩' : '👨';
+      var shareInfo = combined && combined.people[idx]
+        ? ' · ' + formatNum(combined.people[idx].scale) + '× (' + combined.people[idx].sharePct + '%)'
+        : '';
+      return (
+        '<button type="button" class="person-tab person-tab--active" data-edit-person-quick="' + idx + '">' +
+          '<span class="person-tab__icon">' + icon + '</span>' +
+          '<div>' +
+            '<div class="person-tab__name">' + escapeHtml(per.name) + ' (' + per.heightCm + '/' + per.weightKg + ')</div>' +
+            '<div class="person-tab__meta">' + n.targetCalories + ' ккал' + shareInfo + '</div>' +
+          '</div>' +
+        '</button>'
+      );
+    }).join('');
+  }
+
+  function renderPeopleSummaryList(containerId, goalId) {
+    var el = document.getElementById(containerId);
+    if (!el) return;
+    var g = goalId || state.prefs.balanceGoal;
+    var list = state.prefs.people || [];
+    el.innerHTML = list.map(function (per) {
+      var n = Planner.calculatePersonNorm(per, g);
+      var icon = per.gender === 'female' ? '👩' : '👨';
+      return (
+        '<div class="person-summary-pill">' +
+          '<span>' + icon + ' <strong>' + escapeHtml(per.name) + '</strong> (' + per.heightCm + ' см, ' + per.weightKg + ' кг)</span>' +
+          '<strong>' + n.targetCalories + ' ккал</strong>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function openPeopleModal() {
+    state.draftPeople = (state.prefs.people || Planner.DEFAULT_PEOPLE).map(function (p) {
+      return Object.assign({}, p);
+    });
+    renderPeopleEditor();
+    openModal('modal-people');
+  }
+
+  function renderPeopleEditor() {
+    var listEl = document.getElementById('people-editor-list');
+    var addBtn = document.getElementById('btn-add-person');
+    if (!listEl) return;
+
+    var actKeys = Object.keys(Planner.ACTIVITY_LEVELS);
+    listEl.innerHTML = state.draftPeople.map(function (per, idx) {
+      var norm = Planner.calculatePersonNorm(per, state.prefs.balanceGoal);
+      var actOpts = actKeys.map(function (k) {
+        var lvl = Planner.ACTIVITY_LEVELS[k];
+        return '<option value="' + k + '"' + (per.activity === k ? ' selected' : '') + '>' + escapeHtml(lvl.label) + '</option>';
+      }).join('');
+
+      return (
+        '<div class="person-form-card" data-person-idx="' + idx + '">' +
+          '<div class="person-form-card__head">' +
+            '<input type="text" class="text-input" data-pfield="name" value="' + escapeHtml(per.name) + '" placeholder="Имя" style="font-weight:700" />' +
+            (state.draftPeople.length > 1
+              ? '<button type="button" class="btn btn--danger-soft btn--sm" data-del-person="' + idx + '" aria-label="Удалить">✕</button>'
+              : '') +
+          '</div>' +
+          '<div class="form-row-2">' +
+            '<div class="form-group">' +
+              '<label class="form-label">Пол</label>' +
+              '<select class="text-input" data-pfield="gender">' +
+                '<option value="male"' + (per.gender === 'male' ? ' selected' : '') + '>👨 Мужской</option>' +
+                '<option value="female"' + (per.gender === 'female' ? ' selected' : '') + '>👩 Женский</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="form-group">' +
+              '<label class="form-label">Возраст</label>' +
+              '<input type="number" class="text-input" data-pfield="age" min="14" max="95" value="' + per.age + '" />' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-row-2">' +
+            '<div class="form-group">' +
+              '<label class="form-label">Рост (см)</label>' +
+              '<input type="number" class="text-input" data-pfield="heightCm" min="120" max="230" value="' + per.heightCm + '" />' +
+            '</div>' +
+            '<div class="form-group">' +
+              '<label class="form-label">Вес (кг)</label>' +
+              '<input type="number" class="text-input" data-pfield="weightKg" min="35" max="200" step="0.5" value="' + per.weightKg + '" />' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-group" style="margin-bottom:0">' +
+            '<label class="form-label">Активность</label>' +
+            '<select class="text-input" data-pfield="activity">' + actOpts + '</select>' +
+          '</div>' +
+          '<div class="person-form-card__norm" id="person-norm-preview-' + idx + '">' +
+            'Норма: ' + norm.targetCalories + ' ккал · Б ' + norm.proteinG + ' / Ж ' + norm.fatG + ' / У ' + norm.carbsG + ' г · Кл ' + norm.fiberTarget + ' г' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    if (addBtn) {
+      addBtn.hidden = state.draftPeople.length >= 6;
+    }
+  }
+
+  // ==================== RENDER: WEEKLY PLAN ====================
+  function renderPlan() {
+    ensurePlan();
+    var recipeMap = getRecipeMap();
+    var dayControls = document.getElementById('plan-day-controls');
+    var container = document.getElementById('plan-meals-container');
+    var headerSub = document.getElementById('header-subtitle');
+    var goal = Planner.getGoalProfile(state.prefs.balanceGoal);
+    var peopleList = state.prefs.people || [];
+    var activePerson = getActivePerson();
+    var prepDays = state.prefs.prepDays || 1;
+    var dayPlan = state.plan.days[state.selectedDayIdx];
+
+    if (headerSub) {
+      var subParts = [goal.short, getPeopleSummaryText()];
+      if (prepDays > 1) subParts.push('на ' + pluralizeDays(prepDays));
+      headerSub.textContent = subParts.join(' · ');
+    }
+
+    renderPeopleTabs(dayPlan, recipeMap);
+
+    document.querySelectorAll('[data-prep-days]').forEach(function (btn) {
+      btn.classList.toggle('seg-control__btn--active', Number(btn.getAttribute('data-prep-days')) === prepDays);
+    });
+
+    document.querySelectorAll('[data-plan-mode]').forEach(function (btn) {
+      btn.classList.toggle('view-toggle__btn--active', btn.getAttribute('data-plan-mode') === state.planMode);
+    });
+
+    if (state.planMode === 'week') {
+      dayControls.hidden = true;
+      renderWeekOverview(container, recipeMap);
+      renderPlanShopping();
+      updateShoppingBadge();
+      return;
+    }
+
+    dayControls.hidden = false;
+    renderDayPills(recipeMap);
+
+    var dayMeta = PPApp.DAYS[state.selectedDayIdx];
+    var combined = Planner.computeDayCombinedInfo(dayPlan, recipeMap, state.prefs);
+    var totalScale = combined.totalScale || 1;
+
+    document.getElementById('summary-day-label').textContent =
+      dayMeta.label + ' · готовим ' + formatNum(totalScale) + '×' + (peopleList.length === 2 ? ' на двоих' : peopleList.length > 1 ? ' на ' + peopleList.length + ' чел.' : '');
+    document.getElementById('summary-balance-badge').textContent = 'Баланс ' + combined.avgScore + '%';
+
+    var peopleGridEl = document.getElementById('summary-people-cards');
+    if (peopleGridEl) {
+      peopleGridEl.innerHTML = combined.people.map(function (entry) {
+        var per = entry.person;
+        var b = entry.balance;
+        var icon = per.gender === 'female' ? '👩' : '👨';
+        return (
+          '<div class="summary-person-box">' +
+            '<div class="summary-person-box__head">' +
+              '<span>' + icon + ' ' + escapeHtml(per.name) + '</span>' +
+              '<span class="summary-person-box__scale">' + formatNum(entry.scale) + '× (' + entry.sharePct + '%)</span>' +
+            '</div>' +
+            '<div class="summary-person-box__kcal">' + b.calories + ' <span>/ ' + b.target.calories + ' ккал</span></div>' +
+            '<div class="summary-person-box__macros">Б ' + b.protein + ' · Ж ' + b.fat + ' · У ' + b.carbs + ' · Кл ' + b.fiber + ' г</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    var eatenSummaryEl = document.getElementById('day-eaten-summary');
+    if (eatenSummaryEl) {
+      var mealKeys = Object.keys(dayPlan.meals || {});
+      var eatenCount = 0;
+      var eatenPerKcal = combined.people.map(function () { return 0; });
+      mealKeys.forEach(function (slot) {
+        if (state.eatenMeals[state.selectedDayIdx + ':' + slot]) {
+          var mealRec = recipeMap[dayPlan.meals[slot]];
+          if (mealRec) {
+            eatenCount += 1;
+            combined.people.forEach(function (entry, idx) {
+              eatenPerKcal[idx] += Math.round((mealRec.calories || 0) * entry.scale);
+            });
+          }
+        }
+      });
+      if (eatenCount > 0) {
+        var eatenStr = combined.people.map(function (entry, idx) {
+          var ic = entry.person.gender === 'female' ? '👩' : '👨';
+          return ic + ' ' + eatenPerKcal[idx] + '/' + entry.balance.calories + ' ккал';
+        }).join(' · ');
+        eatenSummaryEl.innerHTML =
+          '<span>✓ Съедено (' + eatenCount + '/' + mealKeys.length + '): ' + eatenStr + '</span>' +
+          '<button type="button" class="text-btn" data-reset-day-eaten style="padding:0;font-size:12px">Сбросить</button>';
+        eatenSummaryEl.hidden = false;
+      } else {
+        eatenSummaryEl.hidden = true;
+      }
+    }
+
+    document.getElementById('summary-macro-target').textContent =
+      'Факт: ' + combined.proteinPct + '% / ' + combined.fatPct + '% / ' + combined.carbsPct + '% · Цель: ' +
+      combined.target.proteinPct + '% / ' + combined.target.fatPct + '% / ' + combined.target.carbsPct + '%';
+    document.getElementById('macro-bar-p').style.width = combined.proteinPct + '%';
+    document.getElementById('macro-bar-f').style.width = combined.fatPct + '%';
+    document.getElementById('macro-bar-c').style.width = combined.carbsPct + '%';
+
+    var checksEl = document.getElementById('summary-plate-checks');
+    var c = combined.checks;
+    checksEl.innerHTML =
+      '<span class="plate-pill ' + (c.macrosOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
+        (c.macrosOk ? '✓' : '!') + ' БЖУ баланс</span>' +
+      '<span class="plate-pill ' + (c.fiberOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
+        (c.fiberOk ? '✓' : '!') + ' Клетчатка</span>' +
+      '<span class="plate-pill ' + (c.hasComplexCarbs ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
+        (c.hasComplexCarbs ? '✓' : '!') + ' Сложные угл.</span>' +
+      '<span class="plate-pill ' + (c.hasHealthyFats ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
+        (c.hasHealthyFats ? '✓' : '!') + ' Полезные жиры</span>' +
+      '<span class="plate-pill ' + (c.varietyOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
+        (c.varietyOk ? '✓' : '!') + ' Разный белок</span>';
+
+    var tipEl = document.getElementById('summary-tip');
+    if (combined.tip) {
+      tipEl.textContent = '💡 ' + combined.tip;
+      tipEl.hidden = false;
+    } else {
+      tipEl.hidden = true;
+    }
+
+    var slotMeta = {
+      breakfast: { label: 'Завтрак', color: '#D97706', emoji: '🌅' },
+      lunch: { label: 'Обед', color: '#059669', emoji: '🥗' },
+      dinner: { label: 'Ужин', color: '#4F46E5', emoji: '🌙' },
+      fruit: { label: 'Фрукты', color: '#DB2777', emoji: '🍎' }
+    };
+
+    var html = '';
+    Object.keys(dayPlan.meals).forEach(function (slot) {
+      var r = recipeMap[dayPlan.meals[slot]];
+      var meta = slotMeta[slot] || slotMeta.fruit;
+      if (!r) return;
+      var grad = r.gradient || ['#D1FAE5', '#10B981'];
+      var batch = Planner.getSlotBatchInfo(state.plan, state.selectedDayIdx, slot);
+      var batchHtml = '';
+      if (batch.isBatch) {
+        if (batch.isCookDay) {
+          var totalPortions = Math.round(batch.span * totalScale * 10) / 10;
+          batchHtml =
+            '<div class="batch-badge batch-badge--cook">🍳 Готовим на ' +
+            pluralizeDays(batch.span) + ' (' + batch.rangeLabel + ') · ' +
+            formatNum(totalPortions) + ' порц. на всех</div>';
+        } else {
+          batchHtml =
+            '<div class="batch-badge batch-badge--reheat">🥡 Готово с ' +
+            escapeHtml(batch.cookDayShort) + ' (' + escapeHtml(batch.rangeLabel) + ')</div>';
+        }
+      }
+
+      var perMealKcalStr = combined.people.map(function (entry) {
+        var icon = entry.person.gender === 'female' ? '👩' : '👨';
+        return icon + ' ' + Math.round(r.calories * entry.scale) + ' ккал';
+      }).join(' · ');
+
+    var slotVerb = slot === 'fruit' ? ' · ' : ' · готовим ';
+      var mealKey = state.selectedDayIdx + ':' + slot;
+      var isEaten = !!state.eatenMeals[mealKey];
+      var isLocked = !!state.lockedMeals[mealKey];
+      html +=
+        '<article class="meal-card' + (isEaten ? ' meal-card--eaten' : '') + '" data-open-recipe="' + escapeHtml(r.id) + '" data-open-day="' + state.selectedDayIdx + '" data-open-slot="' + slot + '">' +
+          '<div class="meal-card__thumb" style="background:linear-gradient(135deg,' + grad[0] + ',' + grad[1] + ')">' +
+            '<span>' + escapeHtml(r.emoji || meta.emoji) + '</span>' +
+          '</div>' +
+          '<div class="meal-card__body">' +
+            '<span class="meal-card__slot" style="color:' + meta.color + '">' + meta.emoji + ' ' + meta.label + slotVerb + formatNum(totalScale) + ' порц.</span>' +
+            '<h3 class="meal-card__title">' + escapeHtml(r.title) + '</h3>' +
+            '<div class="meal-card__meta">' +
+              '<span>' + perMealKcalStr + '</span>' +
+              '<span>⏱ ' + r.timeMin + ' мин</span>' +
+            '</div>' +
+            batchHtml +
+          '</div>' +
+          '<div class="meal-card__actions">' +
+            '<button type="button" class="icon-mini-btn' + (isEaten ? ' icon-mini-btn--eaten' : '') + '" data-eaten-slot="' + slot + '" title="Отметить как съеденное" aria-label="Отметить как съеденное">✓</button>' +
+            '<button type="button" class="icon-mini-btn' + (isLocked ? ' icon-mini-btn--locked' : '') + '" data-lock-slot="' + slot + '" title="Закрепить блюдо при генерации" aria-label="Закрепить блюдо">' + (isLocked ? '🔒' : '🔓') + '</button>' +
+            '<button type="button" class="swap-btn" data-swap-slot="' + slot + '" title="Заменить блюдо" aria-label="Заменить блюдо">↻</button>' +
+          '</div>' +
+        '</article>';
+    });
+
+    container.innerHTML = html;
+    renderWaterTracker();
+    renderPlanShopping();
+    updateShoppingBadge();
+  }
+
+  function renderWaterTracker() {
+    var waterEl = document.getElementById('day-water-card');
+    if (!waterEl) return;
+    var peopleList = state.prefs.people || Planner.DEFAULT_PEOPLE;
+    waterEl.innerHTML = peopleList.map(function (per) {
+      var goal = Planner.calculatePersonWaterGoal(per);
+      var key = state.selectedDayIdx + ':' + per.id;
+      var glasses = Number(state.waterLog[key]) || 0;
+      var curMl = glasses * 250;
+      var pct = Math.min(100, Math.round((curMl / Math.max(1, goal.ml)) * 100));
+      var icon = per.gender === 'female' ? '👩' : '👨';
+      return (
+        '<div class="water-row">' +
+          '<div class="water-row__info">' +
+            '<div class="water-row__label">' +
+              '<span>💧 ' + icon + ' ' + escapeHtml(per.name) + ' · ' + glasses + '/' + goal.glasses + ' стак.</span>' +
+              '<span class="water-row__ml">' + curMl + ' / ' + goal.ml + ' мл</span>' +
+            '</div>' +
+            '<div class="water-bar"><div class="water-bar__fill" style="width:' + pct + '%"></div></div>' +
+          '</div>' +
+          '<div class="water-row__controls">' +
+            '<button type="button" class="water-btn" data-water-person="' + escapeHtml(per.id) + '" data-water-delta="-1" aria-label="Меньше воды">−</button>' +
+            '<button type="button" class="water-btn" data-water-person="' + escapeHtml(per.id) + '" data-water-delta="1" aria-label="Добавить стакан воды">+</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderPlanShopping() {
+    var bodyEl = document.getElementById('plan-shopping-body');
+    var countEl = document.getElementById('plan-shop-count');
+    var metaEl = document.getElementById('plan-shop-meta');
+    var toggleBtn = document.getElementById('btn-plan-shop-toggle');
+    if (!bodyEl) return;
+
+    var peopleList = state.prefs.people || [];
+    var groups = getCurrentShoppingGroups();
+    var total = 0;
+    var remaining = 0;
+    groups.forEach(function (g) {
+      g.items.forEach(function (it) {
+        total += 1;
+        if (!state.shoppingChecked[it.id]) remaining += 1;
+      });
+    });
+
+    if (countEl) countEl.textContent = String(remaining);
+    var scope = getShoppingScope();
+    if (metaEl) metaEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ') · ' + total + ' поз.';
+    document.querySelectorAll('#plan-shop-horizon [data-shop-days]').forEach(function (btn) {
+      btn.classList.toggle('seg-control__btn--active', Number(btn.getAttribute('data-shop-days')) === state.shopDays);
+    });
+    if (toggleBtn) toggleBtn.textContent = state.planShopExpanded ? 'Свернуть' : 'Показать';
+    bodyEl.hidden = !state.planShopExpanded;
+
+    if (!state.planShopExpanded) return;
+
+    if (groups.length === 0) {
+      bodyEl.innerHTML = '<p style="font-size:13px;color:var(--muted);margin:0">Список покупок пуст.</p>';
+      return;
+    }
+
+    var html = '';
+    groups.forEach(function (grp) {
+      var sortedItems = grp.items.slice().sort(function (a, b) {
+        var ca = state.shoppingChecked[a.id] ? 1 : 0;
+        var cb = state.shoppingChecked[b.id] ? 1 : 0;
+        return ca - cb;
+      });
+      html += '<div class="plan-shop-group">';
+      html += '<div class="plan-shop-group__title">' + grp.emoji + ' ' + escapeHtml(grp.label) + '</div>';
+      sortedItems.forEach(function (item) {
+        var isChecked = !!state.shoppingChecked[item.id];
+        html +=
+          '<div class="shopping-item' + (isChecked ? ' shopping-item--checked' : '') + '" data-toggle-shop="' + escapeHtml(item.id) + '">' +
+            '<div class="shopping-item__left">' +
+              '<input type="checkbox" class="shopping-item__check"' + (isChecked ? ' checked' : '') + ' />' +
+              '<span class="shopping-item__name">' + escapeHtml(item.name) + '</span>' +
+            '</div>' +
+            '<span class="shopping-item__amount">' + escapeHtml(item.amountText) + '</span>' +
+          '</div>';
+      });
+      html += '</div>';
+    });
+
+    bodyEl.innerHTML = html;
+  }
+
+  function renderDayPills(recipeMap) {
+    var pillsEl = document.getElementById('day-pills');
+    var todayIdx = getTodayDayIdx();
+    var html = '';
+    state.plan.days.forEach(function (dayPlan, idx) {
+      var meta = PPApp.DAYS[idx];
+      var combined = Planner.computeDayCombinedInfo(dayPlan, recipeMap, state.prefs);
+      var active = idx === state.selectedDayIdx ? ' day-pill--active' : '';
+      var todayCls = idx === todayIdx ? ' day-pill--today' : '';
+      html +=
+        '<button type="button" class="day-pill' + active + todayCls + '" data-day-idx="' + idx + '">' +
+          '<span>' + meta.short + '</span>' +
+          '<span class="day-pill__kcal">' + combined.avgScore + '%</span>' +
+        '</button>';
+    });
+    pillsEl.innerHTML = html;
+  }
+
+  function renderWeekOverview(container, recipeMap) {
+    var peopleList = state.prefs.people || [];
+    var weekBalances = peopleList.map(function (per) {
+      return {
+        person: per,
+        week: Planner.computeWeekBalance(state.plan, recipeMap, state.prefs, per)
+      };
+    });
+    var refWeek = weekBalances[0].week;
+    var avgWeekScore = Math.round(weekBalances.reduce(function (s, x) { return s + x.week.avgScore; }, 0) / weekBalances.length);
+    var slotNames = {
+      breakfast: 'Завтрак',
+      lunch: 'Обед',
+      dinner: 'Ужин',
+      fruit: 'Фрукты'
+    };
+
+    var pc = refWeek.proteinCounts;
+    var tvorogCount = 0;
+    state.plan.days.forEach(function (d) {
+      Object.keys(d.meals || {}).forEach(function (s) {
+        var r = recipeMap[d.meals[s]];
+        if (!r) return;
+        var low = (r.title || '').toLowerCase();
+        if (low.indexOf('творог') !== -1 || low.indexOf('сырник') !== -1 || low.indexOf('творож') !== -1) {
+          tvorogCount += 1;
+        }
+      });
+    });
+    var peopleWeekBoxes = weekBalances.map(function (item) {
+      var per = item.person;
+      var w = item.week;
+      var norm = Planner.calculatePersonNorm(per, state.prefs.balanceGoal);
+      var icon = per.gender === 'female' ? '👩' : '👨';
+      return (
+        '<div class="summary-person-box">' +
+          '<div class="summary-person-box__head">' +
+            '<span>' + icon + ' ' + escapeHtml(per.name) + '</span>' +
+            '<span class="summary-person-box__scale">' + w.avgScore + '%</span>' +
+          '</div>' +
+          '<div class="summary-person-box__kcal">' + w.avgCalories + ' <span>/ ' + norm.targetCalories + ' ккал</span></div>' +
+          '<div class="summary-person-box__macros">Б ' + w.avgProtein + ' · Ж ' + w.avgFat + ' · У ' + w.avgCarbs + ' · Кл ' + w.avgFiber + ' г/д</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    var html =
+      '<div class="week-balance-card">' +
+        '<div class="week-balance-card__top">' +
+          '<div>' +
+            '<div class="summary-card__label">Сводка недели сразу на всех</div>' +
+          '</div>' +
+          '<span class="summary-card__badge summary-card__badge--score">Баланс ' + avgWeekScore + '%</span>' +
+        '</div>' +
+        '<div class="summary-people-grid">' + peopleWeekBoxes + '</div>' +
+        '<div class="macro-bar" aria-hidden="true">' +
+          '<div class="macro-bar__seg macro-bar__seg--p" style="width:' + refWeek.avgProteinPct + '%"></div>' +
+          '<div class="macro-bar__seg macro-bar__seg--f" style="width:' + refWeek.avgFatPct + '%"></div>' +
+          '<div class="macro-bar__seg macro-bar__seg--c" style="width:' + refWeek.avgCarbsPct + '%"></div>' +
+        '</div>' +
+        '<div class="week-variety-row">' +
+          '<span class="variety-chip' + (pc.fish >= 2 ? ' variety-chip--ok' : '') + '">🐟 Рыба (Омега-3): ' + pc.fish + '/2+</span>' +
+          '<span class="variety-chip">🧀 Творог/сырники: ' + tvorogCount + '</span>' +
+          '<span class="variety-chip">🍗 Птица: ' + pc.poultry + '</span>' +
+          '<span class="variety-chip">🥩 Мясо: ' + pc.meat + '</span>' +
+          '<span class="variety-chip">🌱 Раст.: ' + pc.plant + '</span>' +
+        '</div>' +
+      '</div>';
+
+    state.plan.days.forEach(function (dayPlan, idx) {
+      var meta = PPApp.DAYS[idx];
+      var combined = Planner.computeDayCombinedInfo(dayPlan, recipeMap, state.prefs);
+      var totalScale = combined.totalScale || 1;
+      var dayHeaderMeta = combined.people.map(function (entry) {
+        var icon = entry.person.gender === 'female' ? '👩' : '👨';
+        return icon + ' ' + entry.balance.calories;
+      }).join(' · ') + ' ккал';
+
+      html += '<div class="week-day-card">';
+      html +=
+        '<div class="week-day-card__head">' +
+          '<span class="week-day-card__title">' + meta.label + ' (' + formatNum(totalScale) + '×)</span>' +
+          '<div class="week-day-card__actions">' +
+            '<span class="week-day-card__kcal">' + dayHeaderMeta + ' · ' + combined.avgScore + '%</span>' +
+            '<button type="button" class="chip-btn chip-btn--xs" data-open-swap-day="' + idx + '" title="Поменять день местами">⇄</button>' +
+          '</div>' +
+        '</div>';
+
+      Object.keys(dayPlan.meals).forEach(function (slot) {
+        var r = recipeMap[dayPlan.meals[slot]];
+        if (!r) return;
+        var batch = Planner.getSlotBatchInfo(state.plan, idx, slot);
+        var badge = '';
+        if (batch.isBatch) {
+          badge = batch.isCookDay
+            ? '<span class="week-batch-tag week-batch-tag--cook">готовим ' + formatNum(batch.span * totalScale) + ' порц.</span>'
+            : '<span class="week-batch-tag week-batch-tag--reheat">с ' + escapeHtml(batch.cookDayShort) + '</span>';
+        }
+
+        html +=
+          '<div class="week-meal-row" data-open-recipe="' + escapeHtml(r.id) + '" data-open-day="' + idx + '" data-open-slot="' + slot + '">' +
+            '<div class="week-meal-row__left">' +
+              '<span class="week-meal-row__tag">' + (slotNames[slot] || slot) + '</span>' +
+              '<span class="week-meal-row__name">' + escapeHtml(r.emoji + ' ' + r.title) + badge + '</span>' +
+            '</div>' +
+            '<span class="week-meal-row__kcal">' + formatNum(totalScale) + '×</span>' +
+          '</div>';
+      });
+      html += '</div>';
+    });
+    container.innerHTML = html;
+  }
+
+  // ==================== RENDER: RECIPES ====================
+  function renderRecipes() {
+    var all = getAllRecipes();
+    var q = state.searchQuery.trim().toLowerCase();
+
+    var filtered = all.filter(function (r) {
+      if (state.selectedCat !== 'all' && r.category !== state.selectedCat) return false;
+      if (state.selectedTag === 'fav' && !state.favorites[r.id]) return false;
+      if (state.selectedTag && state.selectedTag !== 'fav') {
+        if ((r.tags || []).indexOf(state.selectedTag) === -1) return false;
+      }
+      if (q) {
+        var hay = (r.title + ' ' + (r.description || '') + ' ' + (r.ingredients || []).map(function (i) { return i.name; }).join(' ')).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('recipes-count').textContent = String(filtered.length);
+    var grid = document.getElementById('recipes-grid');
+
+    if (filtered.length === 0) {
+      grid.innerHTML =
+        '<div class="empty-state" style="grid-column:1/-1">' +
+          '<div class="empty-state__icon">🥗</div>' +
+          '<p>По этому фильтру рецепты не найдены. Попробуйте сбросить поиск или выбрать другую категорию.</p>' +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    filtered.forEach(function (r) {
+      var cat = PPApp.CATEGORIES[r.category] || { label: 'Блюдо' };
+      var grad = r.gradient || ['#D1FAE5', '#10B981'];
+      var isFav = !!state.favorites[r.id];
+      html +=
+        '<article class="recipe-card" data-open-recipe="' + escapeHtml(r.id) + '">' +
+          '<div class="recipe-card__banner" style="background:linear-gradient(135deg,' + grad[0] + ',' + grad[1] + ')">' +
+            '<span class="recipe-card__cat">' + escapeHtml(cat.label) + '</span>' +
+            '<button type="button" class="recipe-card__fav" data-fav-id="' + escapeHtml(r.id) + '" aria-label="В избранное">' +
+              (isFav ? '❤️' : '🤍') +
+            '</button>' +
+            '<span>' + escapeHtml(r.emoji || '🍽️') + '</span>' +
+          '</div>' +
+          '<div class="recipe-card__content">' +
+            '<h3 class="recipe-card__title">' + escapeHtml(r.title) + '</h3>' +
+            '<p class="recipe-card__desc">' + escapeHtml(r.description) + '</p>' +
+            '<div class="recipe-card__stats">' +
+              '<span>🔥 ' + r.calories + ' ккал</span>' +
+              '<span>⏱ ' + r.timeMin + ' мин</span>' +
+              '<span>Б ' + r.protein + ' · Кл ' + (r.fiber || 0) + ' г</span>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+    });
+
+    grid.innerHTML = html;
+  }
+
+  // ==================== RENDER: RECIPE MODAL ====================
+  function openRecipeModal(recipeId, batchContext, dayIdx) {
+    var recipeMap = getRecipeMap();
+    var recipe = recipeMap[recipeId];
+    if (!recipe) return;
+    var modalDayIdx = (typeof dayIdx === 'number' && !isNaN(dayIdx)) ? dayIdx : state.selectedDayIdx;
+    var dayPlan = state.plan && state.plan.days && state.plan.days[modalDayIdx];
+    var combined = dayPlan ? Planner.computeDayCombinedInfo(dayPlan, recipeMap, state.prefs) : null;
+    var combinedScale = combined ? combined.totalScale : (state.prefs.people || []).length;
+
+    state.activeRecipeId = recipeId;
+    state.activeRecipeDayIdx = modalDayIdx;
+    state.activeRecipeBatch = batchContext && batchContext.isBatch ? batchContext : null;
+
+    if (state.activeRecipeBatch && state.activeRecipeBatch.isCookDay) {
+      state.activeServings = Math.round(state.activeRecipeBatch.span * combinedScale * 100) / 100;
+    } else {
+      state.activeServings = combinedScale;
+    }
+    renderRecipeModalBody();
+    openModal('modal-recipe');
+  }
+
+  function renderRecipeModalBody() {
+    var recipeMap = getRecipeMap();
+    var recipe = recipeMap[state.activeRecipeId];
+    if (!recipe) return;
+    var mult = state.activeServings;
+    var peopleList = state.prefs.people || [];
+    var modalDayIdx = (typeof state.activeRecipeDayIdx === 'number' && !isNaN(state.activeRecipeDayIdx))
+      ? state.activeRecipeDayIdx
+      : state.selectedDayIdx;
+    var dayPlan = state.plan && state.plan.days && state.plan.days[modalDayIdx];
+    var cat = PPApp.CATEGORIES[recipe.category] || { label: 'Блюдо' };
+    var grad = recipe.gradient || ['#D1FAE5', '#10B981'];
+    var isFav = !!state.favorites[recipe.id];
+
+    var dayOptions = PPApp.DAYS.map(function (d, i) {
+      var sel = i === modalDayIdx ? ' selected' : '';
+      return '<option value="' + i + '"' + sel + '>' + d.label + '</option>';
+    }).join('');
+
+    var slotOptions = [
+      { id: 'breakfast', label: 'Завтрак' },
+      { id: 'lunch', label: 'Обед' },
+      { id: 'dinner', label: 'Ужин' },
+      { id: 'fruit', label: 'Фрукты' }
+    ].map(function (s) {
+      var sel = s.id === recipe.category ? ' selected' : '';
+      return '<option value="' + s.id + '"' + sel + '>' + s.label + '</option>';
+    }).join('');
+
+    var ingsHtml = (recipe.ingredients || []).map(function (ing) {
+      var amtStr = ing.amount > 0 && ing.unit !== 'по вкусу'
+        ? formatNum(ing.amount * mult) + ' ' + ing.unit
+        : 'по вкусу';
+      return (
+        '<li>' +
+          '<label><input type="checkbox" /> <span>' + escapeHtml(ing.name) + '</span></label>' +
+          '<strong>' + escapeHtml(amtStr) + '</strong>' +
+        '</li>'
+      );
+    }).join('');
+
+    var stepsHtml = (recipe.steps || []).map(function (st) {
+      return '<li>' + escapeHtml(st) + '</li>';
+    }).join('');
+
+    var combined = dayPlan ? Planner.computeDayCombinedInfo(dayPlan, recipeMap, state.prefs) : null;
+    var combinedScale = combined ? combined.totalScale : peopleList.length;
+
+    var presetChips = '';
+    if (state.activeRecipeBatch) {
+      var batchTotal = Math.round(state.activeRecipeBatch.span * combinedScale * 100) / 100;
+      presetChips +=
+        '<button type="button" class="preset-chip' + (Math.abs(mult - batchTotal) < 0.01 ? ' preset-chip--active' : '') + '" data-preset-servings="' + batchTotal + '">' +
+          '🍳 На ' + pluralizeDays(state.activeRecipeBatch.span) + ' (' + formatNum(batchTotal) + '×)' +
+        '</button>';
+    }
+
+    if (peopleList.length > 1) {
+      presetChips +=
+        '<button type="button" class="preset-chip' + (Math.abs(mult - combinedScale) < 0.01 ? ' preset-chip--active' : '') + '" data-preset-servings="' + combinedScale + '">' +
+          '👥 На двоих / всех (' + formatNum(combinedScale) + '×)' +
+        '</button>';
+    }
+
+    presetChips += peopleList.map(function (per, idx) {
+      var sc = combined && combined.people[idx] ? combined.people[idx].scale : 1;
+      var icon = per.gender === 'female' ? '👩' : '👨';
+      return (
+        '<button type="button" class="preset-chip' + (Math.abs(mult - sc) < 0.01 ? ' preset-chip--active' : '') + '" data-preset-servings="' + sc + '">' +
+          icon + ' ' + escapeHtml(per.name) + ' (' + formatNum(sc) + '×)' +
+        '</button>'
+      );
+    }).join('');
+
+    var platingGuideHtml = '';
+    if (combined && peopleList.length > 1) {
+      var baseGrams = Planner.estimateRecipeWeightGrams(recipe);
+      var personCards = combined.people.map(function (entry) {
+        var icon = entry.person.gender === 'female' ? '👩' : '👨';
+        var grams = Math.max(10, Math.round((baseGrams * entry.scale) / 5) * 5);
+        var kcal = Math.round((recipe.calories || 0) * entry.scale);
+        return (
+          '<div class="plating-person-card">' +
+            '<div class="plating-person-card__top">' +
+              '<span>' + icon + ' ' + escapeHtml(entry.person.name) + '</span>' +
+              '<span>~' + entry.sharePct + '%</span>' +
+            '</div>' +
+            '<div class="plating-person-card__grams">~' + grams + ' г</div>' +
+            '<div class="plating-person-card__sub">' + kcal + ' ккал · ' + formatNum(entry.scale) + ' порц.</div>' +
+          '</div>'
+        );
+      }).join('');
+      var batchHint = state.activeRecipeBatch
+        ? ' <span style="font-weight:500">(за 1 прием из общей заготовки)</span>'
+        : '';
+      platingGuideHtml =
+        '<div class="plating-guide">' +
+          '<div class="plating-guide__title">🍽 Сколько положить в тарелку каждому' + batchHint + ':</div>' +
+          '<div class="plating-guide__grid">' + personCards + '</div>' +
+        '</div>';
+    }
+
+    var prepBannerHtml =
+      '<div class="prep-banner">' +
+        '<div class="prep-banner__title">' +
+          (state.activeRecipeBatch
+            ? '🍳 Заготовка на ' + pluralizeDays(state.activeRecipeBatch.span) + ' (' + escapeHtml(state.activeRecipeBatch.rangeLabel) + ')'
+            : '👥 Готовим сразу на всех — выберите масштаб') +
+        '</div>' +
+        '<div class="prep-banner__presets">' + presetChips + '</div>' +
+      '</div>' +
+      platingGuideHtml;
+
+    var plateBadges = '';
+    if (recipe.hasVeggies) plateBadges += '<span class="plate-pill plate-pill--ok">🥬 Овощи/ягоды</span>';
+    if (recipe.hasComplexCarbs) plateBadges += '<span class="plate-pill plate-pill--ok">🌾 Сложные углеводы</span>';
+    if (recipe.hasHealthyFats) plateBadges += '<span class="plate-pill plate-pill--ok">🫒 Полезные жиры</span>';
+    if (recipe.fiber) plateBadges += '<span class="plate-pill plate-pill--ok">🌿 Клетчатка ' + formatNum((recipe.fiber || 0) * mult) + ' г</span>';
+
+    var body = document.getElementById('modal-recipe-body');
+    body.innerHTML =
+      '<div class="detail-hero" style="background:linear-gradient(135deg,' + grad[0] + ',' + grad[1] + ')">' +
+        '<div class="detail-hero__emoji">' + escapeHtml(recipe.emoji || '🍽️') + '</div>' +
+        '<div>' +
+          '<span class="recipe-card__cat" style="position:static;display:inline-block">' + escapeHtml(cat.label) + '</span>' +
+          '<h2 id="modal-recipe-title" class="detail-hero__title">' + escapeHtml(recipe.title) + '</h2>' +
+          '<div class="detail-hero__meta">⏱ ' + recipe.timeMin + ' мин · ' + escapeHtml(recipe.description) + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      (plateBadges ? '<div class="detail-plates">' + plateBadges + '</div>' : '') +
+      prepBannerHtml +
+
+      '<div class="detail-actions">' +
+        '<div class="stepper">' +
+          '<button type="button" class="stepper__btn" id="btn-servings-minus" aria-label="Меньше порций">−</button>' +
+          '<span class="stepper__val">' + formatNum(mult) + ' порц.</span>' +
+          '<button type="button" class="stepper__btn" id="btn-servings-plus" aria-label="Больше порций">+</button>' +
+        '</div>' +
+        '<button type="button" class="btn btn--soft btn--sm" id="btn-modal-fav">' +
+          (isFav ? '❤️ В избранном' : '🤍 В избранное') +
+        '</button>' +
+      '</div>' +
+
+      '<div class="detail-kbju">' +
+        '<div class="detail-kbju__item"><span class="detail-kbju__num">' + Math.round(recipe.calories * mult) + '</span><span class="detail-kbju__lbl">ккал (' + formatNum(mult) + ' порц.)</span></div>' +
+        '<div class="detail-kbju__item"><span class="detail-kbju__num">' + formatNum(recipe.protein * mult) + ' г</span><span class="detail-kbju__lbl">Белки</span></div>' +
+        '<div class="detail-kbju__item"><span class="detail-kbju__num">' + formatNum(recipe.fat * mult) + ' г</span><span class="detail-kbju__lbl">Жиры</span></div>' +
+        '<div class="detail-kbju__item"><span class="detail-kbju__num">' + formatNum(recipe.carbs * mult) + ' г</span><span class="detail-kbju__lbl">Углеводы</span></div>' +
+      '</div>' +
+
+      '<h3 class="detail-section-title">Ингредиенты (на ' + formatNum(mult) + ' порц.)</h3>' +
+      '<ul class="detail-ingredients">' + ingsHtml + '</ul>' +
+
+      '<h3 class="detail-section-title">Приготовление</h3>' +
+      '<ol class="detail-steps">' + stepsHtml + '</ol>' +
+
+      '<div class="assign-box">' +
+        '<strong style="font-size:14px">Поставить в план на неделю</strong>' +
+        '<div class="assign-box__row">' +
+          '<select id="assign-day-select" class="text-input">' + dayOptions + '</select>' +
+          '<select id="assign-slot-select" class="text-input">' + slotOptions + '</select>' +
+          '<button type="button" class="btn btn--primary btn--sm" id="btn-assign-meal">Выбрать</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  // ==================== RENDER: SHOPPING LIST ====================
+  function getShoppingScope() {
+    var days = Number(state.shopDays) || 7;
+    if (days !== 2 && days !== 3) {
+      return { dayIndices: null, label: 'На 7 дней', textScope: 'на неделю' };
+    }
+    var indices = [];
+    var names = [];
+    var start = state.selectedDayIdx || 0;
+    for (var i = 0; i < days; i++) {
+      var idx = (start + i) % 7;
+      indices.push(idx);
+      names.push(PPApp.DAYS[idx] ? PPApp.DAYS[idx].short : String(idx + 1));
+    }
+    var rangeStr = names[0] + '–' + names[names.length - 1];
+    return {
+      dayIndices: indices,
+      label: rangeStr + ' (' + pluralizeDays(days) + ')',
+      textScope: 'на ' + rangeStr + ' (' + pluralizeDays(days) + ')'
+    };
+  }
+
+  function getCurrentShoppingGroups() {
+    ensurePlan();
+    var scope = getShoppingScope();
+    return Planner.buildShoppingList(
+      state.plan,
+      getRecipeMap(),
+      state.shoppingManual,
+      state.prefs.people,
+      state.prefs,
+      { dayIndices: scope.dayIndices, smartRounding: true }
+    );
+  }
+
+  function updateShoppingBadge() {
+    var groups = getCurrentShoppingGroups();
+    var remaining = 0;
+    groups.forEach(function (g) {
+      g.items.forEach(function (it) {
+        if (!state.shoppingChecked[it.id]) remaining += 1;
+      });
+    });
+    var badge = document.getElementById('nav-shopping-badge');
+    if (badge) {
+      badge.textContent = String(remaining);
+      badge.hidden = remaining === 0;
+    }
+  }
+
+  function renderShopping() {
+    var peopleList = state.prefs.people || [];
+    var scope = getShoppingScope();
+    var subEl = document.getElementById('shopping-subtitle');
+    if (subEl) {
+      subEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ')';
+    }
+    document.querySelectorAll('#shopping-horizon-bar [data-shop-days]').forEach(function (btn) {
+      btn.classList.toggle('seg-control__btn--active', Number(btn.getAttribute('data-shop-days')) === state.shopDays);
+    });
+
+    var groups = getCurrentShoppingGroups();
+    var total = 0;
+    var checkedCount = 0;
+    groups.forEach(function (g) {
+      g.items.forEach(function (it) {
+        total += 1;
+        if (state.shoppingChecked[it.id]) checkedCount += 1;
+      });
+    });
+
+    document.getElementById('shopping-progress-text').textContent = 'Куплено ' + checkedCount + ' из ' + total;
+    document.getElementById('shopping-progress-bar').style.width = (total > 0 ? Math.round((checkedCount / total) * 100) : 0) + '%';
+    updateShoppingBadge();
+
+    var container = document.getElementById('shopping-groups');
+    if (groups.length === 0) {
+      container.innerHTML =
+        '<div class="empty-state">' +
+          '<div class="empty-state__icon">🛒</div>' +
+          '<p>Список пуст. Сгенерируйте план питания на неделю или добавьте продукты вручную.</p>' +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    groups.forEach(function (grp) {
+      var sortedItems = grp.items.slice().sort(function (a, b) {
+        var ca = state.shoppingChecked[a.id] ? 1 : 0;
+        var cb = state.shoppingChecked[b.id] ? 1 : 0;
+        return ca - cb;
+      });
+      html += '<div class="shopping-group">';
+      html += '<h3 class="shopping-group__title"><span>' + grp.emoji + '</span> ' + escapeHtml(grp.label) + '</h3>';
+      sortedItems.forEach(function (item) {
+        var isChecked = !!state.shoppingChecked[item.id];
+        html +=
+          '<div class="shopping-item' + (isChecked ? ' shopping-item--checked' : '') + '" data-toggle-shop="' + escapeHtml(item.id) + '">' +
+            '<div class="shopping-item__left">' +
+              '<input type="checkbox" class="shopping-item__check"' + (isChecked ? ' checked' : '') + ' />' +
+              '<span class="shopping-item__name">' + escapeHtml(item.name) + '</span>' +
+            '</div>' +
+            '<span class="shopping-item__amount">' + escapeHtml(item.amountText) + '</span>' +
+            (item.isManual
+              ? '<button type="button" class="shopping-item__del" data-del-manual="' + escapeHtml(item.manualId) + '" aria-label="Удалить">✕</button>'
+              : '') +
+          '</div>';
+      });
+      html += '</div>';
+    });
+
+    container.innerHTML = html;
+  }
+
+  // ==================== RENDER: SETTINGS & PHONE URL ====================
+  function renderSettings() {
+    document.getElementById('setting-goal').value = state.prefs.balanceGoal || 'balance';
+    renderPeopleSummaryList('settings-people-summary', document.getElementById('setting-goal').value);
+    document.getElementById('setting-prep-days').value = String(state.prefs.prepDays || 1);
+    document.getElementById('setting-prep-all').checked = !!state.prefs.prepAllMeals;
+    document.getElementById('setting-include-fruits').checked = state.prefs.includeFruits !== false;
+    document.getElementById('setting-vegetarian').checked = !!state.prefs.vegetarian;
+    document.getElementById('setting-dairy-free').checked = !!state.prefs.dairyFree;
+    document.getElementById('setting-quick').checked = !!state.prefs.quickOnly;
+    renderExcludedControls();
+    updatePhoneUrlDisplays();
+  }
+
+  function syncPrefsModal() {
+    document.getElementById('modal-goal-select').value = state.prefs.balanceGoal || 'balance';
+    renderPeopleSummaryList('modal-prefs-people-summary', document.getElementById('modal-goal-select').value);
+    document.getElementById('modal-prep-select').value = String(state.prefs.prepDays || 1);
+    document.getElementById('modal-prep-all').checked = !!state.prefs.prepAllMeals;
+    document.getElementById('modal-include-fruits').checked = state.prefs.includeFruits !== false;
+    document.getElementById('modal-vegetarian').checked = !!state.prefs.vegetarian;
+    document.getElementById('modal-dairy-free').checked = !!state.prefs.dairyFree;
+    document.getElementById('modal-quick').checked = !!state.prefs.quickOnly;
+    renderExcludedControls();
+  }
+
+  function renderExcludedControls() {
+    var list = state.prefs.excludedIngredients || [];
+    ['settings', 'modal'].forEach(function (prefix) {
+      var chipsEl = document.getElementById(prefix + '-excluded-chips');
+      var presetsEl = document.getElementById(prefix + '-excluded-presets');
+      if (chipsEl) {
+        chipsEl.innerHTML = list.length === 0
+          ? '<span style="font-size:12px;color:var(--muted)">Ничего не исключено.</span>'
+          : list.map(function (term) {
+              return '<button type="button" class="excluded-chip" data-remove-excl="' + escapeHtml(term) + '">🚫 ' + escapeHtml(term) + ' ✕</button>';
+            }).join('');
+      }
+      if (presetsEl) {
+        presetsEl.innerHTML = EXCLUDED_PRESETS.map(function (name) {
+          var low = name.toLowerCase();
+          var active = list.indexOf(low) !== -1;
+          return (
+            '<button type="button" class="excluded-preset-btn' + (active ? ' excluded-preset-btn--active' : '') + '" data-toggle-excl="' + escapeHtml(low) + '">' +
+              (active ? '✓ ' : '+ ') + escapeHtml(name) +
+            '</button>'
+          );
+        }).join('');
+      }
+    });
+  }
+
+  function setExcludedIngredients(nextList) {
+    state.prefs = Planner.normalizePrefs(Object.assign({}, state.prefs, { excludedIngredients: nextList }));
+    saveJson(STORAGE_KEYS.prefs, state.prefs);
+    renderExcludedControls();
+  }
+
+  function addExcludedTerms(rawStr) {
+    var parts = String(rawStr || '').split(/[,\n;]+/).map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+    if (parts.length === 0) return;
+    setExcludedIngredients((state.prefs.excludedIngredients || []).concat(parts));
+  }
+
+  function toggleExcludedTerm(term) {
+    var low = String(term || '').trim().toLowerCase();
+    if (!low) return;
+    var cur = (state.prefs.excludedIngredients || []).slice();
+    var idx = cur.indexOf(low);
+    if (idx !== -1) cur.splice(idx, 1);
+    else cur.push(low);
+    setExcludedIngredients(cur);
+  }
+
+  function openSwapDayModal(dayIdx) {
+    state.swapSourceDayIdx = Number(dayIdx) || 0;
+    var srcMeta = PPApp.DAYS[state.swapSourceDayIdx] || { label: 'День' };
+    var subEl = document.getElementById('modal-swap-day-sub');
+    var gridEl = document.getElementById('swap-day-grid');
+    if (subEl) subEl.textContent = 'Поменять «' + srcMeta.label + '» местами с днем:';
+    if (gridEl && state.plan && Array.isArray(state.plan.days)) {
+      var recipeMap = getRecipeMap();
+      gridEl.innerHTML = PPApp.DAYS.map(function (d, idx) {
+        var dayPlan = state.plan.days[idx];
+        var lunchR = dayPlan && dayPlan.meals && recipeMap[dayPlan.meals.lunch];
+        var dinnerR = dayPlan && dayPlan.meals && recipeMap[dayPlan.meals.dinner];
+        var preview = [lunchR && lunchR.title, dinnerR && dinnerR.title].filter(Boolean).join(' · ');
+        return (
+          '<button type="button" class="swap-day-btn" data-swap-with-day="' + idx + '"' + (idx === state.swapSourceDayIdx ? ' disabled' : '') + '>' +
+            escapeHtml(d.label) +
+            '<small>' + escapeHtml(idx === state.swapSourceDayIdx ? 'Текущий день' : (preview || 'Меню дня')) + '</small>' +
+          '</button>'
+        );
+      }).join('');
+    }
+    openModal('modal-swap-day');
+  }
+
+  function updatePhoneUrlDisplays() {
+    var fullAppUrl = location.origin + location.pathname.replace(/index\.html$/, '');
+    var fallbackText = location.protocol.startsWith('http')
+      ? fullAppUrl
+      : 'Запустите start-phone.bat на компьютере';
+    var urlText = state.phoneUrl || fallbackText;
+    var el1 = document.getElementById('settings-phone-url');
+    var el2 = document.getElementById('modal-phone-url');
+    if (el1) el1.textContent = urlText;
+    if (el2) el2.textContent = urlText;
+  }
+
+  function detectPhoneNetworkUrl() {
+    if (location.protocol !== 'http:') return;
+    fetch('/api/network-info')
+      .then(function (res) {
+        if (!res.ok) throw new Error('no network info');
+        return res.json();
+      })
+      .then(function (data) {
+        if (data && data.url) {
+          state.phoneUrl = data.url;
+          updatePhoneUrlDisplays();
+        }
+      })
+      .catch(function () {
+        // Static hosting: location.origin + pathname already works on phone
+      });
+  }
+
+  var deferredInstallPrompt = null;
+
+  function setupPwaInstall() {
+    var topBtn = document.getElementById('btn-pwa-install');
+    var modalBtn = document.getElementById('btn-modal-pwa-install');
+    var phoneBtn = document.getElementById('btn-open-phone');
+    var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+
+    if (isStandalone) {
+      if (phoneBtn) phoneBtn.hidden = true;
+      if (topBtn) topBtn.hidden = true;
+      if (modalBtn) modalBtn.hidden = true;
+      return;
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (topBtn) topBtn.hidden = false;
+      if (modalBtn) modalBtn.hidden = false;
+    });
+
+    function triggerInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function (choice) {
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Приложение устанавливается на экран Домой!');
+        }
+        deferredInstallPrompt = null;
+        if (topBtn) topBtn.hidden = true;
+        if (modalBtn) modalBtn.hidden = true;
+      }).catch(function () {
+        deferredInstallPrompt = null;
+      });
+    }
+
+    if (topBtn) topBtn.addEventListener('click', triggerInstall);
+    if (modalBtn) modalBtn.addEventListener('click', triggerInstall);
+
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      if (topBtn) topBtn.hidden = true;
+      if (modalBtn) modalBtn.hidden = true;
+      if (phoneBtn) phoneBtn.hidden = true;
+      showToast('Приложение установлено на экран Домой!');
+    });
+  }
+
+  // ==================== ACTIONS ====================
+  function regeneratePlan(newPrefs, customToast) {
+    if (newPrefs) {
+      state.prefs = Planner.normalizePrefs(newPrefs);
+      saveJson(STORAGE_KEYS.prefs, state.prefs);
+    }
+    state.plan = Planner.generateWeeklyPlan(getAllRecipes(), state.prefs, {
+      prevPlan: state.plan,
+      lockedMeals: state.lockedMeals
+    });
+    saveJson(STORAGE_KEYS.plan, state.plan);
+    state.shoppingChecked = {};
+    saveJson(STORAGE_KEYS.shoppingChecked, state.shoppingChecked);
+    state.eatenMeals = {};
+    saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
+    state.planShopExpanded = true;
+    renderPlan();
+    if (state.tab === 'shopping') renderShopping();
+
+    var totalItems = 0;
+    getCurrentShoppingGroups().forEach(function (g) { totalItems += g.items.length; });
+    var lockedCount = Object.keys(state.lockedMeals).filter(function (k) { return state.lockedMeals[k]; }).length;
+    var lockNote = lockedCount > 0 ? ' (сохранено 🔒: ' + lockedCount + ')' : '';
+
+    if (customToast) {
+      showToast(customToast);
+    } else if (state.plan.relaxedCategories && state.plan.relaxedCategories.length > 0) {
+      showToast('План и список покупок (' + totalItems + ' поз.) обновлены' + lockNote);
+    } else {
+      showToast('План на 7 дней и список покупок (' + totalItems + ' поз.) готовы' + lockNote + '!');
+    }
+  }
+
+  function updatePeopleCount(nextPeople) {
+    var clamped = Math.max(1, Math.min(6, nextPeople));
+    if (clamped === state.prefs.peopleCount) return;
+    state.prefs = Planner.normalizePrefs(Object.assign({}, state.prefs, { peopleCount: clamped }));
+    saveJson(STORAGE_KEYS.prefs, state.prefs);
+    if (state.plan) {
+      state.plan.peopleCount = clamped;
+      saveJson(STORAGE_KEYS.plan, state.plan);
+    }
+    renderPlan();
+    if (state.tab === 'shopping') renderShopping();
+    showToast('Расчет продуктов и порций: на ' + clamped + ' чел.');
+  }
+
+  function toggleFavorite(recipeId) {
+    if (state.favorites[recipeId]) {
+      delete state.favorites[recipeId];
+    } else {
+      state.favorites[recipeId] = true;
+    }
+    saveJson(STORAGE_KEYS.favorites, state.favorites);
+    if (state.tab === 'recipes') renderRecipes();
+    if (!document.getElementById('modal-recipe').hidden && state.activeRecipeId === recipeId) {
+      renderRecipeModalBody();
+    }
+  }
+
+  // ==================== FRIDGE GENERATOR ====================
+  function getCombinedDayScale() {
+    var recipeMap = getRecipeMap();
+    var dayPlan = state.plan && state.plan.days && state.plan.days[state.selectedDayIdx];
+    if (!dayPlan) return (state.prefs.people || []).length || 1;
+    return Planner.computeDayCombinedInfo(dayPlan, recipeMap, state.prefs).totalScale;
+  }
+
+  function openFridgeModal() {
+    state.fridge.servings = getCombinedDayScale();
+    renderFridgeChips();
+    renderFridgeResult();
+    openModal('modal-fridge-gen');
+  }
+
+  function addFridgeIngredients(rawStr) {
+    var parts = String(rawStr || '').split(/[,\n;]+/);
+    var added = false;
+    parts.forEach(function (part) {
+      var clean = part.trim();
+      if (!clean) return;
+      var norm = clean.toLowerCase();
+      var exists = state.fridge.ingredients.some(function (x) { return x.toLowerCase() === norm; });
+      if (!exists) {
+        state.fridge.ingredients.push(clean);
+        added = true;
+      }
+    });
+    if (added) {
+      state.fridge.variant = 0;
+      renderFridgeChips();
+    }
+  }
+
+  function renderFridgeChips() {
+    var countEl = document.getElementById('fridge-selected-count');
+    var clearBtn = document.getElementById('btn-fridge-clear');
+    var selectedBox = document.getElementById('fridge-selected-chips');
+    var quickBox = document.getElementById('fridge-quick-chips');
+    var list = state.fridge.ingredients;
+
+    if (countEl) countEl.textContent = String(list.length);
+    if (clearBtn) clearBtn.hidden = list.length === 0;
+
+    if (selectedBox) {
+      if (list.length === 0) {
+        selectedBox.innerHTML = '<span class="fridge-chips-empty">Пока ничего не выбрано. Нажмите на продукты ниже или введите свои.</span>';
+      } else {
+        selectedBox.innerHTML = list.map(function (item, idx) {
+          return (
+            '<span class="fridge-chip">' +
+              '<span>' + escapeHtml(item) + '</span>' +
+              '<button type="button" class="fridge-chip__del" data-remove-fridge="' + idx + '" aria-label="Удалить">✕</button>' +
+            '</span>'
+          );
+        }).join('');
+      }
+    }
+
+    if (quickBox && RecipeGenerator) {
+      var selectedLower = list.map(function (x) { return x.toLowerCase(); });
+      quickBox.innerHTML = RecipeGenerator.QUICK_INGREDIENTS.map(function (grp) {
+        var chips = grp.items.map(function (name) {
+          var isSel = selectedLower.indexOf(name.toLowerCase()) !== -1;
+          return (
+            '<button type="button" class="quick-chip' + (isSel ? ' quick-chip--selected' : '') + '" data-quick-ing="' + escapeHtml(name) + '">' +
+              (isSel ? '✓ ' : '+ ') + escapeHtml(name) +
+            '</button>'
+          );
+        }).join('');
+        return '<div><div class="quick-group__title">' + escapeHtml(grp.group) + '</div><div class="quick-group__list">' + chips + '</div></div>';
+      }).join('');
+    }
+  }
+
+  function runFridgeGeneration(nextVariant) {
+    if (!RecipeGenerator) return;
+    if (state.fridge.ingredients.length === 0) {
+      showToast('Сначала добавьте хотя бы 1–2 продукта');
+      return;
+    }
+    state.fridge.category = document.getElementById('fridge-category').value;
+    state.fridge.style = document.getElementById('fridge-style').value;
+    if (typeof nextVariant === 'number') {
+      state.fridge.variant = nextVariant;
+    }
+    state.fridge.servings = getCombinedDayScale();
+    var gen = RecipeGenerator.generateRecipeOptions(state.fridge.ingredients, {
+      category: state.fridge.category,
+      style: state.fridge.style,
+      variant: state.fridge.variant,
+      excludedIngredients: state.prefs.excludedIngredients
+    });
+    state.fridge.options = gen.options || [];
+    state.fridge.parsedItems = gen.parsedItems || [];
+    state.fridge.selectedOptionIdx = 0;
+    if (state.fridge.options.length === 0) {
+      showToast('Выбранные продукты находятся в списке исключений 🚫');
+    }
+    renderFridgeResult();
+  }
+
+  function getSelectedFridgeOption() {
+    if (!state.fridge.options || state.fridge.options.length === 0) return null;
+    return state.fridge.options[state.fridge.selectedOptionIdx] || state.fridge.options[0];
+  }
+
+  function saveGeneratedRecipeIfNeeded() {
+    var opt = getSelectedFridgeOption();
+    if (!opt || !opt.recipe) return null;
+    if (!state.fridge.savedIds[opt.id]) {
+      state.customRecipes.unshift(opt.recipe);
+      saveJson(STORAGE_KEYS.customRecipes, state.customRecipes);
+      state.fridge.savedIds[opt.id] = true;
+      renderRecipes();
+    }
+    return opt.recipe;
+  }
+
+  function renderFridgeResult() {
+    var box = document.getElementById('fridge-result');
+    if (!box) return;
+    var options = state.fridge.options || [];
+    var opt = getSelectedFridgeOption();
+    if (!opt || !opt.recipe) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+
+    var r = opt.recipe;
+    var mult = state.fridge.servings || 1;
+    var cat = PPApp.CATEGORIES[r.category] || { label: 'Блюдо' };
+    var grad = r.gradient || ['#A7F3D0', '#059669'];
+    var isSaved = !!state.fridge.savedIds[opt.id];
+
+    var optionsListHtml =
+      '<div class="gen-options-head">Найдено рецептов на выбор: ' + options.length + '</div>' +
+      '<div class="gen-options-list">' +
+        options.map(function (item, idx) {
+          var oCat = PPApp.CATEGORIES[item.recipe.category] || { label: 'Блюдо' };
+          var active = idx === state.fridge.selectedOptionIdx ? ' gen-option-card--active' : '';
+          return (
+            '<button type="button" class="gen-option-card' + active + '" data-select-gen-opt="' + idx + '">' +
+              '<span class="gen-option-card__emoji">' + escapeHtml(item.recipe.emoji) + '</span>' +
+              '<div class="gen-option-card__body">' +
+                '<div class="gen-option-card__title">' + escapeHtml(item.recipe.title) + '</div>' +
+                '<div class="gen-option-card__meta">' + escapeHtml(oCat.label) + ' · ' + item.recipe.timeMin + ' мин · из ' + item.usedNames.length + ' из ' + item.totalSelected + ' прод.</div>' +
+              '</div>' +
+              '<span class="gen-option-card__kcal">' + item.recipe.calories + ' ккал</span>' +
+            '</button>'
+          );
+        }).join('') +
+      '</div>';
+
+    var plateBadges = '';
+    if (r.hasVeggies) plateBadges += '<span class="plate-pill plate-pill--ok">🥬 Овощи/фрукты</span>';
+    if (r.hasComplexCarbs) plateBadges += '<span class="plate-pill plate-pill--ok">🌾 Сложные угл.</span>';
+    if (r.hasHealthyFats) plateBadges += '<span class="plate-pill plate-pill--ok">🫒 Полезные жиры</span>';
+    if (r.fiber) plateBadges += '<span class="plate-pill plate-pill--ok">🌿 Клетчатка ' + formatNum(r.fiber * mult) + ' г</span>';
+
+    var notesHtml = '';
+    if (opt.missingPillars && opt.missingPillars.length > 0) {
+      notesHtml =
+        '<div class="gen-notes">' +
+          '<strong>💡 Как сделать блюдо еще сбалансированнее:</strong>' +
+          '<ul>' + opt.missingPillars.map(function (m) { return '<li>' + escapeHtml(m) + '</li>'; }).join('') + '</ul>' +
+        '</div>';
+    }
+
+    var ingsHtml = r.ingredients.map(function (ing) {
+      var amt = ing.amount > 0 && ing.unit !== 'по вкусу' ? formatNum(ing.amount * mult) + ' ' + ing.unit : 'по вкусу';
+      return '<li><span>' + escapeHtml(ing.name) + '</span><strong>' + escapeHtml(amt) + '</strong></li>';
+    }).join('');
+
+    var stepsHtml = r.steps.map(function (st) {
+      return '<li>' + escapeHtml(st) + '</li>';
+    }).join('');
+
+    var dayOptions = PPApp.DAYS.map(function (d, i) {
+      return '<option value="' + i + '"' + (i === state.selectedDayIdx ? ' selected' : '') + '>' + d.label + '</option>';
+    }).join('');
+
+    var slotOptions = [
+      { id: 'breakfast', label: 'Завтрак' },
+      { id: 'lunch', label: 'Обед' },
+      { id: 'dinner', label: 'Ужин' },
+      { id: 'fruit', label: 'Фрукты' }
+    ].map(function (s) {
+      return '<option value="' + s.id + '"' + (s.id === r.category ? ' selected' : '') + '>' + s.label + '</option>';
+    }).join('');
+
+    var matches = RecipeGenerator.findMatchingExistingRecipes(state.fridge.parsedItems, getAllRecipes(), state.prefs.excludedIngredients);
+    var matchesHtml = '';
+    if (matches.length > 0) {
+      matchesHtml =
+        '<div class="match-list">' +
+          '<h4 class="detail-section-title" style="margin:6px 0 2px">📖 Похожие рецепты из сборника</h4>' +
+          matches.map(function (m) {
+            return (
+              '<div class="match-mini-card" data-open-existing="' + escapeHtml(m.recipe.id) + '">' +
+                '<div>' +
+                  '<div class="match-mini-card__title">' + escapeHtml(m.recipe.emoji + ' ' + m.recipe.title) + '</div>' +
+                  '<div class="match-mini-card__sub">Совпало: ' + escapeHtml(m.matchedNames.join(', ')) + '</div>' +
+                '</div>' +
+                '<span class="week-meal-row__kcal">' + m.recipe.calories + ' ккал ›</span>' +
+              '</div>'
+            );
+          }).join('') +
+        '</div>';
+    }
+
+    box.hidden = false;
+    box.innerHTML =
+      optionsListHtml +
+      '<div class="detail-hero" style="background:linear-gradient(135deg,' + grad[0] + ',' + grad[1] + ')">' +
+        '<div class="detail-hero__emoji">' + escapeHtml(r.emoji) + '</div>' +
+        '<div>' +
+          '<span class="recipe-card__cat" style="position:static;display:inline-block">' + escapeHtml(cat.label) + '</span>' +
+          '<h3 class="detail-hero__title">' + escapeHtml(r.title) + '</h3>' +
+          '<div class="detail-hero__meta">⏱ ' + r.timeMin + ' мин · ' + pluralizePortions(mult) + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      (plateBadges ? '<div class="detail-plates">' + plateBadges + '</div>' : '') +
+      notesHtml +
+
+      '<div class="detail-kbju">' +
+        '<div class="detail-kbju__item"><span class="detail-kbju__num">' + Math.round(r.calories * mult) + '</span><span class="detail-kbju__lbl">ккал</span></div>' +
+        '<div class="detail-kbju__item"><span class="detail-kbju__num">' + formatNum(r.protein * mult) + ' г</span><span class="detail-kbju__lbl">Белки</span></div>' +
+        '<div class="detail-kbju__item"><span class="detail-kbju__num">' + formatNum(r.fat * mult) + ' г</span><span class="detail-kbju__lbl">Жиры</span></div>' +
+        '<div class="detail-kbju__item"><span class="detail-kbju__num">' + formatNum(r.carbs * mult) + ' г</span><span class="detail-kbju__lbl">Углеводы</span></div>' +
+      '</div>' +
+
+      '<h4 class="detail-section-title">Ингредиенты (на ' + pluralizePortions(mult) + ')</h4>' +
+      '<ul class="detail-ingredients">' + ingsHtml + '</ul>' +
+
+      '<h4 class="detail-section-title">Как приготовить</h4>' +
+      '<ol class="detail-steps">' + stepsHtml + '</ol>' +
+
+      '<div class="gen-actions-row">' +
+        '<button type="button" class="btn btn--soft btn--sm btn--grow" id="btn-fridge-alt">🎲 Другие варианты</button>' +
+        '<button type="button" class="btn btn--primary btn--sm btn--grow" id="btn-fridge-save">' +
+          (isSaved ? '✓ Сохранено' : '💾 В сборник') +
+        '</button>' +
+      '</div>' +
+
+      '<div class="assign-box">' +
+        '<strong style="font-size:14px">Поставить этот рецепт в план</strong>' +
+        '<div class="assign-box__row">' +
+          '<select id="fridge-assign-day" class="text-input">' + dayOptions + '</select>' +
+          '<select id="fridge-assign-slot" class="text-input">' + slotOptions + '</select>' +
+          '<button type="button" class="btn btn--primary btn--sm" id="btn-fridge-assign">В план</button>' +
+        '</div>' +
+      '</div>' +
+      matchesHtml;
+  }
+
+  // ==================== EVENT BINDINGS ====================
+  function bindEvents() {
+    document.querySelectorAll('.bottom-nav__item').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchTab(btn.getAttribute('data-tab'));
+      });
+    });
+
+    document.querySelectorAll('[data-plan-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.planMode = btn.getAttribute('data-plan-mode');
+        renderPlan();
+      });
+    });
+
+    document.getElementById('plan-people-tabs').addEventListener('click', function (e) {
+      var tab = e.target.closest('[data-edit-person-quick]');
+      if (!tab) return;
+      openPeopleModal();
+    });
+
+    document.getElementById('btn-edit-people').addEventListener('click', openPeopleModal);
+    document.getElementById('btn-settings-edit-people').addEventListener('click', openPeopleModal);
+    document.getElementById('btn-prefs-edit-people').addEventListener('click', function () {
+      closeModal('modal-prefs');
+      openPeopleModal();
+    });
+
+    document.getElementById('people-editor-list').addEventListener('input', function (e) {
+      var card = e.target.closest('[data-person-idx]');
+      if (!card) return;
+      var idx = Number(card.getAttribute('data-person-idx'));
+      var field = e.target.getAttribute('data-pfield');
+      if (!field || !state.draftPeople[idx]) return;
+      var val = e.target.value;
+      if (field === 'heightCm' || field === 'weightKg' || field === 'age') {
+        state.draftPeople[idx][field] = Number(val) || 0;
+      } else {
+        state.draftPeople[idx][field] = val;
+      }
+      var norm = Planner.calculatePersonNorm(state.draftPeople[idx], state.prefs.balanceGoal);
+      var prev = document.getElementById('person-norm-preview-' + idx);
+      if (prev) {
+        prev.textContent = 'Норма: ' + norm.targetCalories + ' ккал · Б ' + norm.proteinG + ' / Ж ' + norm.fatG + ' / У ' + norm.carbsG + ' г · Кл ' + norm.fiberTarget + ' г';
+      }
+    });
+
+    document.getElementById('people-editor-list').addEventListener('click', function (e) {
+      var delBtn = e.target.closest('[data-del-person]');
+      if (!delBtn || state.draftPeople.length <= 1) return;
+      var idx = Number(delBtn.getAttribute('data-del-person'));
+      state.draftPeople.splice(idx, 1);
+      renderPeopleEditor();
+    });
+
+    document.getElementById('btn-add-person').addEventListener('click', function () {
+      if (state.draftPeople.length >= 6) return;
+      var isEven = state.draftPeople.length % 2 === 1;
+      state.draftPeople.push({
+        id: 'person_' + Date.now(),
+        name: isEven ? 'Женщина ' + (state.draftPeople.length + 1) : 'Мужчина ' + (state.draftPeople.length + 1),
+        gender: isEven ? 'female' : 'male',
+        heightCm: isEven ? 165 : 180,
+        weightKg: isEven ? 58 : 75,
+        age: 30,
+        activity: 'light'
+      });
+      renderPeopleEditor();
+    });
+
+    document.getElementById('btn-save-people').addEventListener('click', function () {
+      var nextPrefs = Object.assign({}, state.prefs, { people: state.draftPeople });
+      closeModal('modal-people');
+      regeneratePlan(nextPrefs, 'Параметры сохранены — меню и покупки пересчитаны!');
+      if (state.tab === 'settings') renderSettings();
+    });
+
+    document.querySelectorAll('[data-prep-days]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var prepDays = Number(btn.getAttribute('data-prep-days'));
+        if (prepDays === state.prefs.prepDays) return;
+        var nextPrefs = Object.assign({}, state.prefs, { prepDays: prepDays });
+        var msg = prepDays === 1
+          ? 'План перестроен: свежее меню на каждый день'
+          : 'План перестроен: готовка на ' + pluralizeDays(prepDays) + ' вперед';
+        regeneratePlan(nextPrefs, msg);
+      });
+    });
+
+    document.getElementById('btn-generate-week').addEventListener('click', function () {
+      regeneratePlan();
+    });
+
+    document.getElementById('btn-copy-plan').addEventListener('click', function () {
+      var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs);
+      copyToClipboard(text, 'План питания скопирован!');
+    });
+
+    document.getElementById('btn-share-plan').addEventListener('click', function () {
+      var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs);
+      shareOrCopy('Сбалансированное меню на неделю', text, 'План скопирован для отправки!');
+    });
+
+    document.getElementById('btn-swap-day-open').addEventListener('click', function () {
+      openSwapDayModal(state.selectedDayIdx);
+    });
+
+    document.getElementById('day-eaten-summary').addEventListener('click', function (e) {
+      if (!e.target.closest('[data-reset-day-eaten]')) return;
+      var prefix = state.selectedDayIdx + ':';
+      Object.keys(state.eatenMeals).forEach(function (k) {
+        if (k.indexOf(prefix) === 0) delete state.eatenMeals[k];
+      });
+      saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
+      renderPlan();
+      showToast('Отметки за день сброшены');
+    });
+
+    document.getElementById('day-water-card').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-water-delta]');
+      if (!btn) return;
+      var personId = btn.getAttribute('data-water-person');
+      var delta = Number(btn.getAttribute('data-water-delta')) || 0;
+      var key = state.selectedDayIdx + ':' + personId;
+      var cur = Number(state.waterLog[key]) || 0;
+      var next = Math.max(0, Math.min(20, cur + delta));
+      state.waterLog[key] = next;
+      saveJson(STORAGE_KEYS.waterLog, state.waterLog);
+      renderWaterTracker();
+    });
+
+    document.getElementById('btn-open-prefs').addEventListener('click', function () {
+      syncPrefsModal();
+      openModal('modal-prefs');
+    });
+
+    document.getElementById('modal-goal-select').addEventListener('change', function (e) {
+      renderPeopleSummaryList('modal-prefs-people-summary', e.target.value);
+    });
+
+    document.getElementById('btn-modal-generate').addEventListener('click', function () {
+      var prefs = Object.assign({}, state.prefs, {
+        balanceGoal: document.getElementById('modal-goal-select').value,
+        prepDays: Number(document.getElementById('modal-prep-select').value),
+        prepAllMeals: document.getElementById('modal-prep-all').checked,
+        includeFruits: document.getElementById('modal-include-fruits').checked,
+        vegetarian: document.getElementById('modal-vegetarian').checked,
+        dairyFree: document.getElementById('modal-dairy-free').checked,
+        quickOnly: document.getElementById('modal-quick').checked
+      });
+      closeModal('modal-prefs');
+      regeneratePlan(prefs);
+    });
+
+    document.getElementById('day-pills').addEventListener('click', function (e) {
+      var pill = e.target.closest('[data-day-idx]');
+      if (!pill) return;
+      state.selectedDayIdx = Number(pill.getAttribute('data-day-idx'));
+      renderPlan();
+    });
+
+    document.getElementById('plan-meals-container').addEventListener('click', function (e) {
+      var openSwapDayBtn = e.target.closest('[data-open-swap-day]');
+      if (openSwapDayBtn) {
+        openSwapDayModal(Number(openSwapDayBtn.getAttribute('data-open-swap-day')));
+        return;
+      }
+      var eatenBtn = e.target.closest('[data-eaten-slot]');
+      if (eatenBtn) {
+        e.stopPropagation();
+        var eSlot = eatenBtn.getAttribute('data-eaten-slot');
+        var eKey = state.selectedDayIdx + ':' + eSlot;
+        if (state.eatenMeals[eKey]) delete state.eatenMeals[eKey];
+        else state.eatenMeals[eKey] = true;
+        saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
+        renderPlan();
+        return;
+      }
+      var lockBtn = e.target.closest('[data-lock-slot]');
+      if (lockBtn) {
+        e.stopPropagation();
+        var lSlot = lockBtn.getAttribute('data-lock-slot');
+        var lKey = state.selectedDayIdx + ':' + lSlot;
+        if (state.lockedMeals[lKey]) {
+          delete state.lockedMeals[lKey];
+          showToast('Замок снят 🔓');
+        } else {
+          state.lockedMeals[lKey] = true;
+          showToast('Блюдо закреплено 🔒 — сохранится при обновлении недели');
+        }
+        saveJson(STORAGE_KEYS.lockedMeals, state.lockedMeals);
+        renderPlan();
+        return;
+      }
+      var swapBtn = e.target.closest('[data-swap-slot]');
+      if (swapBtn) {
+        e.stopPropagation();
+        var slot = swapBtn.getAttribute('data-swap-slot');
+        if (state.lockedMeals[state.selectedDayIdx + ':' + slot]) {
+          showToast('Блюдо закреплено 🔒 — сначала снимите замок');
+          return;
+        }
+        var batch = Planner.getSlotBatchInfo(state.plan, state.selectedDayIdx, slot);
+        state.plan = Planner.swapMeal(state.plan, state.selectedDayIdx, slot, getAllRecipes(), state.prefs);
+        for (var bd = batch.startDay; bd <= batch.endDay; bd++) {
+          delete state.eatenMeals[bd + ':' + slot];
+        }
+        saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
+        saveJson(STORAGE_KEYS.plan, state.plan);
+        renderPlan();
+        if (batch.isBatch) {
+          showToast('Блюдо заменено на ' + batch.rangeLabel + ' (' + pluralizeDays(batch.span) + ')');
+        } else {
+          showToast('Блюдо заменено');
+        }
+        return;
+      }
+      var card = e.target.closest('[data-open-recipe]');
+      if (card) {
+        var rId = card.getAttribute('data-open-recipe');
+        var dayAttr = card.getAttribute('data-open-day');
+        var slotAttr = card.getAttribute('data-open-slot');
+        var dayIdxNum = dayAttr !== null ? Number(dayAttr) : state.selectedDayIdx;
+        var batchCtx = null;
+        if (dayAttr !== null && slotAttr) {
+          batchCtx = Planner.getSlotBatchInfo(state.plan, dayIdxNum, slotAttr);
+        }
+        openRecipeModal(rId, batchCtx, dayIdxNum);
+      }
+    });
+
+    document.getElementById('recipe-search').addEventListener('input', function (e) {
+      state.searchQuery = e.target.value;
+      renderRecipes();
+    });
+
+    document.getElementById('category-filters').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      state.selectedCat = btn.getAttribute('data-cat');
+      document.querySelectorAll('#category-filters .pill').forEach(function (p) {
+        p.classList.toggle('pill--active', p === btn);
+      });
+      renderRecipes();
+    });
+
+    document.getElementById('tag-filters').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-tag]');
+      if (!btn) return;
+      var tag = btn.getAttribute('data-tag');
+      state.selectedTag = state.selectedTag === tag ? '' : tag;
+      document.querySelectorAll('#tag-filters .pill').forEach(function (p) {
+        p.classList.toggle('pill--active', p.getAttribute('data-tag') === state.selectedTag);
+      });
+      renderRecipes();
+    });
+
+    document.getElementById('recipes-grid').addEventListener('click', function (e) {
+      var favBtn = e.target.closest('[data-fav-id]');
+      if (favBtn) {
+        e.stopPropagation();
+        toggleFavorite(favBtn.getAttribute('data-fav-id'));
+        return;
+      }
+      var card = e.target.closest('[data-open-recipe]');
+      if (card) {
+        openRecipeModal(card.getAttribute('data-open-recipe'), null);
+      }
+    });
+
+    document.getElementById('btn-add-recipe').addEventListener('click', function () {
+      openModal('modal-add-recipe');
+    });
+
+    document.getElementById('form-add-recipe').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var title = document.getElementById('custom-title').value.trim();
+      var category = document.getElementById('custom-category').value;
+      var timeMin = Number(document.getElementById('custom-time').value) || 15;
+      var calories = Number(document.getElementById('custom-kcal').value) || 250;
+      var protein = Number(document.getElementById('custom-prot').value) || 15;
+      var fat = Number(document.getElementById('custom-fat').value) || 8;
+      var carbs = Number(document.getElementById('custom-carbs').value) || 20;
+      var rawIngs = document.getElementById('custom-ingredients').value.split('\n');
+      var rawSteps = document.getElementById('custom-steps').value.split('\n');
+
+      var ingredients = rawIngs
+        .map(function (line) { return line.trim(); })
+        .filter(Boolean)
+        .map(function (line) {
+          var parts = line.split(/[-—:]/);
+          var name = parts[0].trim();
+          var amount = 0;
+          var unit = 'по вкусу';
+          if (parts[1]) {
+            var m = parts[1].trim().match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+            if (m) {
+              amount = Number(m[1].replace(',', '.'));
+              unit = m[2].trim() || 'г';
+            }
+          }
+          return { name: name, amount: amount, unit: unit, aisle: 'custom' };
+        });
+
+      var steps = rawSteps.map(function (s) { return s.trim(); }).filter(Boolean);
+      var tags = [];
+      if (timeMin <= 15) tags.push('quick');
+      if (protein >= 18) tags.push('high-protein');
+      var isVeg = document.getElementById('custom-veg').checked;
+      if (isVeg) tags.push('vegetarian');
+      if (document.getElementById('custom-df').checked) tags.push('dairy-free');
+
+      var catMeta = PPApp.CATEGORIES[category] || { emoji: '🍽️' };
+      var customRecipe = {
+        id: 'custom_' + Date.now(),
+        title: title,
+        category: category,
+        emoji: catMeta.emoji,
+        gradient: ['#D1FAE5', '#059669'],
+        timeMin: timeMin,
+        servings: 1,
+        calories: calories,
+        protein: protein,
+        fat: fat,
+        carbs: carbs,
+        fiber: 4,
+        proteinType: isVeg ? 'plant' : 'dairy_egg',
+        hasVeggies: true,
+        hasComplexCarbs: carbs >= 25,
+        hasHealthyFats: fat >= 8,
+        description: 'Ваш собственный сбалансированный рецепт.',
+        tags: tags,
+        ingredients: ingredients,
+        steps: steps
+      };
+
+      state.customRecipes.unshift(customRecipe);
+      saveJson(STORAGE_KEYS.customRecipes, state.customRecipes);
+      e.target.reset();
+      closeModal('modal-add-recipe');
+      renderRecipes();
+      showToast('Рецепт добавлен в сборник!');
+    });
+
+    document.getElementById('modal-recipe-body').addEventListener('click', function (e) {
+      var presetBtn = e.target.closest('[data-preset-servings]');
+      if (presetBtn) {
+        state.activeServings = Number(presetBtn.getAttribute('data-preset-servings')) || 1;
+        renderRecipeModalBody();
+        return;
+      }
+      if (e.target.id === 'btn-servings-minus' && state.activeServings > 0.5) {
+        state.activeServings = Math.max(0.5, Math.round((state.activeServings - 0.5) * 20) / 20);
+        renderRecipeModalBody();
+      } else if (e.target.id === 'btn-servings-plus' && state.activeServings < 24) {
+        state.activeServings = Math.round((state.activeServings + 0.5) * 20) / 20;
+        renderRecipeModalBody();
+      } else if (e.target.id === 'btn-modal-fav') {
+        toggleFavorite(state.activeRecipeId);
+      } else if (e.target.id === 'btn-assign-meal') {
+        var dayIdx = Number(document.getElementById('assign-day-select').value);
+        var slot = document.getElementById('assign-slot-select').value;
+        state.plan = Planner.setMeal(state.plan, dayIdx, slot, state.activeRecipeId);
+        delete state.eatenMeals[dayIdx + ':' + slot];
+        saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
+        saveJson(STORAGE_KEYS.plan, state.plan);
+        state.selectedDayIdx = dayIdx;
+        renderPlan();
+        closeModal('modal-recipe');
+        showToast('Блюдо добавлено в ' + PPApp.DAYS[dayIdx].label.toLowerCase());
+      }
+    });
+
+    document.getElementById('shopping-groups').addEventListener('click', function (e) {
+      var delBtn = e.target.closest('[data-del-manual]');
+      if (delBtn) {
+        e.stopPropagation();
+        var delId = delBtn.getAttribute('data-del-manual');
+        state.shoppingManual = state.shoppingManual.filter(function (m) { return m.id !== delId; });
+        saveJson(STORAGE_KEYS.shoppingManual, state.shoppingManual);
+        renderShopping();
+        return;
+      }
+      var row = e.target.closest('[data-toggle-shop]');
+      if (!row) return;
+      var itemId = row.getAttribute('data-toggle-shop');
+      if (state.shoppingChecked[itemId]) {
+        delete state.shoppingChecked[itemId];
+      } else {
+        state.shoppingChecked[itemId] = true;
+      }
+      saveJson(STORAGE_KEYS.shoppingChecked, state.shoppingChecked);
+      renderShopping();
+    });
+
+    document.getElementById('manual-item-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = document.getElementById('manual-item-input');
+      var name = input.value.trim();
+      if (!name) return;
+      state.shoppingManual.push({ id: String(Date.now()), name: name, amountText: '1 шт' });
+      saveJson(STORAGE_KEYS.shoppingManual, state.shoppingManual);
+      input.value = '';
+      renderShopping();
+    });
+
+    document.getElementById('btn-reset-shopping').addEventListener('click', function () {
+      state.shoppingChecked = {};
+      saveJson(STORAGE_KEYS.shoppingChecked, state.shoppingChecked);
+      renderShopping();
+      showToast('Отметки сброшены');
+    });
+
+    document.getElementById('btn-copy-shopping').addEventListener('click', function () {
+      var scope = getShoppingScope();
+      var text = Planner.formatShoppingListAsText(
+        getCurrentShoppingGroups(),
+        state.shoppingChecked,
+        state.prefs.people,
+        state.prefs,
+        scope.textScope
+      );
+      if (!text) {
+        showToast('Все продукты уже куплены!');
+        return;
+      }
+      copyToClipboard(text, 'Список покупок скопирован!');
+    });
+
+    document.getElementById('btn-share-shopping').addEventListener('click', function () {
+      var scope = getShoppingScope();
+      var text = Planner.formatShoppingListAsText(
+        getCurrentShoppingGroups(),
+        state.shoppingChecked,
+        state.prefs.people,
+        state.prefs,
+        scope.textScope
+      );
+      if (!text) {
+        showToast('Все продукты уже куплены!');
+        return;
+      }
+      shareOrCopy('Список покупок ' + scope.textScope, text, 'Список покупок скопирован!');
+    });
+
+    document.querySelectorAll('[data-shop-days]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nextDays = Number(btn.getAttribute('data-shop-days')) || 7;
+        if (nextDays === state.shopDays) return;
+        state.shopDays = nextDays;
+        renderPlanShopping();
+        renderShopping();
+      });
+    });
+
+    document.getElementById('swap-day-grid').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-swap-with-day]');
+      if (!btn) return;
+      var targetIdx = Number(btn.getAttribute('data-swap-with-day'));
+      state.plan = Planner.swapDays(state.plan, state.swapSourceDayIdx, targetIdx);
+      state.lockedMeals = swapDayKeyedMap(state.lockedMeals, state.swapSourceDayIdx, targetIdx);
+      state.eatenMeals = swapDayKeyedMap(state.eatenMeals, state.swapSourceDayIdx, targetIdx);
+      saveJson(STORAGE_KEYS.lockedMeals, state.lockedMeals);
+      saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
+      saveJson(STORAGE_KEYS.plan, state.plan);
+      state.selectedDayIdx = targetIdx;
+      closeModal('modal-swap-day');
+      renderPlan();
+      showToast('Меню дней поменялось местами ⇄');
+    });
+
+    ['settings', 'modal'].forEach(function (prefix) {
+      var addBtn = document.getElementById('btn-' + prefix + '-add-excl');
+      var inp = document.getElementById(prefix + '-excluded-input');
+      var chipsEl = document.getElementById(prefix + '-excluded-chips');
+      var presetsEl = document.getElementById(prefix + '-excluded-presets');
+      if (addBtn && inp) {
+        addBtn.addEventListener('click', function () {
+          addExcludedTerms(inp.value);
+          inp.value = '';
+        });
+        inp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addExcludedTerms(inp.value);
+            inp.value = '';
+          }
+        });
+      }
+      if (chipsEl) {
+        chipsEl.addEventListener('click', function (e) {
+          var chip = e.target.closest('[data-remove-excl]');
+          if (!chip) return;
+          toggleExcludedTerm(chip.getAttribute('data-remove-excl'));
+        });
+      }
+      if (presetsEl) {
+        presetsEl.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-toggle-excl]');
+          if (!btn) return;
+          toggleExcludedTerm(btn.getAttribute('data-toggle-excl'));
+        });
+      }
+    });
+
+    document.getElementById('setting-goal').addEventListener('change', function (e) {
+      renderPeopleSummaryList('settings-people-summary', e.target.value);
+    });
+
+    document.getElementById('btn-apply-settings').addEventListener('click', function () {
+      var prefs = Object.assign({}, state.prefs, {
+        balanceGoal: document.getElementById('setting-goal').value,
+        prepDays: Number(document.getElementById('setting-prep-days').value),
+        prepAllMeals: document.getElementById('setting-prep-all').checked,
+        includeFruits: document.getElementById('setting-include-fruits').checked,
+        vegetarian: document.getElementById('setting-vegetarian').checked,
+        dairyFree: document.getElementById('setting-dairy-free').checked,
+        quickOnly: document.getElementById('setting-quick').checked
+      });
+      regeneratePlan(prefs);
+      switchTab('plan');
+    });
+
+    document.getElementById('btn-reset-all').addEventListener('click', function () {
+      Object.keys(STORAGE_KEYS).forEach(function (k) {
+        localStorage.removeItem(STORAGE_KEYS[k]);
+      });
+      state.prefs = Planner.normalizePrefs(null);
+      state.customRecipes = [];
+      state.favorites = {};
+      state.shoppingChecked = {};
+      state.shoppingManual = [];
+      state.lockedMeals = {};
+      state.eatenMeals = {};
+      state.waterLog = {};
+      state.shopDays = 7;
+      state.plan = Planner.generateWeeklyPlan(getAllRecipes(), state.prefs);
+      saveJson(STORAGE_KEYS.plan, state.plan);
+      renderSettings();
+      renderPlan();
+      showToast('Все данные сброшены');
+    });
+
+    document.getElementById('btn-open-phone').addEventListener('click', function () {
+      updatePhoneUrlDisplays();
+      openModal('modal-phone');
+    });
+
+    // Fridge Ingredient-to-Recipe Generator bindings
+    document.getElementById('btn-open-fridge-plan').addEventListener('click', openFridgeModal);
+    document.getElementById('btn-open-fridge-recipes').addEventListener('click', openFridgeModal);
+
+    document.getElementById('fridge-add-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inp = document.getElementById('fridge-input');
+      if (inp.value.trim()) {
+        addFridgeIngredients(inp.value);
+        inp.value = '';
+      }
+    });
+
+    document.getElementById('btn-fridge-clear').addEventListener('click', function () {
+      state.fridge.ingredients = [];
+      state.fridge.options = [];
+      state.fridge.selectedOptionIdx = 0;
+      renderFridgeChips();
+      renderFridgeResult();
+    });
+
+    document.getElementById('fridge-selected-chips').addEventListener('click', function (e) {
+      var del = e.target.closest('[data-remove-fridge]');
+      if (!del) return;
+      var idx = Number(del.getAttribute('data-remove-fridge'));
+      state.fridge.ingredients.splice(idx, 1);
+      renderFridgeChips();
+    });
+
+    document.getElementById('fridge-quick-chips').addEventListener('click', function (e) {
+      var chip = e.target.closest('[data-quick-ing]');
+      if (!chip) return;
+      var name = chip.getAttribute('data-quick-ing');
+      var norm = name.toLowerCase();
+      var idx = state.fridge.ingredients.findIndex(function (x) { return x.toLowerCase() === norm; });
+      if (idx !== -1) {
+        state.fridge.ingredients.splice(idx, 1);
+      } else {
+        state.fridge.ingredients.push(name);
+      }
+      state.fridge.variant = 0;
+      renderFridgeChips();
+    });
+
+    document.getElementById('btn-run-fridge-gen').addEventListener('click', function () {
+      var inp = document.getElementById('fridge-input');
+      if (inp && inp.value.trim()) {
+        addFridgeIngredients(inp.value);
+        inp.value = '';
+      }
+      runFridgeGeneration(0);
+    });
+
+    document.getElementById('fridge-result').addEventListener('click', function (e) {
+      var optBtn = e.target.closest('[data-select-gen-opt]');
+      if (optBtn) {
+        state.fridge.selectedOptionIdx = Number(optBtn.getAttribute('data-select-gen-opt')) || 0;
+        renderFridgeResult();
+        return;
+      }
+      if (e.target.id === 'btn-fridge-alt') {
+        runFridgeGeneration((state.fridge.variant || 0) + 1);
+      } else if (e.target.id === 'btn-fridge-save') {
+        saveGeneratedRecipeIfNeeded();
+        renderFridgeResult();
+        showToast('Рецепт сохранен в ваш сборник!');
+      } else if (e.target.id === 'btn-fridge-assign') {
+        var saved = saveGeneratedRecipeIfNeeded();
+        if (!saved) return;
+        var dayIdx = Number(document.getElementById('fridge-assign-day').value);
+        var slot = document.getElementById('fridge-assign-slot').value;
+        state.plan = Planner.setMeal(state.plan, dayIdx, slot, saved.id);
+        delete state.eatenMeals[dayIdx + ':' + slot];
+        saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
+        saveJson(STORAGE_KEYS.plan, state.plan);
+        state.selectedDayIdx = dayIdx;
+        renderPlan();
+        closeModal('modal-fridge-gen');
+        showToast('Рецепт добавлен в ' + PPApp.DAYS[dayIdx].label.toLowerCase() + '!');
+      } else {
+        var existingCard = e.target.closest('[data-open-existing]');
+        if (existingCard) {
+          closeModal('modal-fridge-gen');
+          openRecipeModal(existingCard.getAttribute('data-open-existing'), null);
+        }
+      }
+    });
+
+    // Inline Plan Shopping bindings
+    document.getElementById('btn-plan-shop-toggle').addEventListener('click', function () {
+      state.planShopExpanded = !state.planShopExpanded;
+      renderPlanShopping();
+    });
+
+    document.getElementById('btn-plan-shop-copy').addEventListener('click', function () {
+      var scope = getShoppingScope();
+      var text = Planner.formatShoppingListAsText(
+        getCurrentShoppingGroups(),
+        state.shoppingChecked,
+        state.prefs.people,
+        state.prefs,
+        scope.textScope
+      );
+      if (!text) {
+        showToast('Все продукты уже куплены!');
+        return;
+      }
+      copyToClipboard(text, 'Список покупок скопирован!');
+    });
+
+    document.getElementById('btn-plan-shop-share').addEventListener('click', function () {
+      var scope = getShoppingScope();
+      var text = Planner.formatShoppingListAsText(
+        getCurrentShoppingGroups(),
+        state.shoppingChecked,
+        state.prefs.people,
+        state.prefs,
+        scope.textScope
+      );
+      if (!text) {
+        showToast('Все продукты уже куплены!');
+        return;
+      }
+      shareOrCopy('Список покупок ' + scope.textScope, text, 'Список покупок скопирован!');
+    });
+
+    document.getElementById('plan-shopping-body').addEventListener('click', function (e) {
+      var row = e.target.closest('[data-toggle-shop]');
+      if (!row) return;
+      var itemId = row.getAttribute('data-toggle-shop');
+      if (state.shoppingChecked[itemId]) {
+        delete state.shoppingChecked[itemId];
+      } else {
+        state.shoppingChecked[itemId] = true;
+      }
+      saveJson(STORAGE_KEYS.shoppingChecked, state.shoppingChecked);
+      renderPlanShopping();
+      updateShoppingBadge();
+    });
+
+    document.getElementById('btn-phone-modal-from-settings').addEventListener('click', function () {
+      updatePhoneUrlDisplays();
+      openModal('modal-phone');
+    });
+
+    document.getElementById('btn-copy-phone-url').addEventListener('click', function () {
+      copyToClipboard(document.getElementById('settings-phone-url').textContent, 'Ссылка скопирована!');
+    });
+
+    document.getElementById('btn-modal-copy-url').addEventListener('click', function () {
+      copyToClipboard(document.getElementById('modal-phone-url').textContent, 'Ссылка скопирована!');
+    });
+
+    document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        closeModal(btn.getAttribute('data-close-modal'));
+      });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+      backdrop.addEventListener('click', function (e) {
+        if (e.target === backdrop) {
+          backdrop.hidden = true;
+        }
+      });
+    });
+  }
+
+  // ==================== INIT ====================
+  function init() {
+    ensurePlan();
+    bindEvents();
+    renderPlan();
+    renderRecipes();
+    detectPhoneNetworkUrl();
+    setupPwaInstall();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(function () {
+        // Ignore registration errors in restricted contexts
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

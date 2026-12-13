@@ -1,0 +1,1134 @@
+(function (global) {
+  'use strict';
+
+  var PPApp = (global.PPApp = global.PPApp || {});
+
+  var ACTIVITY_LEVELS = {
+    sedentary: { id: 'sedentary', label: 'Сидячий образ жизни', factor: 1.2 },
+    light: { id: 'light', label: 'Легкая активность (1–3 трен.)', factor: 1.375 },
+    moderate: { id: 'moderate', label: 'Умеренная (3–5 трен.)', factor: 1.55 },
+    active: { id: 'active', label: 'Высокая (спорт каждый день)', factor: 1.725 }
+  };
+
+  var DEFAULT_PEOPLE = [
+    { id: 'p_man', name: 'Мужчина', gender: 'male', heightCm: 184, weightKg: 76, age: 30, activity: 'light' },
+    { id: 'p_woman', name: 'Женщина', gender: 'female', heightCm: 165, weightKg: 55, age: 30, activity: 'light' }
+  ];
+
+  var DEFAULT_PREFS = {
+    balanceGoal: 'balance',
+    targetCalories: 1750,
+    people: DEFAULT_PEOPLE,
+    peopleCount: 2,
+    activePersonIdx: 0,
+    prepDays: 1,
+    prepAllMeals: false,
+    vegetarian: false,
+    dairyFree: false,
+    quickOnly: false,
+    includeFruits: true,
+    excludedIngredients: []
+  };
+
+  function getGoalProfile(balanceGoal) {
+    var goals = PPApp.BALANCE_GOALS || {
+      balance: {
+        id: 'balance',
+        label: 'Баланс (ВОЗ 25/30/45)',
+        short: 'Баланс',
+        defaultCalories: 1650,
+        proteinPct: 25,
+        fatPct: 30,
+        carbsPct: 45,
+        fiberTarget: 25
+      }
+    };
+    return goals[balanceGoal] || goals.balance;
+  }
+
+  function normalizePerson(p, idx) {
+    var src = p || {};
+    var gender = src.gender === 'female' ? 'female' : 'male';
+    var heightCm = Math.max(120, Math.min(230, Math.round(Number(src.heightCm) || (gender === 'male' ? 184 : 165))));
+    var weightKg = Math.max(35, Math.min(200, Math.round((Number(src.weightKg) || (gender === 'male' ? 76 : 55)) * 10) / 10));
+    var age = Math.max(14, Math.min(95, Math.round(Number(src.age) || 30)));
+    var activity = ACTIVITY_LEVELS[src.activity] ? src.activity : 'light';
+    var defaultName = gender === 'male' ? 'Мужчина' : 'Женщина';
+    var name = String(src.name || '').trim() || defaultName;
+    return {
+      id: src.id || ('person_' + (idx || 0)),
+      name: name,
+      gender: gender,
+      heightCm: heightCm,
+      weightKg: weightKg,
+      age: age,
+      activity: activity
+    };
+  }
+
+  function normalizePrefs(prefs) {
+    var merged = Object.assign({}, DEFAULT_PREFS, prefs || {});
+    var goals = PPApp.BALANCE_GOALS || {};
+    if (!goals[merged.balanceGoal]) {
+      merged.balanceGoal = 'balance';
+    }
+
+    var rawPeople = Array.isArray(merged.people) && merged.people.length > 0
+      ? merged.people
+      : DEFAULT_PEOPLE;
+    merged.people = rawPeople.slice(0, 6).map(function (person, i) {
+      return normalizePerson(person, i);
+    });
+    merged.peopleCount = merged.people.length;
+
+    var activeIdx = Math.round(Number(merged.activePersonIdx) || 0);
+    if (activeIdx < 0 || activeIdx >= merged.people.length) activeIdx = 0;
+    merged.activePersonIdx = activeIdx;
+
+    var prep = Math.round(Number(merged.prepDays) || 1);
+    if (prep < 1) prep = 1;
+    if (prep > 3) prep = 3;
+    merged.prepDays = prep;
+
+    merged.prepAllMeals = !!merged.prepAllMeals;
+    merged.targetCalories = Number(merged.targetCalories) || getGoalProfile(merged.balanceGoal).defaultCalories;
+    merged.vegetarian = !!merged.vegetarian;
+    merged.dairyFree = !!merged.dairyFree;
+    merged.quickOnly = !!merged.quickOnly;
+    merged.includeFruits = merged.includeFruits !== false;
+
+    var rawExcl = Array.isArray(merged.excludedIngredients) ? merged.excludedIngredients : [];
+    var exclSeen = {};
+    merged.excludedIngredients = rawExcl
+      .map(function (x) { return String(x || '').trim().toLowerCase(); })
+      .filter(function (x) {
+        if (!x || exclSeen[x]) return false;
+        exclSeen[x] = true;
+        return true;
+      })
+      .slice(0, 30);
+
+    return merged;
+  }
+
+  /**
+   * Calculate daily kcal & macro targets using Mifflin-St Jeor equation.
+   */
+  function calculatePersonNorm(person, balanceGoal) {
+    var p = normalizePerson(person, 0);
+    var goal = getGoalProfile(balanceGoal);
+    var act = ACTIVITY_LEVELS[p.activity] || ACTIVITY_LEVELS.light;
+
+    var bmr = 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + (p.gender === 'male' ? 5 : -161);
+    var tdee = bmr * act.factor;
+
+    var goalFactor = 1.0;
+    if (goal.id === 'light') goalFactor = 0.85;
+    if (goal.id === 'active') goalFactor = 1.08;
+
+    var targetCalories = Math.round((Math.max(bmr, tdee * goalFactor)) / 10) * 10;
+    var proteinG = Math.round((targetCalories * (goal.proteinPct / 100)) / 4);
+    var fatG = Math.round((targetCalories * (goal.fatPct / 100)) / 9);
+    var carbsG = Math.round((targetCalories * (goal.carbsPct / 100)) / 4);
+    var fiberTarget = Math.max(22, Math.round((targetCalories / 1000) * 14));
+
+    return {
+      bmr: Math.round(bmr),
+      tdee: Math.round(tdee),
+      targetCalories: targetCalories,
+      proteinG: proteinG,
+      fatG: fatG,
+      carbsG: carbsG,
+      fiberTarget: fiberTarget,
+      proteinPct: goal.proteinPct,
+      fatPct: goal.fatPct,
+      carbsPct: goal.carbsPct
+    };
+  }
+
+  function getPrepBlocks(prepDays) {
+    if (prepDays === 2) {
+      return [[0, 1], [2, 3], [4, 5], [6]];
+    }
+    if (prepDays === 3) {
+      return [[0, 1, 2], [3, 4, 5], [6]];
+    }
+    return [[0], [1], [2], [3], [4], [5], [6]];
+  }
+
+  function shuffleArray(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function normalizeExclNeedle(term) {
+    var s = String(term || '').trim().toLowerCase();
+    if (s.length >= 4 && /[аяыиуюеоьй]$/.test(s)) {
+      return s.slice(0, -1);
+    }
+    return s;
+  }
+
+  function isRecipeExcluded(recipe, excludedList) {
+    if (!excludedList || excludedList.length === 0) return false;
+    var title = String((recipe && recipe.title) || '').toLowerCase();
+    var ings = (recipe && Array.isArray(recipe.ingredients) ? recipe.ingredients : [])
+      .map(function (i) { return String((i && i.name) || '').toLowerCase(); });
+    for (var k = 0; k < excludedList.length; k++) {
+      var rawTerm = String(excludedList[k] || '').trim().toLowerCase();
+      var needle = normalizeExclNeedle(rawTerm);
+      if (!needle) continue;
+      if (needle === 'рыб' && recipe && recipe.proteinType === 'fish') return true;
+      if (needle === 'творог' && title.indexOf('творож') !== -1) return true;
+      if (needle === 'орех') {
+        var nutHit = title.indexOf('миндал') !== -1 || title.indexOf('фундук') !== -1 ||
+          ings.some(function (n) { return n.indexOf('миндал') !== -1 || n.indexOf('фундук') !== -1 || n.indexOf('кешью') !== -1; });
+        if (nutHit) return true;
+      }
+      if (title.indexOf(needle) !== -1) return true;
+      for (var m = 0; m < ings.length; m++) {
+        if (ings[m].indexOf(needle) !== -1) return true;
+        if (needle === 'творог' && ings[m].indexOf('творож') !== -1) return true;
+      }
+    }
+    return false;
+  }
+
+  function filterRecipes(recipes, prefs) {
+    var p = normalizePrefs(prefs);
+    return (recipes || []).filter(function (recipe) {
+      var tags = recipe.tags || [];
+      if (p.vegetarian && tags.indexOf('vegetarian') === -1) return false;
+      if (p.dairyFree && tags.indexOf('dairy-free') === -1) return false;
+      if (p.quickOnly && recipe.timeMin > 15) return false;
+      if (isRecipeExcluded(recipe, p.excludedIngredients)) return false;
+      return true;
+    });
+  }
+
+  function pickPoolForCategory(allRecipes, category, prefs) {
+    var byCategory = (allRecipes || []).filter(function (r) {
+      return r.category === category;
+    });
+    var filtered = filterRecipes(byCategory, prefs);
+    if (filtered.length > 0) {
+      return { pool: filtered, relaxed: false };
+    }
+    return { pool: byCategory, relaxed: true };
+  }
+
+  function isBatchSlot(slot, prefs) {
+    if (slot === 'fruit') return false;
+    if (prefs.prepDays <= 1) return false;
+    if (prefs.prepAllMeals) return true;
+    return slot === 'lunch' || slot === 'dinner';
+  }
+
+  function assignSlotBlocks(basePool, blocks) {
+    var shuffled = shuffleArray(basePool);
+    var assigned = [];
+    var idx = 0;
+
+    for (var b = 0; b < blocks.length; b++) {
+      if (shuffled.length === 0) {
+        assigned.push(null);
+        continue;
+      }
+      var prevId = b > 0 && assigned[b - 1] ? assigned[b - 1].id : null;
+      var chosen = null;
+
+      for (var tries = 0; tries < shuffled.length; tries++) {
+        var candidate = shuffled[(idx + tries) % shuffled.length];
+        if (!prevId || shuffled.length < 2 || candidate.id !== prevId) {
+          chosen = candidate;
+          idx = (idx + tries + 1) % shuffled.length;
+          break;
+        }
+      }
+      if (!chosen) {
+        chosen = shuffled[0];
+      }
+      assigned.push(chosen);
+    }
+
+    var dayRecipes = new Array(7);
+    for (var k = 0; k < blocks.length; k++) {
+      var recipe = assigned[k];
+      for (var d = 0; d < blocks[k].length; d++) {
+        dayRecipes[blocks[k][d]] = recipe;
+      }
+    }
+    return dayRecipes;
+  }
+
+  function buildRecipeMap(recipes) {
+    var map = {};
+    (recipes || []).forEach(function (r) {
+      map[r.id] = r;
+    });
+    return map;
+  }
+
+  function computeDayTotals(dayPlan, recipeMap) {
+    var totals = { calories: 0, protein: 0, fat: 0, carbs: 0, fiber: 0 };
+    if (!dayPlan || !dayPlan.meals) return totals;
+
+    Object.keys(dayPlan.meals).forEach(function (slot) {
+      var id = dayPlan.meals[slot];
+      var recipe = id ? recipeMap[id] : null;
+      if (!recipe) return;
+      totals.calories += Number(recipe.calories) || 0;
+      totals.protein += Number(recipe.protein) || 0;
+      totals.fat += Number(recipe.fat) || 0;
+      totals.carbs += Number(recipe.carbs) || 0;
+      totals.fiber += Number(recipe.fiber) || 0;
+    });
+
+    totals.calories = Math.round(totals.calories);
+    totals.protein = Math.round(totals.protein * 10) / 10;
+    totals.fat = Math.round(totals.fat * 10) / 10;
+    totals.carbs = Math.round(totals.carbs * 10) / 10;
+    totals.fiber = Math.round(totals.fiber * 10) / 10;
+    return totals;
+  }
+
+  function computePersonDayScale(dayPlan, recipeMap, person, prefs) {
+    var p = normalizePrefs(prefs);
+    var norm = calculatePersonNorm(person, p.balanceGoal);
+    var baseTotals = computeDayTotals(dayPlan, recipeMap);
+    var baseCal = baseTotals.calories || 1;
+    var rawScale = norm.targetCalories / baseCal;
+    if (rawScale < 0.65) rawScale = 0.65;
+    if (rawScale > 2.8) rawScale = 2.8;
+    var scale = Math.round(rawScale * 20) / 20;
+    return { scale: scale, norm: norm };
+  }
+
+  function computeDayBalance(dayPlan, recipeMap, prefs, person) {
+    var p = normalizePrefs(prefs);
+    var goal = getGoalProfile(p.balanceGoal);
+    var baseTotals = computeDayTotals(dayPlan, recipeMap);
+
+    var scale = 1;
+    var targetCalories = p.targetCalories;
+    var fiberTarget = goal.fiberTarget;
+    var personNorm = null;
+
+    if (person) {
+      var scaledInfo = computePersonDayScale(dayPlan, recipeMap, person, p);
+      scale = scaledInfo.scale;
+      personNorm = scaledInfo.norm;
+      targetCalories = personNorm.targetCalories;
+      fiberTarget = personNorm.fiberTarget;
+    }
+
+    var totals = {
+      calories: Math.round(baseTotals.calories * scale),
+      protein: Math.round(baseTotals.protein * scale * 10) / 10,
+      fat: Math.round(baseTotals.fat * scale * 10) / 10,
+      carbs: Math.round(baseTotals.carbs * scale * 10) / 10,
+      fiber: Math.round(baseTotals.fiber * scale * 10) / 10
+    };
+
+    var pCal = totals.protein * 4;
+    var fCal = totals.fat * 9;
+    var cCal = totals.carbs * 4;
+    var macroCal = pCal + fCal + cCal;
+
+    var proteinPct = macroCal > 0 ? Math.round((pCal / macroCal) * 100) : 0;
+    var fatPct = macroCal > 0 ? Math.round((fCal / macroCal) * 100) : 0;
+    var carbsPct = macroCal > 0 ? Math.max(0, 100 - proteinPct - fatPct) : 0;
+
+    var veggiesMeals = 0;
+    var hasComplexCarbs = false;
+    var hasHealthyFats = false;
+    var lunchType = null;
+    var dinnerType = null;
+
+    if (dayPlan && dayPlan.meals) {
+      Object.keys(dayPlan.meals).forEach(function (slot) {
+        var r = recipeMap[dayPlan.meals[slot]];
+        if (!r) return;
+        if (r.hasVeggies) veggiesMeals += 1;
+        if (r.hasComplexCarbs) hasComplexCarbs = true;
+        if (r.hasHealthyFats) hasHealthyFats = true;
+        if (slot === 'lunch') lunchType = r.proteinType || null;
+        if (slot === 'dinner') dinnerType = r.proteinType || null;
+      });
+    }
+
+    var pDiff = Math.abs(proteinPct - goal.proteinPct);
+    var fDiff = Math.abs(fatPct - goal.fatPct);
+    var cDiff = Math.abs(carbsPct - goal.carbsPct);
+
+    var macrosOk = pDiff <= 8 && fDiff <= 8 && cDiff <= 10;
+    var fiberOk = totals.fiber >= Math.round(fiberTarget * 0.8);
+    var plateOk = veggiesMeals >= 2 && hasComplexCarbs && hasHealthyFats;
+    var animalTypes = { poultry: true, fish: true, meat: true };
+    var varietyOk = !(lunchType && dinnerType && animalTypes[lunchType] && lunchType === dinnerType);
+
+    var macroPenalty = (pDiff + fDiff + cDiff) * 0.9;
+    var macroPts = Math.max(0, 40 - macroPenalty);
+    var fiberRatio = Math.min(1, totals.fiber / (fiberTarget || 25));
+    var fiberPts = fiberRatio * 25;
+    var platePts = (Math.min(2, veggiesMeals) / 2) * 8 + (hasComplexCarbs ? 6 : 0) + (hasHealthyFats ? 6 : 0);
+    var calDiff = Math.abs(totals.calories - targetCalories);
+    var calPts = Math.max(0, 15 - (calDiff / Math.max(100, targetCalories * 0.3)) * 15);
+    var varietyPenalty = varietyOk ? 0 : 8;
+
+    var balanceScore = Math.max(0, Math.min(100, Math.round(macroPts + fiberPts + platePts + calPts - varietyPenalty)));
+
+    var tip = null;
+    if (balanceScore < 85) {
+      if (!fiberOk) {
+        tip = 'Мало клетчатки (' + totals.fiber + ' г из ' + fiberTarget + ' г) — добавьте салат, ягоды или цельнозерновой тост.';
+      } else if (!hasComplexCarbs) {
+        tip = 'Добавьте сложные углеводы (гречку, овсянку, киноа или булгур) для ровной энергии.';
+      } else if (!hasHealthyFats) {
+        tip = 'Включите источник полезных жиров (оливковое масло, орехи, семена или рыбу).';
+      } else if (!varietyOk) {
+        tip = 'Обед и ужин из одного вида мяса — замените один из них на рыбу или растительный белок.';
+      } else if (fDiff > 8 && fatPct > goal.fatPct) {
+        tip = 'Жиров чуть выше нормы (' + fatPct + '% при цели ' + goal.fatPct + '%) — выберите более легкий ужин или замените блюдо на более легкое.';
+      } else if (pDiff > 8 && proteinPct < goal.proteinPct) {
+        tip = 'Белка меньше цели (' + proteinPct + '% при цели ' + goal.proteinPct + '%) — добавьте творог, рыбу или птицу.';
+      }
+    }
+
+    return {
+      calories: totals.calories,
+      protein: totals.protein,
+      fat: totals.fat,
+      carbs: totals.carbs,
+      fiber: totals.fiber,
+      proteinPct: proteinPct,
+      fatPct: fatPct,
+      carbsPct: carbsPct,
+      portionScale: scale,
+      personNorm: personNorm,
+      target: {
+        calories: targetCalories,
+        proteinPct: goal.proteinPct,
+        fatPct: goal.fatPct,
+        carbsPct: goal.carbsPct,
+        fiberTarget: fiberTarget
+      },
+      balanceScore: balanceScore,
+      checks: {
+        macrosOk: macrosOk,
+        fiberOk: fiberOk,
+        plateOk: plateOk,
+        varietyOk: varietyOk,
+        veggiesMeals: veggiesMeals,
+        hasComplexCarbs: hasComplexCarbs,
+        hasHealthyFats: hasHealthyFats
+      },
+      tip: tip
+    };
+  }
+
+  function computeWeekBalance(plan, recipeMap, prefs, person) {
+    var emptyCounts = { fish: 0, poultry: 0, meat: 0, dairy_egg: 0, plant: 0 };
+    if (!plan || !Array.isArray(plan.days) || plan.days.length === 0) {
+      return {
+        avgCalories: 0,
+        avgProtein: 0,
+        avgFat: 0,
+        avgCarbs: 0,
+        avgFiber: 0,
+        avgProteinPct: 0,
+        avgFatPct: 0,
+        avgCarbsPct: 0,
+        avgScore: 0,
+        proteinCounts: emptyCounts,
+        fishMeals: 0
+      };
+    }
+
+    var sumCal = 0, sumP = 0, sumF = 0, sumC = 0, sumFib = 0, sumScore = 0;
+    var counts = { fish: 0, poultry: 0, meat: 0, dairy_egg: 0, plant: 0 };
+
+    plan.days.forEach(function (day) {
+      var b = computeDayBalance(day, recipeMap, prefs, person);
+      sumCal += b.calories;
+      sumP += b.protein;
+      sumF += b.fat;
+      sumC += b.carbs;
+      sumFib += b.fiber;
+      sumScore += b.balanceScore;
+
+      Object.keys(day.meals).forEach(function (slot) {
+        var r = recipeMap[day.meals[slot]];
+        if (r && r.proteinType && counts.hasOwnProperty(r.proteinType)) {
+          counts[r.proteinType] += 1;
+        }
+      });
+    });
+
+    var n = plan.days.length;
+    var pCal = sumP * 4;
+    var fCal = sumF * 9;
+    var cCal = sumC * 4;
+    var mCal = pCal + fCal + cCal;
+    var avgProteinPct = mCal > 0 ? Math.round((pCal / mCal) * 100) : 0;
+    var avgFatPct = mCal > 0 ? Math.round((fCal / mCal) * 100) : 0;
+    var avgCarbsPct = mCal > 0 ? Math.max(0, 100 - avgProteinPct - avgFatPct) : 0;
+
+    return {
+      avgCalories: Math.round(sumCal / n),
+      avgProtein: Math.round((sumP / n) * 10) / 10,
+      avgFat: Math.round((sumF / n) * 10) / 10,
+      avgCarbs: Math.round((sumC / n) * 10) / 10,
+      avgFiber: Math.round((sumFib / n) * 10) / 10,
+      avgProteinPct: avgProteinPct,
+      avgFatPct: avgFatPct,
+      avgCarbsPct: avgCarbsPct,
+      avgScore: Math.round(sumScore / n),
+      proteinCounts: counts,
+      fishMeals: counts.fish
+    };
+  }
+
+  function computeDayCombinedInfo(dayPlan, recipeMap, prefs) {
+    var p = normalizePrefs(prefs);
+    var peopleList = p.people || DEFAULT_PEOPLE;
+    var entries = peopleList.map(function (per) {
+      var bal = computeDayBalance(dayPlan, recipeMap, p, per);
+      return {
+        person: per,
+        scale: bal.portionScale,
+        norm: bal.personNorm,
+        balance: bal
+      };
+    });
+
+    var rawTotalScale = entries.reduce(function (sum, e) { return sum + e.scale; }, 0);
+    var totalScale = Math.round(rawTotalScale * 100) / 100;
+
+    var usedPct = 0;
+    entries.forEach(function (e, idx) {
+      if (idx === entries.length - 1) {
+        e.sharePct = Math.max(0, 100 - usedPct);
+      } else {
+        e.sharePct = rawTotalScale > 0 ? Math.round((e.scale / rawTotalScale) * 100) : Math.round(100 / entries.length);
+        usedPct += e.sharePct;
+      }
+    });
+
+    var avgScore = Math.round(entries.reduce(function (s, e) { return s + e.balance.balanceScore; }, 0) / entries.length);
+    var primary = entries[0].balance;
+
+    return {
+      totalScale: totalScale,
+      people: entries,
+      avgScore: avgScore,
+      proteinPct: primary.proteinPct,
+      fatPct: primary.fatPct,
+      carbsPct: primary.carbsPct,
+      target: primary.target,
+      checks: primary.checks,
+      tip: primary.tip
+    };
+  }
+
+  /**
+   * Build a 7-day balanced meal plan optimizing WHO macro ratios, daily fiber,
+   * Harvard plate pillars, ALL people norms together, protein diversity, and batch prep blocks.
+   */
+  function generateWeeklyPlan(recipes, prefs, lockedContext) {
+    var p = normalizePrefs(prefs);
+    var recipeMap = buildRecipeMap(recipes);
+    var slots = p.includeFruits
+      ? ['breakfast', 'lunch', 'dinner', 'fruit']
+      : ['breakfast', 'lunch', 'dinner'];
+
+    var prevDays = lockedContext && lockedContext.prevPlan && Array.isArray(lockedContext.prevPlan.days)
+      ? lockedContext.prevPlan.days
+      : null;
+    var lockedMap = (lockedContext && lockedContext.lockedMeals) || null;
+
+    var categoryPools = {};
+    var relaxedCategories = [];
+    ['breakfast', 'lunch', 'dinner', 'fruit'].forEach(function (cat) {
+      var res = pickPoolForCategory(recipes, cat, p);
+      categoryPools[cat] = res.pool;
+      if (res.relaxed) relaxedCategories.push(cat);
+    });
+
+    var daysDef = PPApp.DAYS || [
+      { id: 'mon' }, { id: 'tue' }, { id: 'wed' }, { id: 'thu' }, { id: 'fri' }, { id: 'sat' }, { id: 'sun' }
+    ];
+
+    var bestDays = null;
+    var bestFitness = -Infinity;
+
+    for (var attempt = 0; attempt < 60; attempt++) {
+      var slotDayRecipes = {};
+      slots.forEach(function (slot) {
+        var cat = slot;
+        var blocks = isBatchSlot(slot, p) ? getPrepBlocks(p.prepDays) : getPrepBlocks(1);
+        slotDayRecipes[slot] = assignSlotBlocks(categoryPools[cat], blocks);
+      });
+
+      var candidateDays = [];
+      for (var d = 0; d < 7; d++) {
+        var dayMeals = {};
+        slots.forEach(function (slot) {
+          var lockedId = prevDays && lockedMap && lockedMap[d + ':' + slot] && prevDays[d] && prevDays[d].meals
+            ? prevDays[d].meals[slot]
+            : null;
+          if (lockedId && recipeMap[lockedId]) {
+            dayMeals[slot] = lockedId;
+          } else {
+            var recipe = slotDayRecipes[slot][d] || null;
+            dayMeals[slot] = recipe ? recipe.id : null;
+          }
+        });
+        candidateDays.push({
+          dayId: daysDef[d].id,
+          meals: dayMeals
+        });
+      }
+
+      var tempPlan = { days: candidateDays };
+      var totalPersonScore = 0;
+      var refStats = null;
+      p.people.forEach(function (per) {
+        var st = computeWeekBalance(tempPlan, recipeMap, p, per);
+        totalPersonScore += st.avgScore;
+        if (!refStats) refStats = st;
+      });
+      var weekStats = refStats || computeWeekBalance(tempPlan, recipeMap, p);
+      var fitness = (totalPersonScore / p.people.length) * 7;
+
+      if (!p.vegetarian) {
+        if (weekStats.fishMeals >= 2) {
+          fitness += 25;
+        } else if (weekStats.fishMeals === 1) {
+          fitness += 10;
+        } else {
+          fitness -= 25;
+        }
+      }
+
+      var activeProteinKinds = Object.keys(weekStats.proteinCounts).filter(function (k) {
+        return weekStats.proteinCounts[k] > 0;
+      }).length;
+      fitness += activeProteinKinds * 6;
+
+      if (fitness > bestFitness) {
+        bestFitness = fitness;
+        bestDays = candidateDays;
+      }
+    }
+
+    return {
+      generatedAt: new Date().toISOString(),
+      balanceGoal: p.balanceGoal,
+      targetCalories: p.targetCalories,
+      peopleCount: p.people.length,
+      prepDays: p.prepDays,
+      prepAllMeals: p.prepAllMeals,
+      includeFruits: !!p.includeFruits,
+      relaxedCategories: relaxedCategories,
+      days: bestDays
+    };
+  }
+
+  function getSlotBatchInfo(plan, dayIndex, slot) {
+    var daysMeta = PPApp.DAYS || [
+      { short: 'Пн' }, { short: 'Вт' }, { short: 'Ср' },
+      { short: 'Чт' }, { short: 'Пт' }, { short: 'Сб' }, { short: 'Вс' }
+    ];
+    if (!plan || !Array.isArray(plan.days) || !plan.days[dayIndex]) {
+      return {
+        isBatch: false,
+        isCookDay: true,
+        span: 1,
+        startDay: dayIndex,
+        endDay: dayIndex,
+        cookDayShort: (daysMeta[dayIndex] && daysMeta[dayIndex].short) || '',
+        rangeLabel: (daysMeta[dayIndex] && daysMeta[dayIndex].short) || ''
+      };
+    }
+
+    var recipeId = plan.days[dayIndex].meals[slot];
+    if (!recipeId) {
+      return {
+        isBatch: false,
+        isCookDay: true,
+        span: 1,
+        startDay: dayIndex,
+        endDay: dayIndex,
+        cookDayShort: (daysMeta[dayIndex] && daysMeta[dayIndex].short) || '',
+        rangeLabel: (daysMeta[dayIndex] && daysMeta[dayIndex].short) || ''
+      };
+    }
+
+    var startDay = dayIndex;
+    while (startDay > 0 && plan.days[startDay - 1].meals[slot] === recipeId) {
+      startDay -= 1;
+    }
+
+    var endDay = dayIndex;
+    while (endDay < plan.days.length - 1 && plan.days[endDay + 1].meals[slot] === recipeId) {
+      endDay += 1;
+    }
+
+    var span = endDay - startDay + 1;
+    var startShort = (daysMeta[startDay] && daysMeta[startDay].short) || '';
+    var endShort = (daysMeta[endDay] && daysMeta[endDay].short) || '';
+
+    return {
+      isBatch: span > 1,
+      isCookDay: dayIndex === startDay,
+      span: span,
+      startDay: startDay,
+      endDay: endDay,
+      cookDayShort: startShort,
+      rangeLabel: span > 1 ? startShort + '–' + endShort : startShort
+    };
+  }
+
+  function swapMeal(plan, dayIndex, slot, recipes, prefs) {
+    if (!plan || !plan.days || !plan.days[dayIndex]) return plan;
+    var p = normalizePrefs(prefs);
+    var cat = (slot === 'snack' || slot === 'snack2') ? 'fruit' : slot;
+    var currentId = plan.days[dayIndex].meals[slot];
+    var batch = getSlotBatchInfo(plan, dayIndex, slot);
+
+    var res = pickPoolForCategory(recipes, cat, p);
+    var pool = res.pool.filter(function (r) {
+      return r.id !== currentId;
+    });
+
+    if (pool.length === 0) {
+      pool = (recipes || []).filter(function (r) {
+        return r.category === cat && r.id !== currentId;
+      });
+    }
+    if (pool.length === 0) return plan;
+
+    var prevAdjId = batch.startDay > 0 ? plan.days[batch.startDay - 1].meals[slot] : null;
+    var nextAdjId = batch.endDay < plan.days.length - 1 ? plan.days[batch.endDay + 1].meals[slot] : null;
+
+    var usedIds = {};
+    plan.days.forEach(function (day) {
+      var rid = day.meals[slot];
+      if (rid) usedIds[rid] = true;
+    });
+
+    var unused = pool.filter(function (r) {
+      return !usedIds[r.id];
+    });
+    var nonAdjacent = (unused.length > 0 ? unused : pool).filter(function (r) {
+      return r.id !== prevAdjId && r.id !== nextAdjId;
+    });
+    var candidates = nonAdjacent.length > 0 ? nonAdjacent : (unused.length > 0 ? unused : pool);
+    var chosen = candidates[Math.floor(Math.random() * candidates.length)];
+
+    var updatedDays = plan.days.map(function (day, idx) {
+      if (idx < batch.startDay || idx > batch.endDay) return day;
+      var nextMeals = Object.assign({}, day.meals);
+      nextMeals[slot] = chosen.id;
+      return Object.assign({}, day, { meals: nextMeals });
+    });
+
+    return Object.assign({}, plan, { days: updatedDays });
+  }
+
+  function setMeal(plan, dayIndex, slot, recipeId) {
+    if (!plan || !plan.days || !plan.days[dayIndex]) return plan;
+    var updatedDays = plan.days.map(function (day, idx) {
+      if (idx !== dayIndex) return day;
+      var nextMeals = Object.assign({}, day.meals);
+      nextMeals[slot] = recipeId;
+      return Object.assign({}, day, { meals: nextMeals });
+    });
+    return Object.assign({}, plan, { days: updatedDays });
+  }
+
+  function swapDays(plan, dayIdxA, dayIdxB) {
+    if (!plan || !Array.isArray(plan.days)) return plan;
+    var a = Math.round(Number(dayIdxA));
+    var b = Math.round(Number(dayIdxB));
+    if (isNaN(a) || isNaN(b) || a === b || a < 0 || b < 0 || a >= plan.days.length || b >= plan.days.length) {
+      return plan;
+    }
+    var mealsA = Object.assign({}, plan.days[a].meals);
+    var mealsB = Object.assign({}, plan.days[b].meals);
+    var updatedDays = plan.days.map(function (day, idx) {
+      if (idx === a) return Object.assign({}, day, { meals: mealsB });
+      if (idx === b) return Object.assign({}, day, { meals: mealsA });
+      return day;
+    });
+    return Object.assign({}, plan, { days: updatedDays });
+  }
+
+  function estimateRecipeWeightGrams(recipe) {
+    if (!recipe || !Array.isArray(recipe.ingredients)) return 250;
+    var total = 0;
+    recipe.ingredients.forEach(function (ing) {
+      var amt = Number(ing.amount) || 0;
+      if (amt <= 0) return;
+      var unit = String(ing.unit || 'г').trim().toLowerCase();
+      var name = String(ing.name || '').toLowerCase();
+      if (unit === 'г' || unit === 'мл') {
+        total += amt;
+      } else if (unit === 'шт') {
+        total += (name.indexOf('яйц') !== -1 ? 55 : 120) * amt;
+      } else if (unit === 'ст. л.' || unit === 'ст.л.') {
+        total += 15 * amt;
+      } else if (unit === 'ч. л.' || unit === 'ч.л.') {
+        total += 5 * amt;
+      }
+    });
+    return Math.max(50, Math.round(total));
+  }
+
+  function calculatePersonWaterGoal(person) {
+    var p = normalizePerson(person, 0);
+    var rawMl = p.weightKg * 30;
+    var ml = Math.round(rawMl / 50) * 50;
+    var glasses = Math.max(5, Math.round(rawMl / 250));
+    return { ml: ml, glasses: glasses };
+  }
+
+  function formatNumber(val) {
+    var rounded = Math.round(val * 10) / 10;
+    return rounded % 1 === 0 ? String(Math.round(rounded)) : String(rounded);
+  }
+
+  function formatShopAmount(amount, unit, name) {
+    var amt = Number(amount) || 0;
+    var u = String(unit || 'г').trim();
+    var uLow = u.toLowerCase();
+    var nameLow = String(name || '').toLowerCase();
+    if (amt <= 0 || uLow === 'по вкусу') return 'по вкусу';
+
+    if (uLow === 'шт') {
+      var qty = Math.ceil(amt);
+      if (nameLow.indexOf('яйц') !== -1 && qty >= 8) {
+        return qty + ' шт (' + Math.ceil(qty / 10) + ' дес.)';
+      }
+      return qty + ' шт';
+    }
+
+    if (uLow === 'г' || uLow === 'мл') {
+      var rounded;
+      if (amt < 30) {
+        rounded = Math.max(5, Math.round(amt / 5) * 5);
+      } else if (amt < 250) {
+        rounded = Math.ceil(amt / 10) * 10;
+      } else if (amt < 1000) {
+        rounded = Math.ceil(amt / 50) * 50;
+      } else {
+        var bigUnit = uLow === 'г' ? 'кг' : 'л';
+        var kgVal = Math.ceil((amt / 1000) / 0.05) * 0.05;
+        var kgClean = Math.round(kgVal * 100) / 100;
+        rounded = Math.round(kgClean * 1000);
+        var packHintBig = '';
+        if (uLow === 'г') {
+          if (nameLow.indexOf('творог') !== -1) {
+            packHintBig = ' (~' + Math.ceil(rounded / 200) + ' пач. по 200 г)';
+          } else if (nameLow.indexOf('йогурт греческий') !== -1) {
+            packHintBig = ' (~' + Math.ceil(rounded / 150) + ' бан. по 150 г)';
+          } else if (nameLow.indexOf('тунец') !== -1) {
+            packHintBig = ' (~' + Math.ceil(rounded / 185) + ' бан. по 185 г)';
+          } else if (nameLow.indexOf('сыр легкий') !== -1) {
+            packHintBig = ' (~' + Math.ceil(rounded / 200) + ' уп. по 200 г)';
+          }
+        }
+        return String(kgClean) + ' ' + bigUnit + packHintBig;
+      }
+
+      var packHint = '';
+      if (uLow === 'г') {
+        if (nameLow.indexOf('творог') !== -1 && rounded >= 180) {
+          packHint = ' (~' + Math.ceil(rounded / 200) + ' пач. по 200 г)';
+        } else if (nameLow.indexOf('йогурт греческий') !== -1 && rounded >= 140) {
+          packHint = ' (~' + Math.ceil(rounded / 150) + ' бан. по 150 г)';
+        } else if (nameLow.indexOf('тунец') !== -1 && rounded >= 120) {
+          packHint = ' (~' + Math.ceil(rounded / 185) + ' бан. по 185 г)';
+        } else if (nameLow.indexOf('сыр легкий') !== -1 && rounded >= 180) {
+          packHint = ' (~' + Math.ceil(rounded / 200) + ' уп. по 200 г)';
+        }
+      }
+      return rounded + ' ' + u + packHint;
+    }
+
+    return formatNumber(amt) + ' ' + u;
+  }
+
+  function buildShoppingList(plan, recipeMap, manualItems, peopleOrCount, prefs, options) {
+    var p = normalizePrefs(prefs);
+    var opts = options || {};
+    var smartRounding = opts.smartRounding !== false;
+    var peopleList = Array.isArray(peopleOrCount) && peopleOrCount.length > 0 ? peopleOrCount : null;
+    var fixedCount = peopleList ? 1 : Math.max(1, Math.round(Number(peopleOrCount || (plan && plan.peopleCount) || 1)));
+    var byKey = {};
+
+    var daySet = null;
+    if (Array.isArray(opts.dayIndices)) {
+      daySet = {};
+      opts.dayIndices.forEach(function (idx) {
+        var n = Math.round(Number(idx));
+        if (!isNaN(n) && n >= 0 && n < 7) daySet[n] = true;
+      });
+    }
+
+    if (plan && Array.isArray(plan.days)) {
+      plan.days.forEach(function (day, dayIdx) {
+        if (daySet && !daySet[dayIdx]) return;
+        if (!day || !day.meals) return;
+
+        var dayMultiplier = fixedCount;
+        if (peopleList) {
+          dayMultiplier = peopleList.reduce(function (sum, person) {
+            return sum + computePersonDayScale(day, recipeMap, person, p).scale;
+          }, 0);
+        }
+
+        Object.keys(day.meals).forEach(function (slot) {
+          var recipe = recipeMap[day.meals[slot]];
+          if (!recipe || !Array.isArray(recipe.ingredients)) return;
+
+          recipe.ingredients.forEach(function (ing) {
+            var rawName = (ing.name || '').trim();
+            if (!rawName) return;
+            var key = rawName.toLowerCase();
+            var unit = (ing.unit || '').trim() || 'г';
+            var amount = Number(ing.amount) || 0;
+            var aisle = ing.aisle || 'pantry';
+            var isToTaste = amount <= 0 || unit.toLowerCase() === 'по вкусу';
+
+            if (
+              isToTaste &&
+              aisle === 'pantry' &&
+              /(соль|перец|спец|чеснок|паприк|трав|куркум|лавровый|зира)/.test(key)
+            ) {
+              key = 'соль и специи';
+              rawName = 'Соль и специи (проверить дома)';
+            }
+
+            if (!byKey[key]) {
+              byKey[key] = {
+                key: key,
+                name: rawName,
+                aisle: aisle,
+                count: 0,
+                units: {},
+                toTaste: false
+              };
+            }
+            byKey[key].count += 1;
+
+            if (isToTaste) {
+              byKey[key].toTaste = true;
+            } else {
+              byKey[key].units[unit] = (byKey[key].units[unit] || 0) + amount * dayMultiplier;
+            }
+          });
+        });
+      });
+    }
+
+    var groupsMap = {};
+    var aislesMeta = PPApp.AISLES || {};
+
+    Object.keys(byKey).forEach(function (key) {
+      var entry = byKey[key];
+      var parts = Object.keys(entry.units).map(function (unit) {
+        return smartRounding
+          ? formatShopAmount(entry.units[unit], unit, entry.name)
+          : (formatNumber(entry.units[unit]) + ' ' + unit);
+      });
+      var amountText = parts.length > 0 ? parts.join(' + ') : 'по вкусу';
+
+      if (!groupsMap[entry.aisle]) {
+        var meta = aislesMeta[entry.aisle] || { id: entry.aisle, label: 'Другое', emoji: '🛒', order: 99 };
+        groupsMap[entry.aisle] = {
+          aisle: entry.aisle,
+          label: meta.label,
+          emoji: meta.emoji,
+          order: meta.order || 99,
+          items: []
+        };
+      }
+
+      groupsMap[entry.aisle].items.push({
+        id: 'ing:' + entry.key,
+        name: entry.name,
+        amountText: amountText,
+        aisle: entry.aisle,
+        isManual: false
+      });
+    });
+
+    if (Array.isArray(manualItems) && manualItems.length > 0) {
+      var customMeta = aislesMeta.custom || { id: 'custom', label: 'Свои покупки', emoji: '📝', order: 7 };
+      if (!groupsMap.custom) {
+        groupsMap.custom = {
+          aisle: 'custom',
+          label: customMeta.label,
+          emoji: customMeta.emoji,
+          order: customMeta.order,
+          items: []
+        };
+      }
+      manualItems.forEach(function (item) {
+        if (!item || !item.name) return;
+        groupsMap.custom.items.push({
+          id: 'manual:' + item.id,
+          manualId: item.id,
+          name: item.name,
+          amountText: item.amountText || '1 шт',
+          aisle: 'custom',
+          isManual: true
+        });
+      });
+    }
+
+    var groups = Object.keys(groupsMap).map(function (aisleKey) {
+      var grp = groupsMap[aisleKey];
+      grp.items.sort(function (a, b) {
+        return a.name.localeCompare(b.name, 'ru');
+      });
+      return grp;
+    });
+
+    groups.sort(function (a, b) {
+      return a.order - b.order;
+    });
+
+    return groups;
+  }
+
+  function formatDaysPhrase(n) {
+    if (n === 1) return '1 день';
+    if (n >= 2 && n <= 4) return n + ' дня';
+    return n + ' дней';
+  }
+
+  function formatPlanAsText(plan, recipeMap, peopleOrCount, prefs) {
+    if (!plan || !Array.isArray(plan.days)) return '';
+    var p = normalizePrefs(Object.assign({}, prefs || {}, {
+      balanceGoal: (prefs && prefs.balanceGoal) || plan.balanceGoal || 'balance'
+    }));
+    var goal = getGoalProfile(p.balanceGoal);
+    var peopleList = Array.isArray(peopleOrCount) && peopleOrCount.length > 0 ? peopleOrCount : p.people;
+    var prepDays = Math.max(1, Math.round(Number(plan.prepDays || 1)));
+    var daysMeta = PPApp.DAYS || [];
+    var slotLabels = {
+      breakfast: 'Завтрак',
+      lunch: 'Обед',
+      dinner: 'Ужин',
+      fruit: 'Фрукты'
+    };
+
+    var peopleSummary = peopleList.map(function (per) {
+      var n = calculatePersonNorm(per, p.balanceGoal);
+      return per.name + ' (' + per.heightCm + ' см, ' + per.weightKg + ' кг → ' + n.targetCalories + ' ккал)';
+    }).join(' + ');
+
+    var header = '🥗 Сбалансированное меню на неделю — ' + goal.short + '\n👥 ' + peopleSummary;
+    if (prepDays > 1) {
+      header += '\n🍳 Готовка на ' + formatDaysPhrase(prepDays) + ' вперед';
+    }
+
+    var lines = [header, ''];
+
+    plan.days.forEach(function (day, idx) {
+      var dayLabel = (daysMeta[idx] && daysMeta[idx].label) || ('День ' + (idx + 1));
+      var combined = computeDayCombinedInfo(day, recipeMap, p);
+      var perSummary = combined.people.map(function (entry) {
+        return entry.person.name + ': ' + entry.balance.calories + ' ккал (' + formatNumber(entry.scale) + '×)';
+      }).join(' · ');
+
+      lines.push(
+        '📅 ' + dayLabel + ' — Готовим ' + formatNumber(combined.totalScale) + '× [' + perSummary + '] · Баланс ' + combined.avgScore + '%'
+      );
+      Object.keys(day.meals).forEach(function (slot) {
+        var r = recipeMap[day.meals[slot]];
+        if (!r) return;
+        var batch = getSlotBatchInfo(plan, idx, slot);
+        var suffix = '';
+        if (batch.isBatch) {
+          suffix = batch.isCookDay
+            ? ' [готовим на ' + formatDaysPhrase(batch.span) + ' — ' + formatNumber(batch.span * combined.totalScale) + ' порц.]'
+            : ' [готово с ' + batch.cookDayShort + ']';
+        }
+        lines.push('  • ' + (slotLabels[slot] || slot) + ': ' + r.title + suffix);
+      });
+      lines.push('');
+    });
+
+    return lines.join('\n').trim();
+  }
+
+  function formatShoppingListAsText(groups, checkedMap, peopleOrCount, prefs, scopeLabel) {
+    var p = normalizePrefs(prefs);
+    var peopleList = Array.isArray(peopleOrCount) && peopleOrCount.length > 0 ? peopleOrCount : null;
+    var checked = checkedMap || {};
+    var scope = scopeLabel || 'на неделю';
+    var title = peopleList
+      ? '🛒 Список покупок ' + scope + ' (' + peopleList.map(function (per) {
+          return per.name + ' ' + calculatePersonNorm(per, p.balanceGoal).targetCalories + ' ккал';
+        }).join(' + ') + ')'
+      : '🛒 Список покупок ' + scope;
+    var lines = [title, ''];
+    (groups || []).forEach(function (grp) {
+      var pendingItems = grp.items.filter(function (item) {
+        return !checked[item.id];
+      });
+      if (pendingItems.length === 0) return;
+      lines.push(grp.emoji + ' ' + grp.label + ':');
+      pendingItems.forEach(function (item) {
+        lines.push('  ☐ ' + item.name + ' — ' + item.amountText);
+      });
+      lines.push('');
+    });
+    return lines.join('\n').trim();
+  }
+
+  var Planner = {
+    ACTIVITY_LEVELS: ACTIVITY_LEVELS,
+    DEFAULT_PEOPLE: DEFAULT_PEOPLE,
+    DEFAULT_PREFS: DEFAULT_PREFS,
+    getGoalProfile: getGoalProfile,
+    normalizePerson: normalizePerson,
+    normalizePrefs: normalizePrefs,
+    calculatePersonNorm: calculatePersonNorm,
+    computePersonDayScale: computePersonDayScale,
+    getPrepBlocks: getPrepBlocks,
+    getSlotBatchInfo: getSlotBatchInfo,
+    filterRecipes: filterRecipes,
+    generateWeeklyPlan: generateWeeklyPlan,
+    swapMeal: swapMeal,
+    swapDays: swapDays,
+    setMeal: setMeal,
+    estimateRecipeWeightGrams: estimateRecipeWeightGrams,
+    calculatePersonWaterGoal: calculatePersonWaterGoal,
+    formatShopAmount: formatShopAmount,
+    buildRecipeMap: buildRecipeMap,
+    computeDayTotals: computeDayTotals,
+    computeDayBalance: computeDayBalance,
+    computeDayCombinedInfo: computeDayCombinedInfo,
+    computeWeekBalance: computeWeekBalance,
+    buildShoppingList: buildShoppingList,
+    formatPlanAsText: formatPlanAsText,
+    formatShoppingListAsText: formatShoppingListAsText
+  };
+
+  PPApp.Planner = Planner;
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = Planner;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2E7D5B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Баланс Меню" />
+  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 47 рецептов и фруктовых наборов, генератор меню и список покупок." />
+  <title>Баланс Меню — Сбалансированное питание на неделю</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css?v=14" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="top-bar__brand">
+        <span class="brand-badge" aria-hidden="true">🥗</span>
+        <div>
+          <h1 class="top-bar__title">Баланс Меню</h1>
+          <p class="top-bar__subtitle" id="header-subtitle">Сбалансированное питание</p>
+        </div>
+      </div>
+      <div class="top-bar__actions">
+        <button type="button" class="chip-btn chip-btn--install" id="btn-pwa-install" hidden>
+          📲 Установить
+        </button>
+        <button type="button" class="chip-btn" id="btn-open-phone" title="Открыть на телефоне">
+          <span aria-hidden="true">📱</span> На телефон
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- VIEW 1: WEEKLY PLAN -->
+      <section id="view-plan" class="view view--active" aria-label="План питания на неделю">
+        <div class="plan-hero">
+          <div class="plan-hero__top">
+            <div>
+              <span class="eyebrow">Гарвардская тарелка и БЖУ</span>
+              <h2 class="section-heading" id="plan-heading">План питания</h2>
+            </div>
+            <div class="view-toggle" role="group" aria-label="Режим просмотра">
+              <button type="button" class="view-toggle__btn view-toggle__btn--active" data-plan-mode="day">День</button>
+              <button type="button" class="view-toggle__btn" data-plan-mode="week">Неделя</button>
+            </div>
+          </div>
+
+          <div class="plan-actions">
+            <button type="button" class="btn btn--primary btn--grow" id="btn-generate-week">
+              <span>✨</span> Сбалансировать неделю
+            </button>
+            <button type="button" class="btn btn--soft" id="btn-open-fridge-plan" title="Рецепт из моих продуктов" aria-label="Рецепт из моих продуктов">
+              🥕
+            </button>
+            <button type="button" class="btn btn--soft" id="btn-open-prefs" title="Настройки баланса" aria-label="Настройки баланса">
+              ⚙️
+            </button>
+            <button type="button" class="btn btn--soft" id="btn-copy-plan" title="Скопировать план" aria-label="Скопировать план">
+              📋
+            </button>
+            <button type="button" class="btn btn--soft" id="btn-share-plan" title="Поделиться в Telegram / WhatsApp" aria-label="Поделиться планом">
+              📤
+            </button>
+          </div>
+
+          <!-- Quick People Profiles & Batch-Prep Bar -->
+          <div class="prep-bar" aria-label="Профили людей и готовка впрок">
+            <div class="prep-bar__group">
+              <span class="prep-bar__label" id="plan-people-label">👥 Рацион сразу на двоих</span>
+              <button type="button" class="text-btn" id="btn-edit-people">✏️ Параметры</button>
+            </div>
+            <div class="people-tabs" id="plan-people-tabs" aria-label="Профили людей"></div>
+            <div class="prep-bar__group prep-bar__group--prep">
+              <span class="prep-bar__label">🍳 Готовить обеды и ужины</span>
+              <div class="seg-control" role="group" aria-label="Готовка вперед">
+                <button type="button" class="seg-control__btn seg-control__btn--active" data-prep-days="1">На 1 день</button>
+                <button type="button" class="seg-control__btn" data-prep-days="2">На 2 дня</button>
+                <button type="button" class="seg-control__btn" data-prep-days="3">На 3 дня</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Day Picker (Day Mode) -->
+        <div id="plan-day-controls">
+          <div class="day-pills" id="day-pills" role="tablist" aria-label="Дни недели"></div>
+
+          <!-- Daily Combined Balance & Macro Card -->
+          <div class="summary-card" id="day-summary-card">
+            <div class="summary-card__row">
+              <div>
+                <div class="summary-card__label" id="summary-day-label">Понедельник · рацион на двоих</div>
+              </div>
+              <div class="summary-badges">
+                <div class="summary-badges__row">
+                  <button type="button" class="chip-btn chip-btn--xs" id="btn-swap-day-open" title="Поменять день местами">⇄ День</button>
+                  <span class="summary-card__badge summary-card__badge--score" id="summary-balance-badge">Баланс 90%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Side-by-side People Summary -->
+            <div class="summary-people-grid" id="summary-people-cards"></div>
+            <div class="eaten-progress-bar" id="day-eaten-summary" hidden></div>
+
+            <!-- 3-Segment WHO Macro Ratio Bar -->
+            <div class="macro-ratio-head">
+              <span>Соотношение Б / Ж / У</span>
+              <span id="summary-macro-target">Цель: 25% / 30% / 45%</span>
+            </div>
+            <div class="macro-bar" aria-hidden="true">
+              <div class="macro-bar__seg macro-bar__seg--p" id="macro-bar-p" style="width:25%"></div>
+              <div class="macro-bar__seg macro-bar__seg--f" id="macro-bar-f" style="width:30%"></div>
+              <div class="macro-bar__seg macro-bar__seg--c" id="macro-bar-c" style="width:45%"></div>
+            </div>
+
+            <!-- Harvard Plate & Variety Checks -->
+            <div class="plate-checks" id="summary-plate-checks"></div>
+            <div class="balance-tip" id="summary-tip" hidden></div>
+          </div>
+
+          <!-- Water Tracker Card -->
+          <div class="water-card" id="day-water-card"></div>
+        </div>
+
+        <!-- Meals List Container -->
+        <div id="plan-meals-container" class="meals-container"></div>
+
+        <!-- Inline Weekly Shopping List -->
+        <section class="plan-shopping-card" id="plan-shopping-section" aria-label="Список покупок на неделю">
+          <div class="plan-shopping-card__head">
+            <div>
+              <span class="eyebrow" id="plan-shop-meta">На 7 дней · 1 чел.</span>
+              <h3 class="plan-shopping-card__title">🛒 Список покупок <span class="count-pill" id="plan-shop-count">0</span></h3>
+            </div>
+            <div class="header-btn-group">
+              <button type="button" class="btn btn--soft btn--sm" id="btn-plan-shop-copy" title="Копировать список">📋</button>
+              <button type="button" class="btn btn--soft btn--sm" id="btn-plan-shop-share" title="Поделиться списком">📤</button>
+              <button type="button" class="btn btn--soft btn--sm" id="btn-plan-shop-toggle">Свернуть</button>
+            </div>
+          </div>
+          <div class="seg-control seg-control--compact" id="plan-shop-horizon" role="group" aria-label="Период списка покупок">
+            <button type="button" class="seg-control__btn seg-control__btn--active" data-shop-days="7">На неделю</button>
+            <button type="button" class="seg-control__btn" data-shop-days="2">На 2 дня</button>
+            <button type="button" class="seg-control__btn" data-shop-days="3">На 3 дня</button>
+          </div>
+          <div id="plan-shopping-body" class="plan-shopping-body"></div>
+        </section>
+      </section>
+
+      <!-- VIEW 2: RECIPES -->
+      <section id="view-recipes" class="view" aria-label="Сборник рецептов">
+        <div class="section-header-row">
+          <div>
+            <span class="eyebrow">Сбалансированные блюда</span>
+            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">47</span></h2>
+          </div>
+          <div class="header-btn-group">
+            <button type="button" class="btn btn--primary btn--sm" id="btn-open-fridge-recipes">
+              ✨ Из продуктов
+            </button>
+            <button type="button" class="btn btn--soft btn--sm" id="btn-add-recipe">
+              + Свой
+            </button>
+          </div>
+        </div>
+
+        <div class="search-box">
+          <span class="search-box__icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="recipe-search"
+            class="search-box__input"
+            placeholder="Найти блюдо или продукт (лосось, булгур, нут...)"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="filter-strip" id="category-filters" role="tablist" aria-label="Категории рецептов">
+          <button type="button" class="pill pill--active" data-cat="all">Все</button>
+          <button type="button" class="pill" data-cat="breakfast">🌅 Завтраки</button>
+          <button type="button" class="pill" data-cat="lunch">🥗 Обеды</button>
+          <button type="button" class="pill" data-cat="dinner">🌙 Ужины</button>
+          <button type="button" class="pill" data-cat="fruit">🍎 Фрукты</button>
+        </div>
+
+        <div class="filter-strip filter-strip--compact" id="tag-filters">
+          <button type="button" class="pill pill--outline" data-tag="fav">❤️ Избранное</button>
+          <button type="button" class="pill pill--outline" data-tag="omega-3">🐟 Омега-3</button>
+          <button type="button" class="pill pill--outline" data-tag="complex-carbs">🌾 Сложные угл.</button>
+          <button type="button" class="pill pill--outline" data-tag="healthy-fats">🫒 Полезные жиры</button>
+          <button type="button" class="pill pill--outline" data-tag="high-fiber">🥬 Клетчатка</button>
+          <button type="button" class="pill pill--outline" data-tag="quick">⚡ До 15 мин</button>
+          <button type="button" class="pill pill--outline" data-tag="high-protein">💪 Много белка</button>
+          <button type="button" class="pill pill--outline" data-tag="vegetarian">🌱 Без мяса</button>
+          <button type="button" class="pill pill--outline" data-tag="dairy-free">🥛 Без молочки</button>
+        </div>
+
+        <div id="recipes-grid" class="recipes-grid"></div>
+      </section>
+
+      <!-- VIEW 3: SHOPPING LIST -->
+      <section id="view-shopping" class="view" aria-label="Список покупок">
+        <div class="section-header-row">
+          <div>
+            <span class="eyebrow" id="shopping-subtitle">Из плана на 7 дней · на 1 чел.</span>
+            <h2 class="section-heading">Список покупок</h2>
+          </div>
+          <div class="header-btn-group">
+            <button type="button" class="btn btn--soft btn--sm" id="btn-copy-shopping">
+              📋 Копировать
+            </button>
+            <button type="button" class="btn btn--soft btn--sm" id="btn-share-shopping">
+              📤 Поделиться
+            </button>
+          </div>
+        </div>
+
+        <div class="seg-control" id="shopping-horizon-bar" style="margin-bottom:12px" role="group" aria-label="Период списка покупок">
+          <button type="button" class="seg-control__btn seg-control__btn--active" data-shop-days="7">На неделю</button>
+          <button type="button" class="seg-control__btn" data-shop-days="2">На 2 дня</button>
+          <button type="button" class="seg-control__btn" data-shop-days="3">На 3 дня</button>
+        </div>
+
+        <div class="shopping-progress-card">
+          <div class="shopping-progress-card__row">
+            <span id="shopping-progress-text">Куплено 0 из 0</span>
+            <button type="button" class="text-btn" id="btn-reset-shopping">Сбросить отметки</button>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="shopping-progress-bar"></div>
+          </div>
+        </div>
+
+        <form id="manual-item-form" class="manual-add-row">
+          <input
+            type="text"
+            id="manual-item-input"
+            class="text-input"
+            placeholder="Добавить продукт (например: Вода 2 л)"
+            maxlength="80"
+          />
+          <button type="submit" class="btn btn--primary btn--sm">Добавить</button>
+        </form>
+
+        <div id="shopping-groups" class="shopping-groups"></div>
+      </section>
+
+      <!-- VIEW 4: SETTINGS & PHONE ACCESS -->
+      <section id="view-settings" class="view" aria-label="Настройки и запуск на телефоне">
+        <span class="eyebrow">Персонализация</span>
+        <h2 class="section-heading">Настройки баланса и телефон</h2>
+
+        <div class="card">
+          <h3 class="card__title">⚖️ Профиль питания, семья и готовка впрок</h3>
+
+          <div class="form-group">
+            <label class="form-label" for="setting-goal">Режим баланса (соотношение Б/Ж/У и клетчатка)</label>
+            <select id="setting-goal" class="text-input">
+              <option value="balance">⚖️ Баланс ВОЗ (25% Б / 30% Ж / 45% У · поддержание)</option>
+              <option value="light">🌿 Мягкое снижение веса (30% Б / 28% Ж / 42% У · −15% ккал)</option>
+              <option value="active">⚡ Энергия и спорт (28% Б / 25% Ж / 47% У · +8% ккал)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="fridge-selected-head" style="margin-bottom:6px">
+              <span class="form-label" style="margin:0">👥 Параметры людей (расчет по Миффлину — Сан-Жеору)</span>
+              <button type="button" class="text-btn" id="btn-settings-edit-people">✏️ Изменить</button>
+            </div>
+            <div id="settings-people-summary" class="people-summary-list"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="setting-prep-days">Готовка вперед</label>
+            <select id="setting-prep-days" class="text-input">
+              <option value="1">Каждый день свежее</option>
+              <option value="2">На 2 дня вперед</option>
+              <option value="3">На 3 дня вперед</option>
+            </select>
+          </div>
+
+          <label class="switch-row">
+            <span>
+              <strong>Готовить впрок и завтраки</strong>
+              <small>По умолчанию повторяются только обеды и ужины (фрукты всегда свежие)</small>
+            </span>
+            <input type="checkbox" id="setting-prep-all" class="switch-input" />
+          </label>
+
+          <label class="switch-row">
+            <span>
+              <strong>Фрукты к рациону</strong>
+              <small>Свежие фрукты и ягоды вместо перекусов — для витаминов и клетчатки</small>
+            </span>
+            <input type="checkbox" id="setting-include-fruits" class="switch-input" checked />
+          </label>
+
+          <label class="switch-row">
+            <span>
+              <strong>Без мяса и рыбы</strong>
+              <small>Только вегетарианские блюда</small>
+            </span>
+            <input type="checkbox" id="setting-vegetarian" class="switch-input" />
+          </label>
+
+          <label class="switch-row">
+            <span>
+              <strong>Без молочных продуктов</strong>
+              <small>Исключить творог, молоко и сыр</small>
+            </span>
+            <input type="checkbox" id="setting-dairy-free" class="switch-input" />
+          </label>
+
+          <label class="switch-row">
+            <span>
+              <strong>Только быстрые рецепты</strong>
+              <small>Блюда до 15 минут приготовления</small>
+            </span>
+            <input type="checkbox" id="setting-quick" class="switch-input" />
+          </label>
+
+          <div class="form-group excluded-block">
+            <span class="form-label">🚫 Исключить продукты (не попадут в меню и генератор)</span>
+            <div class="excluded-row">
+              <input type="text" id="settings-excluded-input" class="text-input" placeholder="Например: брокколи, грибы, лук" />
+              <button type="button" class="btn btn--soft btn--sm" id="btn-settings-add-excl">Исключить</button>
+            </div>
+            <div id="settings-excluded-chips" class="excluded-chips"></div>
+            <div id="settings-excluded-presets" class="excluded-presets"></div>
+          </div>
+
+          <button type="button" class="btn btn--primary btn--full" id="btn-apply-settings">
+            ✨ Применить и сбалансировать план
+          </button>
+        </div>
+
+        <div class="card">
+          <h3 class="card__title">📱 Как открыть на телефоне как приложение</h3>
+          <p class="card__desc">
+            Приложение адаптивно под мобильный экран и работает как PWA (можно добавить на главный экран и пользоваться даже без интернета).
+          </p>
+          <div class="phone-url-box" id="settings-phone-url-box">
+            <span class="phone-url-box__label">Адрес в вашей Wi-Fi сети:</span>
+            <div class="phone-url-box__row">
+              <code id="settings-phone-url">Запустите start-phone.bat на ПК</code>
+              <button type="button" class="btn btn--soft btn--sm" id="btn-copy-phone-url">Копировать</button>
+            </div>
+          </div>
+          <ol class="steps-list">
+            <li><strong>Везде без ПК (постоянная ссылка):</strong> перетащите папку <code>pp-meal-planner</code> на <strong>app.netlify.com/drop</strong> (или загрузите на GitHub Pages — конфиги <code>.nojekyll</code> и <code>netlify.toml</code> уже добавлены).</li>
+            <li><strong>Офлайн из файла:</strong> перешлите файл <code>pp-menu-standalone.html</code> себе в «Избранное» Telegram и открывайте на телефоне без интернета.</li>
+            <li><strong>Дома по Wi-Fi:</strong> запустите <strong>start-phone.bat</strong> на ПК и откройте адрес выше в Safari или Chrome → «На экран Домой».</li>
+          </ol>
+          <button type="button" class="btn btn--soft btn--full" id="btn-phone-modal-from-settings">
+            Подробнее о запуске и публикации
+          </button>
+        </div>
+
+        <div class="card">
+          <h3 class="card__title">🗂 Данные приложения</h3>
+          <p class="card__desc">
+            Ваш план, избранное, список покупок и свои рецепты сохраняются прямо в памяти телефона.
+          </p>
+          <button type="button" class="btn btn--danger-soft btn--full" id="btn-reset-all">
+            Сбросить все настройки и план
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <button type="button" class="bottom-nav__item bottom-nav__item--active" data-tab="plan">
+        <span class="bottom-nav__icon" aria-hidden="true">📅</span>
+        <span class="bottom-nav__label">План</span>
+      </button>
+      <button type="button" class="bottom-nav__item" data-tab="recipes">
+        <span class="bottom-nav__icon" aria-hidden="true">📖</span>
+        <span class="bottom-nav__label">Рецепты</span>
+      </button>
+      <button type="button" class="bottom-nav__item" data-tab="shopping">
+        <span class="bottom-nav__icon" aria-hidden="true">🛒</span>
+        <span class="bottom-nav__label">Покупки</span>
+        <span class="nav-badge" id="nav-shopping-badge" hidden>0</span>
+      </button>
+      <button type="button" class="bottom-nav__item" data-tab="settings">
+        <span class="bottom-nav__icon" aria-hidden="true">⚙️</span>
+        <span class="bottom-nav__label">Ещё</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: RECIPE DETAIL -->
+  <div class="modal-backdrop" id="modal-recipe" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-recipe-title">
+      <div class="modal-sheet__handle" aria-hidden="true"></div>
+      <button type="button" class="modal-close" data-close-modal="modal-recipe" aria-label="Закрыть">✕</button>
+      <div id="modal-recipe-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: GENERATOR PREFERENCES -->
+  <div class="modal-backdrop" id="modal-prefs" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-prefs-title">
+      <div class="modal-sheet__handle" aria-hidden="true"></div>
+      <button type="button" class="modal-close" data-close-modal="modal-prefs" aria-label="Закрыть">✕</button>
+      <h2 id="modal-prefs-title" class="modal-title">Настройки баланса</h2>
+      <p class="modal-subtitle">Выберите профиль БЖУ, количество человек и на сколько дней вперед готовить.</p>
+
+      <div class="form-group">
+        <label class="form-label" for="modal-goal-select">Профиль баланса</label>
+        <select id="modal-goal-select" class="text-input">
+          <option value="balance">⚖️ Баланс ВОЗ (25% Б / 30% Ж / 45% У · поддержание)</option>
+          <option value="light">🌿 Мягкое снижение веса (30% Б / 28% Ж / 42% У · −15% ккал)</option>
+          <option value="active">⚡ Энергия и спорт (28% Б / 25% Ж / 47% У · +8% ккал)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <div class="fridge-selected-head" style="margin-bottom:6px">
+          <span class="form-label" style="margin:0">👥 Индивидуальные нормы людей</span>
+          <button type="button" class="text-btn" id="btn-prefs-edit-people">✏️ Изменить</button>
+        </div>
+        <div id="modal-prefs-people-summary" class="people-summary-list"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="modal-prep-select">Готовка вперед</label>
+        <select id="modal-prep-select" class="text-input">
+          <option value="1">На 1 день</option>
+          <option value="2">На 2 дня вперед</option>
+          <option value="3">На 3 дня вперед</option>
+        </select>
+      </div>
+
+      <label class="switch-row">
+        <span><strong>Готовить впрок и завтраки</strong><small>Если выключено — повторяются только обеды и ужины (фрукты всегда свежие)</small></span>
+        <input type="checkbox" id="modal-prep-all" class="switch-input" />
+      </label>
+      <label class="switch-row">
+        <span><strong>Фрукты к рациону</strong><small>Свежие фрукты и ягоды вместо перекусов</small></span>
+        <input type="checkbox" id="modal-include-fruits" class="switch-input" checked />
+      </label>
+      <label class="switch-row">
+        <span><strong>Без мяса и рыбы</strong><small>Вегетарианское меню</small></span>
+        <input type="checkbox" id="modal-vegetarian" class="switch-input" />
+      </label>
+      <label class="switch-row">
+        <span><strong>Без молочки</strong><small>Без молока, творога и сыра</small></span>
+        <input type="checkbox" id="modal-dairy-free" class="switch-input" />
+      </label>
+      <label class="switch-row">
+        <span><strong>Быстрые рецепты</strong><small>Готовка до 15 минут</small></span>
+        <input type="checkbox" id="modal-quick" class="switch-input" />
+      </label>
+
+      <div class="form-group excluded-block">
+        <span class="form-label">🚫 Исключить продукты</span>
+        <div class="excluded-row">
+          <input type="text" id="modal-excluded-input" class="text-input" placeholder="Например: брокколи, грибы" />
+          <button type="button" class="btn btn--soft btn--sm" id="btn-modal-add-excl">Исключить</button>
+        </div>
+        <div id="modal-excluded-chips" class="excluded-chips"></div>
+        <div id="modal-excluded-presets" class="excluded-presets"></div>
+      </div>
+
+      <button type="button" class="btn btn--primary btn--full" id="btn-modal-generate">
+        ✨ Сбалансировать план на 7 дней
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD CUSTOM RECIPE -->
+  <div class="modal-backdrop" id="modal-add-recipe" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+      <div class="modal-sheet__handle" aria-hidden="true"></div>
+      <button type="button" class="modal-close" data-close-modal="modal-add-recipe" aria-label="Закрыть">✕</button>
+      <h2 id="modal-add-title" class="modal-title">Добавить свой рецепт</h2>
+
+      <form id="form-add-recipe" class="form-stack">
+        <div class="form-group">
+          <label class="form-label" for="custom-title">Название блюда *</label>
+          <input type="text" id="custom-title" class="text-input" required placeholder="Например: Творожный боул с грушей" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="custom-category">Категория</label>
+            <select id="custom-category" class="text-input">
+              <option value="breakfast">🌅 Завтрак</option>
+              <option value="lunch">🥗 Обед</option>
+              <option value="dinner">🌙 Ужин</option>
+              <option value="fruit">🍎 Фрукты</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="custom-time">Время (мин)</label>
+            <input type="number" id="custom-time" class="text-input" min="1" max="180" value="15" required />
+          </div>
+        </div>
+
+        <div class="form-row-4">
+          <div class="form-group">
+            <label class="form-label" for="custom-kcal">Ккал</label>
+            <input type="number" id="custom-kcal" class="text-input" min="10" max="2000" value="320" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="custom-prot">Белки</label>
+            <input type="number" id="custom-prot" class="text-input" min="0" step="0.5" value="22" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="custom-fat">Жиры</label>
+            <input type="number" id="custom-fat" class="text-input" min="0" step="0.5" value="10" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="custom-carbs">Углев.</label>
+            <input type="number" id="custom-carbs" class="text-input" min="0" step="0.5" value="32" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="custom-ingredients">Ингредиенты (по одному в строке: Название — кол-во ед.)</label>
+          <textarea id="custom-ingredients" class="text-input text-area" rows="4" required placeholder="Творог 5% — 150 г&#10;Груша — 120 г&#10;Грецкие орехи — 10 г"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="custom-steps">Шаги приготовления (по одному в строке)</label>
+          <textarea id="custom-steps" class="text-input text-area" rows="3" required placeholder="Нарежьте грушу дольками.&#10;Выложите поверх творога и посыпьте орехами."></textarea>
+        </div>
+
+        <div class="form-checks">
+          <label class="check-chip"><input type="checkbox" id="custom-veg" /> Без мяса</label>
+          <label class="check-chip"><input type="checkbox" id="custom-df" /> Без молочки</label>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--full">Сохранить рецепт</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PHONE ACCESS GUIDE -->
+  <div class="modal-backdrop" id="modal-phone" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-phone-title">
+      <div class="modal-sheet__handle" aria-hidden="true"></div>
+      <button type="button" class="modal-close" data-close-modal="modal-phone" aria-label="Закрыть">✕</button>
+      <h2 id="modal-phone-title" class="modal-title">📱 Открыть на телефоне</h2>
+      <p class="modal-subtitle">Программа сделана как мобильное веб-приложение (PWA) и устанавливается на экран смартфона за 10 секунд.</p>
+
+      <div class="phone-url-box">
+        <span class="phone-url-box__label">Ссылка для телефона в домашней сети Wi-Fi:</span>
+        <div class="phone-url-box__row">
+          <code id="modal-phone-url">Запустите start-phone.bat на компьютере</code>
+          <button type="button" class="btn btn--soft btn--sm" id="btn-modal-copy-url">Копировать</button>
+        </div>
+      </div>
+      <button type="button" class="btn btn--primary btn--full" id="btn-modal-pwa-install" style="margin-bottom:12px" hidden>
+        📲 Установить как приложение
+      </button>
+
+      <div class="guide-block">
+        <h4>1. Везде и без включенного ПК (рекомендуем)</h4>
+        <p>Перетащите папку <code>pp-meal-planner</code> на <strong>app.netlify.com/drop</strong> или включите GitHub Pages (конфиги <code>.nojekyll</code> и <code>netlify.toml</code> уже вложены) — получите постоянную HTTPS-ссылку для телефона, работающую даже в магазине без ПК.</p>
+      </div>
+
+      <div class="guide-block">
+        <h4>2. Как иконка на экране (без App Store и Google Play)</h4>
+        <ul>
+          <li><strong>iPhone (Safari):</strong> нажмите «Поделиться» (квадрат со стрелкой вверх) → <em>«На экран Домой»</em>.</li>
+          <li><strong>Android (Chrome):</strong> меню ⋮ → <em>«Установить приложение»</em> или <em>«Добавить на гл. экран»</em>.</li>
+        </ul>
+      </div>
+
+      <div class="guide-block">
+        <h4>3. Дома по Wi-Fi или автономный файл</h4>
+        <p>Дома запускайте <strong>start-phone.bat</strong> на Windows, либо перешлите <code>pp-menu-standalone.html</code> в «Избранное» Telegram — он открывается полностью автономно.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INGREDIENT-TO-RECIPE GENERATOR -->
+  <div class="modal-backdrop" id="modal-fridge-gen" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-fridge-title">
+      <div class="modal-sheet__handle" aria-hidden="true"></div>
+      <button type="button" class="modal-close" data-close-modal="modal-fridge-gen" aria-label="Закрыть">✕</button>
+      <h2 id="modal-fridge-title" class="modal-title">✨ Рецепт из моих продуктов</h2>
+      <p class="modal-subtitle">Отметьте все продукты, которые есть дома — программа предложит несколько блюд на выбор (не обязательно использовать всё сразу).</p>
+
+      <form id="fridge-add-form" class="manual-add-row">
+        <input
+          type="text"
+          id="fridge-input"
+          class="text-input"
+          placeholder="Например: индейка, гречка, кабачок"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn--soft btn--sm">Добавить</button>
+      </form>
+
+      <div class="fridge-selected-wrap">
+        <div class="fridge-selected-head">
+          <span>Выбрано продуктов: <strong id="fridge-selected-count">0</strong></span>
+          <button type="button" class="text-btn" id="btn-fridge-clear" hidden>Очистить</button>
+        </div>
+        <div class="fridge-chips-box" id="fridge-selected-chips"></div>
+      </div>
+
+      <div id="fridge-quick-chips" class="fridge-quick-chips"></div>
+
+      <div class="form-row-2" style="margin-top:10px">
+        <div class="form-group">
+          <label class="form-label" for="fridge-category">Прием пищи</label>
+          <select id="fridge-category" class="text-input">
+            <option value="auto">Автоматически</option>
+            <option value="breakfast">🌅 Завтрак</option>
+            <option value="lunch">🥗 Обед</option>
+            <option value="dinner">🌙 Ужин</option>
+            <option value="fruit">🍎 Фрукты</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fridge-style">Способ готовки</label>
+          <select id="fridge-style" class="text-input">
+            <option value="auto">Автоматически</option>
+            <option value="pan">🍳 На сковороде</option>
+            <option value="oven">🔥 В духовке</option>
+            <option value="raw">🥗 Без готовки / салат</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn--primary btn--full" id="btn-run-fridge-gen">
+        ✨ Подобрать рецепты на выбор
+      </button>
+
+      <div id="fridge-result" class="fridge-result" hidden></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PEOPLE ANTHROPOMETRY PARAMETERS -->
+  <div class="modal-backdrop" id="modal-people" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-people-title">
+      <div class="modal-sheet__handle" aria-hidden="true"></div>
+      <button type="button" class="modal-close" data-close-modal="modal-people" aria-label="Закрыть">✕</button>
+      <h2 id="modal-people-title" class="modal-title">👥 Параметры людей</h2>
+      <p class="modal-subtitle">Калории, БЖУ, клетчатка, размер порций и список покупок рассчитываются автоматически под каждого человека.</p>
+
+      <div id="people-editor-list" class="people-editor-list"></div>
+
+      <button type="button" class="btn btn--soft btn--full" id="btn-add-person">
+        + Добавить человека
+      </button>
+      <button type="button" class="btn btn--primary btn--full" id="btn-save-people">
+        💾 Сохранить и пересчитать
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: SWAP DAYS -->
+  <div class="modal-backdrop" id="modal-swap-day" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-swap-day-title">
+      <div class="modal-sheet__handle" aria-hidden="true"></div>
+      <button type="button" class="modal-close" data-close-modal="modal-swap-day" aria-label="Закрыть">✕</button>
+      <h2 id="modal-swap-day-title" class="modal-title">⇄ Поменять дни местами</h2>
+      <p class="modal-subtitle" id="modal-swap-day-sub">Выберите день, с которым поменять меню местами:</p>
+      <div id="swap-day-grid" class="swap-day-grid"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/recipes.js?v=14"></script>
+  <script src="js/planner.js?v=14"></script>
+  <script src="js/recipe-generator.js?v=14"></script>
+  <script src="js/app.js?v=14"></script>
+</body>
+</html>

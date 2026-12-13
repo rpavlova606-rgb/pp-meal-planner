@@ -1,0 +1,1627 @@
+(function (global) {
+  'use strict';
+
+  var PPApp = (global.PPApp = global.PPApp || {});
+
+  PPApp.CATEGORIES = {
+    breakfast: { id: 'breakfast', label: 'Завтрак', short: 'Завтрак', accent: '#F59E0B', emoji: '🌅' },
+    lunch: { id: 'lunch', label: 'Обед', short: 'Обед', accent: '#10B981', emoji: '🥗' },
+    dinner: { id: 'dinner', label: 'Ужин', short: 'Ужин', accent: '#6366F1', emoji: '🌙' },
+    fruit: { id: 'fruit', label: 'Фрукты', short: 'Фрукты', accent: '#EC4899', emoji: '🍎' }
+  };
+
+  PPApp.BALANCE_GOALS = {
+    balance: {
+      id: 'balance',
+      label: 'Баланс (ВОЗ 25/30/45)',
+      short: 'Баланс',
+      defaultCalories: 1650,
+      proteinPct: 25,
+      fatPct: 30,
+      carbsPct: 45,
+      fiberTarget: 25
+    },
+    light: {
+      id: 'light',
+      label: 'Мягкое снижение веса (30/28/42)',
+      short: 'Легкость',
+      defaultCalories: 1450,
+      proteinPct: 30,
+      fatPct: 28,
+      carbsPct: 42,
+      fiberTarget: 26
+    },
+    active: {
+      id: 'active',
+      label: 'Энергия и спорт (28/25/47)',
+      short: 'Энергия',
+      defaultCalories: 1950,
+      proteinPct: 28,
+      fatPct: 25,
+      carbsPct: 47,
+      fiberTarget: 30
+    }
+  };
+
+  PPApp.DAYS = [
+    { id: 'mon', short: 'Пн', label: 'Понедельник' },
+    { id: 'tue', short: 'Вт', label: 'Вторник' },
+    { id: 'wed', short: 'Ср', label: 'Среда' },
+    { id: 'thu', short: 'Чт', label: 'Четверг' },
+    { id: 'fri', short: 'Пт', label: 'Пятница' },
+    { id: 'sat', short: 'Сб', label: 'Суббота' },
+    { id: 'sun', short: 'Вс', label: 'Воскресенье' }
+  ];
+
+  PPApp.AISLES = {
+    produce: { id: 'produce', label: 'Овощи и зелень', emoji: '🥬', order: 1 },
+    fruits: { id: 'fruits', label: 'Фрукты и ягоды', emoji: '🍓', order: 2 },
+    meat: { id: 'meat', label: 'Птица, мясо и рыба', emoji: '🍗', order: 3 },
+    dairy: { id: 'dairy', label: 'Молочное и яйца', emoji: '🥚', order: 4 },
+    grains: { id: 'grains', label: 'Крупы, бобовые и хлеб', emoji: '🌾', order: 5 },
+    pantry: { id: 'pantry', label: 'Масла, орехи и специи', emoji: '🫒', order: 6 },
+    custom: { id: 'custom', label: 'Свои покупки', emoji: '📝', order: 7 }
+  };
+
+  PPApp.TAG_LABELS = {
+    quick: 'До 15 мин',
+    'high-protein': 'Много белка',
+    vegetarian: 'Без мяса',
+    'dairy-free': 'Без молочки',
+    'omega-3': 'Омега-3',
+    'complex-carbs': 'Сложные угл.',
+    'healthy-fats': 'Полезные жиры',
+    'high-fiber': 'Клетчатка'
+  };
+
+  PPApp.DEFAULT_RECIPES = [
+    // ==================== ЗАВТРАКИ (10) ====================
+    {
+      id: 'b1',
+      title: 'Классический овсяноблин с сыром',
+      category: 'breakfast',
+      emoji: '🥞',
+      gradient: ['#FDE68A', '#F59E0B'],
+      timeMin: 7,
+      servings: 1,
+      calories: 235,
+      protein: 15,
+      fat: 10.5,
+      carbs: 19,
+      fiber: 3.5,
+      proteinType: 'dairy_egg',
+      hasVeggies: false,
+      hasComplexCarbs: true,
+      hasHealthyFats: false,
+      description: 'Баланс медленных углеводов из овсянки, полноценного белка и кальция за 7 минут.',
+      tags: ['vegetarian', 'quick', 'complex-carbs'],
+      ingredients: [
+        { name: 'Овсяные хлопья', amount: 30, unit: 'г', aisle: 'grains' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Молоко', amount: 35, unit: 'мл', aisle: 'dairy' },
+        { name: 'Сыр легкий', amount: 30, unit: 'г', aisle: 'dairy' },
+        { name: 'Соль', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Смешайте в миске овсяные хлопья, яйцо, молоко и щепотку соли. Оставьте на 2–3 минуты для набухания.',
+        'Вылейте массу на разогретую антипригарную сковороду и жарьте под крышкой 2–3 минуты на среднем огне.',
+        'Переверните блин, выложите на одну половину тертый или тонко нарезанный легкий сыр.',
+        'Накройте второй половиной блина и подержите под крышкой еще 1 минуту, чтобы сыр расплавился.'
+      ]
+    },
+    {
+      id: 'b2',
+      title: 'Ленивые сырники на рисовой муке с ягодами',
+      category: 'breakfast',
+      emoji: '🧀',
+      gradient: ['#FED7AA', '#FB923C'],
+      timeMin: 15,
+      servings: 1,
+      calories: 295,
+      protein: 28,
+      fat: 10,
+      carbs: 23,
+      fiber: 3,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Нежные творожные сырники с ягодами — полноценный белок, кальций и антиоксиданты.',
+      tags: ['vegetarian', 'quick', 'high-protein'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 150, unit: 'г', aisle: 'dairy' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Рисовая мука', amount: 20, unit: 'г', aisle: 'grains' },
+        { name: 'Ягоды', amount: 40, unit: 'г', aisle: 'fruits' },
+        { name: 'Ванилин', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Разомните творог вилкой или пробейте блендером до однородности.',
+        'Добавьте яйцо и щепотку ванилина, тщательно перемешайте.',
+        'Всыпьте рисовую муку и замесите мягкое тесто. Влажными руками сформируйте небольшие шайбочки.',
+        'Обжарьте на сухой антипригарной сковороде по 3–4 минуты с каждой стороны. Подавайте со свежими ягодами.'
+      ]
+    },
+    {
+      id: 'b3',
+      title: 'Шакшука в томатном соусе с перцем',
+      category: 'breakfast',
+      emoji: '🍳',
+      gradient: ['#FECACA', '#EF4444'],
+      timeMin: 15,
+      servings: 1,
+      calories: 250,
+      protein: 14,
+      fat: 14.5,
+      carbs: 15,
+      fiber: 4.5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Яркий овощной завтрак с яйцами, оливковым маслом, томатами и болгарским перцем.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'healthy-fats'],
+      ingredients: [
+        { name: 'Яйцо куриное', amount: 2, unit: 'шт', aisle: 'dairy' },
+        { name: 'Томаты в собственном соку', amount: 150, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' },
+        { name: 'Паприка и зира', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Мелко нарежьте лук и болгарский перец. Припустите на сковороде с оливковым маслом 3–4 минуты.',
+        'Добавьте измельченный чеснок, паприку и зиру, прогрейте 30 секунд до аромата.',
+        'Выложите томаты в собственном соку и тушите соус на среднем огне 3–5 минут.',
+        'Сделайте ложкой лунки в соусе, вбейте яйца, накройте крышкой и готовьте 4–6 минут. Посыпьте зеленью.'
+      ]
+    },
+    {
+      id: 'b4',
+      title: 'Классические нежные сырники в духовке с йогуртом',
+      category: 'breakfast',
+      emoji: '🥞',
+      gradient: ['#FDE68A', '#F59E0B'],
+      timeMin: 20,
+      servings: 1,
+      calories: 295,
+      protein: 27,
+      fat: 9,
+      carbs: 25,
+      fiber: 3,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Воздушные творожные сырники без жарки в масле — с греческим йогуртом и ягодами.',
+      tags: ['vegetarian', 'high-protein'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 160, unit: 'г', aisle: 'dairy' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Рисовая мука', amount: 25, unit: 'г', aisle: 'grains' },
+        { name: 'Йогурт греческий', amount: 40, unit: 'г', aisle: 'dairy' },
+        { name: 'Ягоды', amount: 40, unit: 'г', aisle: 'fruits' },
+        { name: 'Ванилин', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Разомните творог вилкой, добавьте яйцо, рисовую муку и щепотку ванилина, тщательно перемешайте.',
+        'Сформируйте влажными руками 3–4 аккуратные шайбочки и выложите на пергамент.',
+        'Запекайте при 180 °C около 18–20 минут. Подавайте теплыми с греческим йогуртом и ягодами.'
+      ]
+    },
+    {
+      id: 'b5',
+      title: 'Ленивая овсянка с ягодами и чиа',
+      category: 'breakfast',
+      emoji: '🥣',
+      gradient: ['#E9D5FF', '#A855F7'],
+      timeMin: 5,
+      servings: 1,
+      calories: 325,
+      protein: 13,
+      fat: 8,
+      carbs: 49,
+      fiber: 8,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Медленные углеводы, клетчатка и омега-3 из чиа — готовится за 5 минут с вечера.',
+      tags: ['vegetarian', 'quick', 'complex-carbs', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Овсяные хлопья', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Молоко', amount: 100, unit: 'мл', aisle: 'dairy' },
+        { name: 'Йогурт греческий', amount: 50, unit: 'г', aisle: 'dairy' },
+        { name: 'Семена чиа', amount: 8, unit: 'г', aisle: 'pantry' },
+        { name: 'Ягоды', amount: 60, unit: 'г', aisle: 'fruits' },
+        { name: 'Мед', amount: 5, unit: 'г', aisle: 'pantry' }
+      ],
+      steps: [
+        'В банку или контейнер насыпьте овсяные хлопья долгой варки и семена чиа.',
+        'Влейте молоко, добавьте греческий йогурт и мед, хорошо перемешайте.',
+        'Закройте крышкой и уберите в холодильник на ночь (минимум на 4 часа).',
+        'Утром перемешайте и украсьте свежими или размороженными ягодами.'
+      ]
+    },
+    {
+      id: 'b6',
+      title: 'Омлет со шпинатом и цельнозерновым тостом',
+      category: 'breakfast',
+      emoji: '🌿',
+      gradient: ['#BBF7D0', '#16A34A'],
+      timeMin: 10,
+      servings: 1,
+      calories: 280,
+      protein: 17,
+      fat: 14,
+      carbs: 20,
+      fiber: 4.5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Воздушный белковый омлет с зеленью в паре с цельнозерновым хлебом для долгой сытости.',
+      tags: ['vegetarian', 'quick', 'complex-carbs'],
+      ingredients: [
+        { name: 'Яйцо куриное', amount: 2, unit: 'шт', aisle: 'dairy' },
+        { name: 'Молоко', amount: 30, unit: 'мл', aisle: 'dairy' },
+        { name: 'Шпинат', amount: 50, unit: 'г', aisle: 'produce' },
+        { name: 'Хлеб цельнозерновой', amount: 35, unit: 'г', aisle: 'grains' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'На сковороде с оливковым маслом припустите шпинат 1–2 минуты до мягкости.',
+        'Взбейте яйца с молоком, солью и перцем, залейте шпинат и готовьте под крышкой 3–5 минут.',
+        'Подсушите ломтик цельнозернового хлеба и подавайте вместе с теплым омлетом.'
+      ]
+    },
+    {
+      id: 'b7',
+      title: 'Творожная запеканка с овсянкой и ягодами',
+      category: 'breakfast',
+      emoji: '🍮',
+      gradient: ['#FDE68A', '#D97706'],
+      timeMin: 25,
+      servings: 1,
+      calories: 250,
+      protein: 23,
+      fat: 8.5,
+      carbs: 19,
+      fiber: 3,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: false,
+      description: 'Нежная запеканка на овсяной муке с ягодами — легко усваивается и держит сытость.',
+      tags: ['vegetarian', 'high-protein'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 180, unit: 'г', aisle: 'dairy' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Овсяные хлопья', amount: 20, unit: 'г', aisle: 'grains' },
+        { name: 'Йогурт греческий', amount: 20, unit: 'г', aisle: 'dairy' },
+        { name: 'Ягоды', amount: 40, unit: 'г', aisle: 'fruits' },
+        { name: 'Ванилин', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Измельчите овсянку в муку или пробейте творог с яйцом, йогуртом и овсянкой блендером.',
+        'Выложите массу в форму, сверху распределите ягоды.',
+        'Выпекайте при 180 °C около 20–25 минут до легкой золотистой корочки.'
+      ]
+    },
+    {
+      id: 'b8',
+      title: 'Овсяноблин с бананом, творогом и орехами',
+      category: 'breakfast',
+      emoji: '🍌',
+      gradient: ['#FEF08A', '#EAB308'],
+      timeMin: 10,
+      servings: 1,
+      calories: 325,
+      protein: 18.5,
+      fat: 12.5,
+      carbs: 34,
+      fiber: 5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Сытный сладкий завтрак: сложные углеводы овсянки, творог, калий из банана и орехи.',
+      tags: ['vegetarian', 'quick', 'complex-carbs', 'healthy-fats'],
+      ingredients: [
+        { name: 'Овсяные хлопья', amount: 30, unit: 'г', aisle: 'grains' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Молоко', amount: 30, unit: 'мл', aisle: 'dairy' },
+        { name: 'Мягкий творог 0-5%', amount: 70, unit: 'г', aisle: 'dairy' },
+        { name: 'Банан', amount: 60, unit: 'г', aisle: 'fruits' },
+        { name: 'Грецкие орехи или миндаль', amount: 8, unit: 'г', aisle: 'pantry' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Смешайте овсяные хлопья, яйцо и молоко, оставьте на 2 минуты.',
+        'Обжарьте блин на сухой антипригарной сковороде по 2–3 минуты с каждой стороны.',
+        'Смажьте половину блина мягким творогом, выложите кружочки банана, посыпьте орехами и корицей. Сложите пополам.'
+      ]
+    },
+    {
+      id: 'b9',
+      title: 'Овсянка с грецкими орехами и ягодами',
+      category: 'breakfast',
+      emoji: '🥣',
+      gradient: ['#FDE68A', '#D97706'],
+      timeMin: 10,
+      servings: 1,
+      calories: 345,
+      protein: 11,
+      fat: 14,
+      carbs: 44,
+      fiber: 7,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Эталонный сбалансированный завтрак: бета-глюканы овса, омега-3 из орехов и ягодная клетчатка.',
+      tags: ['vegetarian', 'quick', 'complex-carbs', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Овсяные хлопья', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Молоко', amount: 150, unit: 'мл', aisle: 'dairy' },
+        { name: 'Грецкие орехи или миндаль', amount: 15, unit: 'г', aisle: 'pantry' },
+        { name: 'Ягоды', amount: 60, unit: 'г', aisle: 'fruits' },
+        { name: 'Мед', amount: 5, unit: 'г', aisle: 'pantry' }
+      ],
+      steps: [
+        'Залейте овсяные хлопья долгой варки молоком (можно пополам с водой) и варите 5–7 минут на среднем огне.',
+        'Переложите кашу в глубокую тарелку, добавьте свежие или размороженные ягоды.',
+        'Посыпьте рублеными грецкими орехами и сбрызните чайной ложкой меда.'
+      ]
+    },
+    {
+      id: 'b10',
+      title: 'Гречка с яйцом, легким сыром и оливковым маслом',
+      category: 'breakfast',
+      emoji: '🥣',
+      gradient: ['#D9F99D', '#059669'],
+      timeMin: 15,
+      servings: 1,
+      calories: 340,
+      protein: 16,
+      fat: 14,
+      carbs: 36,
+      fiber: 5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Сытный сбалансированный завтрак: рассыпчатая гречка, яйцо, легкий сыр и томаты черри.',
+      tags: ['vegetarian', 'quick', 'complex-carbs', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Гречка', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Сыр легкий', amount: 25, unit: 'г', aisle: 'dairy' },
+        { name: 'Томаты черри', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите гречку до готовности (около 15 минут) и яйцо всмятку или вкрутую.',
+        'Нарежьте томаты черри пополам, натрите легкий сыр.',
+        'Выложите в миску теплую гречку, яйцо, черри и сыр, сбрызните оливковым маслом и посыпьте зеленью.'
+      ]
+    },
+    {
+      id: 'b11',
+      title: 'Сырники с бананом и овсяной мукой',
+      category: 'breakfast',
+      emoji: '🍌',
+      gradient: ['#FEF08A', '#F59E0B'],
+      timeMin: 15,
+      servings: 1,
+      calories: 325,
+      protein: 25,
+      fat: 9,
+      carbs: 36,
+      fiber: 4.5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: false,
+      description: 'Сладкие ПП-сырники без сахара: естественная сладость банана, медленные углеводы овсянки и много белка.',
+      tags: ['vegetarian', 'quick', 'high-protein', 'complex-carbs'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 160, unit: 'г', aisle: 'dairy' },
+        { name: 'Банан', amount: 70, unit: 'г', aisle: 'fruits' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Овсяные хлопья', amount: 25, unit: 'г', aisle: 'grains' },
+        { name: 'Йогурт греческий', amount: 30, unit: 'г', aisle: 'dairy' }
+      ],
+      steps: [
+        'Измельчите овсяные хлопья в муку (или используйте готовую овсяную муку).',
+        'Разомните вилкой банан и смешайте с творогом, яйцом и овсяной мукой.',
+        'Сформируйте сырники и обжарьте на сухой антипригарной сковороде под крышкой по 3–4 минуты с каждой стороны. Подавайте с йогуртом.'
+      ]
+    },
+    {
+      id: 'b12',
+      title: 'Соленые сырники с легким сыром и зеленью',
+      category: 'breakfast',
+      emoji: '🧀',
+      gradient: ['#BBF7D0', '#10B981'],
+      timeMin: 15,
+      servings: 1,
+      calories: 310,
+      protein: 32,
+      fat: 12,
+      carbs: 18,
+      fiber: 3,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Несладкий высокобелковый завтрак: румяные творожные сырники с тягучим сыром, укропом и свежим огурцом.',
+      tags: ['vegetarian', 'quick', 'high-protein'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 160, unit: 'г', aisle: 'dairy' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Сыр легкий', amount: 30, unit: 'г', aisle: 'dairy' },
+        { name: 'Рисовая мука', amount: 20, unit: 'г', aisle: 'grains' },
+        { name: 'Зелень свежая', amount: 15, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 3, unit: 'мл', aisle: 'pantry' }
+      ],
+      steps: [
+        'Смешайте творог, яйцо, тертый легкий сыр, мелко нарубленную зелень, рисовую муку и щепотку соли.',
+        'Сформируйте сырники и обжарьте под крышкой на сковороде с каплей оливкового масла по 3–4 минуты с каждой стороны.',
+        'Подавайте горячими со свежим огурцом.'
+      ]
+    },
+    {
+      id: 'b13',
+      title: 'Творожные мини-сырники с яблоком и корицей',
+      category: 'breakfast',
+      emoji: '🍏',
+      gradient: ['#FDE68A', '#EA580C'],
+      timeMin: 15,
+      servings: 1,
+      calories: 295,
+      protein: 25,
+      fat: 8,
+      carbs: 30,
+      fiber: 4.5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: false,
+      description: 'Ароматные мягкие сырники с тертым яблоком, овсянкой и корицей — полноценный белково-углеводный завтрак.',
+      tags: ['vegetarian', 'quick', 'high-protein', 'complex-carbs'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 150, unit: 'г', aisle: 'dairy' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Овсяные хлопья', amount: 30, unit: 'г', aisle: 'grains' },
+        { name: 'Яблоко', amount: 90, unit: 'г', aisle: 'fruits' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Очистите яблоко и натрите на крупной терке. Измельчите овсяные хлопья в муку.',
+        'Смешайте творог, яйцо, овсяную муку, яблоко и корицу.',
+        'Обжарьте маленькие сырники на сухой антипригарной сковороде по 3 минуты с каждой стороны под крышкой.'
+      ]
+    },
+
+    // ==================== ОБЕДЫ (12) ====================
+    {
+      id: 'l1',
+      title: 'Гречка с индейкой и тушеными овощами',
+      category: 'lunch',
+      emoji: '🍛',
+      gradient: ['#A7F3D0', '#059669'],
+      timeMin: 25,
+      servings: 1,
+      calories: 420,
+      protein: 33,
+      fat: 9,
+      carbs: 51,
+      fiber: 6.5,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Полноценная тарелка: нежная индейка, гречка (сложные углеводы) и овощи.',
+      tags: ['dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Филе индейки', amount: 130, unit: 'г', aisle: 'meat' },
+        { name: 'Гречка', amount: 50, unit: 'г', aisle: 'grains' },
+        { name: 'Кабачок', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите гречку в подсоленной воде в пропорции 1:2 до готовности (около 15 минут).',
+        'Нарежьте индейку небольшими кусочками, кабачок — кубиками, лук и морковь измельчите.',
+        'Обжарьте индейку на разогретой сковороде с оливковым маслом 5–7 минут до легкой корочки.',
+        'Добавьте овощи, соль и специи, тушите под крышкой 10–12 минут. Подавайте с теплой гречкой.'
+      ]
+    },
+    {
+      id: 'l2',
+      title: 'Легкий суп с курицей, гречкой и овощами',
+      category: 'lunch',
+      emoji: '🍲',
+      gradient: ['#BAE6FD', '#0284C7'],
+      timeMin: 30,
+      servings: 1,
+      calories: 265,
+      protein: 25,
+      fat: 6,
+      carbs: 27,
+      fiber: 4.5,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Согревающий сбалансированный суп с куриным филе, гречкой и свежей зеленью.',
+      tags: ['dairy-free', 'high-protein', 'complex-carbs'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 100, unit: 'г', aisle: 'meat' },
+        { name: 'Гречка', amount: 25, unit: 'г', aisle: 'grains' },
+        { name: 'Картофель', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 15, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и лавровый лист', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Залейте куриное филе 450 мл воды, доведите до кипения, снимите пену и варите 15 минут. Нарежьте мясо кусочками.',
+        'В бульон добавьте нарезанный кубиками картофель и промытую гречку, варите 10 минут.',
+        'Мелко нарезанный лук и тертую морковь слегка припустите с оливковым маслом или добавьте сразу.',
+        'Верните курицу в кастрюлю, посолите, добавьте лавровый лист и варите еще 5–7 минут. Посыпьте зеленью.'
+      ]
+    },
+    {
+      id: 'l3',
+      title: 'Теплый салат-боул с курицей и гречкой',
+      category: 'lunch',
+      emoji: '🥗',
+      gradient: ['#BBF7D0', '#10B981'],
+      timeMin: 15,
+      servings: 1,
+      calories: 385,
+      protein: 33,
+      fat: 10,
+      carbs: 40,
+      fiber: 6,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Идеальный баланс Гарвардской тарелки: 1/2 овощи, 1/4 гречка и 1/4 сочная курица.',
+      tags: ['dairy-free', 'quick', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 120, unit: 'г', aisle: 'meat' },
+        { name: 'Гречка', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Огурец', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты черри', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 50, unit: 'г', aisle: 'produce' },
+        { name: 'Лимонный сок', amount: 15, unit: 'мл', aisle: 'pantry' },
+        { name: 'Оливковое масло', amount: 7, unit: 'мл', aisle: 'pantry' },
+        { name: 'Паприка и сухой чеснок', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите гречку до готовности.',
+        'Натрите куриное филе паприкой, сухим чесноком и солью. Обжарьте на сухой сковороде-гриль по 4–5 минут с каждой стороны, нарежьте слайсами.',
+        'Порвите листья салата, нарежьте огурец и половинки черри.',
+        'Соберите на тарелке зелень, овощи, теплую гречку и курицу. Заправьте оливковым маслом с лимонным соком.'
+      ]
+    },
+    {
+      id: 'l4',
+      title: 'Боул с киноа, курицей, брокколи и орехами',
+      category: 'lunch',
+      emoji: '🥣',
+      gradient: ['#99F6E4', '#0D9488'],
+      timeMin: 20,
+      servings: 1,
+      calories: 465,
+      protein: 36,
+      fat: 16,
+      carbs: 45,
+      fiber: 7.5,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Богатый аминокислотами боул с киноа, брокколи, курицей, оливковым маслом и орехами.',
+      tags: ['dairy-free', 'high-protein', 'complex-carbs', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Киноа', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Куриное филе', amount: 130, unit: 'г', aisle: 'meat' },
+        { name: 'Брокколи', amount: 120, unit: 'г', aisle: 'produce' },
+        { name: 'Грецкие орехи или миндаль', amount: 10, unit: 'г', aisle: 'pantry' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соевый соус', amount: 10, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Хорошо промойте киноа и отварите в подсоленной воде (1:2) около 15 минут.',
+        'Куриное филе нарежьте полосками и обжарьте на антипригарной сковороде с парой ложек воды до готовности.',
+        'Брокколи припустите в кипятке или на пару 4–5 минут.',
+        'Выложите в миску киноа, курицу и брокколи, посыпьте рублеными орехами и сбрызните оливковым маслом и соевым соусом.'
+      ]
+    },
+    {
+      id: 'l5',
+      title: 'Чечевичный суп-пюре с курицей',
+      category: 'lunch',
+      emoji: '🥣',
+      gradient: ['#FED7AA', '#EA580C'],
+      timeMin: 25,
+      servings: 1,
+      calories: 380,
+      protein: 34,
+      fat: 6.5,
+      carbs: 45,
+      fiber: 9,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Сочетание растительного и животного белка плюс высокая порция клетчатки из чечевицы.',
+      tags: ['dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Чечевица красная', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Куриное филе', amount: 100, unit: 'г', aisle: 'meat' },
+        { name: 'Морковь', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Томатная паста', amount: 15, unit: 'г', aisle: 'pantry' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' },
+        { name: 'Куркума, паприка и соль', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Мелко нарежьте куриное филе, лук и морковь. Залейте 450 мл воды и доведите до кипения.',
+        'Всыпьте промытую красную чечевицу и варите на среднем огне около 20 минут до мягкости.',
+        'Добавьте томатную пасту, куркуму, паприку, соль и оливковое масло, проварите еще 3 минуты.',
+        'По желанию пробейте суп погружным блендером до нежной кремовой текстуры.'
+      ]
+    },
+    {
+      id: 'l6',
+      title: 'Цельнозерновая паста с курицей и брокколи',
+      category: 'lunch',
+      emoji: '🍝',
+      gradient: ['#FDE68A', '#CA8A04'],
+      timeMin: 18,
+      servings: 1,
+      calories: 465,
+      protein: 35,
+      fat: 11,
+      carbs: 54,
+      fiber: 7.5,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Медленные углеводы из цельнозерновой пасты, белок птицы и крестоцветные овощи.',
+      tags: ['high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Паста цельнозерновая', amount: 50, unit: 'г', aisle: 'grains' },
+        { name: 'Куриное филе', amount: 120, unit: 'г', aisle: 'meat' },
+        { name: 'Брокколи', amount: 120, unit: 'г', aisle: 'produce' },
+        { name: 'Мягкий творог 0-5%', amount: 30, unit: 'г', aisle: 'dairy' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Поставьте вариться цельнозерновую пасту. За 3 минуты до готовности добавьте к ней соцветия брокколи.',
+        'Нарезанное кусочками куриное филе обжарьте с чесноком и оливковым маслом на сковороде.',
+        'Переложите пасту и брокколи к курице, влейте 3 ст. л. воды от варки и добавьте мягкий творог.',
+        'Прогрейте все вместе 1–2 минуты на слабом огне до объединения соуса.'
+      ]
+    },
+    {
+      id: 'l7',
+      title: 'Бурый рис с тофу, шампиньонами и салатом',
+      category: 'lunch',
+      emoji: '🍄',
+      gradient: ['#E7E5E4', '#78716C'],
+      timeMin: 15,
+      servings: 1,
+      calories: 400,
+      protein: 19,
+      fat: 12,
+      carbs: 53,
+      fiber: 7,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Полноценный растительный обед с бурым рисом, соевым белком тофу и клетчаткой.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Бурый рис отварной', amount: 130, unit: 'г', aisle: 'grains' },
+        { name: 'Тофу', amount: 100, unit: 'г', aisle: 'dairy' },
+        { name: 'Шампиньоны', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 7, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соевый соус', amount: 15, unit: 'мл', aisle: 'pantry' },
+        { name: 'Сухой чеснок и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте шампиньоны пластинками, лук мелко порубите, тофу нарежьте кубиками.',
+        'Обжарьте лук и шампиньоны на сковороде с оливковым маслом 3–5 минут до испарения влаги.',
+        'Добавьте кубики тофу, готовьте еще 3 минуты, затем всыпьте бурый рис и влейте соевый соус.',
+        'Подавайте со свежим нарезанным огурцом для дополнительной клетчатки.'
+      ]
+    },
+    {
+      id: 'l8',
+      title: 'Овощной крем-суп из брокколи с нутом',
+      category: 'lunch',
+      emoji: '🥦',
+      gradient: ['#D9F99D', '#4D7C0F'],
+      timeMin: 15,
+      servings: 1,
+      calories: 315,
+      protein: 15,
+      fat: 9,
+      carbs: 40,
+      fiber: 9.5,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Легкий витаминный крем-суп, обогащенный растительным белком нута и оливковым маслом.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Брокколи', amount: 130, unit: 'г', aisle: 'produce' },
+        { name: 'Кабачок', amount: 120, unit: 'г', aisle: 'produce' },
+        { name: 'Нут отварной', amount: 60, unit: 'г', aisle: 'grains' },
+        { name: 'Тофу', amount: 40, unit: 'г', aisle: 'dairy' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте кабачок, брокколи разберите на соцветия и отварите в 250 мл воды 8–10 минут.',
+        'Переложите овощи в блендер, добавьте немного бульона, тофу и оливковое масло, взбейте в крем.',
+        'Перелейте в тарелку, сверху добавьте теплый или слегка подсушенный нут и свежую зелень.'
+      ]
+    },
+    {
+      id: 'l9',
+      title: 'Булгур с индейкой и тушеными овощами',
+      category: 'lunch',
+      emoji: '🥘',
+      gradient: ['#FDE68A', '#059669'],
+      timeMin: 25,
+      servings: 1,
+      calories: 465,
+      protein: 34,
+      fat: 11,
+      carbs: 56,
+      fiber: 8,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Идеальный обед с низкогликемическим булгуром, индейкой и обилием овощной клетчатки.',
+      tags: ['dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Филе индейки', amount: 130, unit: 'г', aisle: 'meat' },
+        { name: 'Булгур', amount: 55, unit: 'г', aisle: 'grains' },
+        { name: 'Кабачок', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 7, unit: 'мл', aisle: 'pantry' },
+        { name: 'Паприка и сухой чеснок', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте индейку кубиками, кабачок, морковь и болгарский перец — небольшими кусочками.',
+        'В глубокой сковороде с оливковым маслом обжарьте морковь и индейку 5–7 минут.',
+        'Добавьте кабачок, перец и промытый булгур, залейте 180 мл горячей воды.',
+        'Посолите, добавьте специи и тушите под крышкой на медленном огне 15–18 минут до впитывания воды.'
+      ]
+    },
+    {
+      id: 'l10',
+      title: 'Гарвардский боул: стейк лосося, бурый рис, нут и овощи',
+      category: 'lunch',
+      emoji: '🐟',
+      gradient: ['#A7F3D0', '#0D9488'],
+      timeMin: 20,
+      servings: 1,
+      calories: 505,
+      protein: 30,
+      fat: 22,
+      carbs: 47,
+      fiber: 8.5,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Эталон Гарвардской тарелки: запеченный стейк лосося (Омега-3), нут, бурый рис, свежие овощи и оливковое масло.',
+      tags: ['dairy-free', 'high-protein', 'omega-3', 'complex-carbs', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Стейк лосося', amount: 120, unit: 'г', aisle: 'meat' },
+        { name: 'Бурый рис отварной', amount: 70, unit: 'г', aisle: 'grains' },
+        { name: 'Нут отварной', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Огурец', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты черри', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 50, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 8, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' }
+      ],
+      steps: [
+        'Стейк лосося посолите, сбрызните лимонным соком и запеките в духовке при 180 °C 12–15 минут (или обжарьте на сухой сковороде-гриль).',
+        'В глубокую миску выложите листья салата и теплый бурый рис.',
+        'Секторами добавьте кусочки готового стейка лосося, ополоснутый нут, огурцы и черри. Полейте оливковым маслом с лимонным соком.'
+      ]
+    },
+    {
+      id: 'l11',
+      title: 'Боул с тунцом, киноа, яйцом и овощами',
+      category: 'lunch',
+      emoji: '🐟',
+      gradient: ['#A5F3FC', '#0284C7'],
+      timeMin: 12,
+      servings: 1,
+      calories: 435,
+      protein: 34,
+      fat: 13,
+      carbs: 44,
+      fiber: 7,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Доступный белковый обед: консервированный тунец, яйцо, киноа и свежие хрустящие овощи.',
+      tags: ['dairy-free', 'quick', 'high-protein', 'complex-carbs', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Тунец в собственном соку', amount: 120, unit: 'г', aisle: 'meat' },
+        { name: 'Киноа', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Огурец', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты черри', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите киноа в подсоленной воде (1:2) и яйцо вкрутую (или всмятку).',
+        'Слейте жидкость из тунца, нарежьте огурец, черри и разрежьте яйцо пополам.',
+        'Выложите в миску листья салата, киноа, тунца, овощи и яйцо, заправьте оливковым маслом с лимонным соком.'
+      ]
+    },
+    {
+      id: 'l12',
+      title: 'Ленивые творожные вареники с йогуртом и ягодами',
+      category: 'lunch',
+      emoji: '🥟',
+      gradient: ['#E9D5FF', '#9333EA'],
+      timeMin: 15,
+      servings: 1,
+      calories: 385,
+      protein: 31,
+      fat: 9,
+      carbs: 44,
+      fiber: 5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Сытное творожное блюдо за 15 минут: нежные ленивые вареники на рисовой муке с греческим йогуртом и ягодами.',
+      tags: ['vegetarian', 'quick', 'high-protein'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 180, unit: 'г', aisle: 'dairy' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Рисовая мука', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Йогурт греческий', amount: 50, unit: 'г', aisle: 'dairy' },
+        { name: 'Ягоды', amount: 70, unit: 'г', aisle: 'fruits' },
+        { name: 'Мед', amount: 5, unit: 'г', aisle: 'pantry' }
+      ],
+      steps: [
+        'Разомните творог, смешайте с яйцом, щепоткой соли и рисовой мукой до мягкого теста.',
+        'Скатайте колбаску, нарежьте небольшими кусочками и отварите в кипящей воде 2–3 минуты после всплытия.',
+        'Подавайте теплыми с греческим йогуртом, ягодами и каплей меда.'
+      ]
+    },
+
+    // ==================== УЖИНЫ (12) ====================
+    {
+      id: 'd1',
+      title: 'Салат с тунцом, овощами и цельнозерновым хлебцем',
+      category: 'dinner',
+      emoji: '🐟',
+      gradient: ['#C7D2FE', '#4F46E5'],
+      timeMin: 10,
+      servings: 1,
+      calories: 315,
+      protein: 33,
+      fat: 11,
+      carbs: 19,
+      fiber: 5,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Легкий ужин с чистым рыбным белком, обилием овощей и оливковым маслом.',
+      tags: ['dairy-free', 'quick', 'high-protein', 'healthy-fats'],
+      ingredients: [
+        { name: 'Тунец в собственном соку', amount: 140, unit: 'г', aisle: 'meat' },
+        { name: 'Огурец', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты черри', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 50, unit: 'г', aisle: 'produce' },
+        { name: 'Хлеб цельнозерновой', amount: 30, unit: 'г', aisle: 'grains' },
+        { name: 'Оливковое масло', amount: 7, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Итальянские травы и соль', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Слейте жидкость из банки с тунцом.',
+        'Порвите листья салата на тарелку, добавьте нарезанные пополам черри и полукружочки огурца.',
+        'Выложите сверху тунца, сбрызните оливковым маслом и лимонным соком. Подавайте с цельнозерновым тостом.'
+      ]
+    },
+    {
+      id: 'd2',
+      title: 'Кабачковые лодочки с минтаем или хеком',
+      category: 'dinner',
+      emoji: '🚤',
+      gradient: ['#A5F3FC', '#0891B2'],
+      timeMin: 30,
+      servings: 1,
+      calories: 270,
+      protein: 33,
+      fat: 8,
+      carbs: 15,
+      fiber: 4.5,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Нежное бюджетное горячее блюдо в духовке с филе минтая (или хека), кабачком и творогом.',
+      tags: ['high-protein'],
+      ingredients: [
+        { name: 'Кабачок', amount: 250, unit: 'г', aisle: 'produce' },
+        { name: 'Филе минтая или хека', amount: 160, unit: 'г', aisle: 'meat' },
+        { name: 'Мягкий творог 0-5%', amount: 40, unit: 'г', aisle: 'dairy' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 15, unit: 'г', aisle: 'produce' },
+        { name: 'Сухой чеснок и соль', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Разрежьте кабачок вдоль пополам и ложкой выньте часть мякоти, сформировав лодочки.',
+        'Мелко нарубите рыбное филе и мякоть кабачка. Смешайте с мягким творогом, зеленью, чесноком и солью.',
+        'Плотно начините лодочки, сбрызните каплей масла и запекайте при 180 °C 25–30 минут.'
+      ]
+    },
+    {
+      id: 'd3',
+      title: 'Запеканка с горбушей, творогом и кабачком',
+      category: 'dinner',
+      emoji: '🥧',
+      gradient: ['#FBCFE8', '#DB2777'],
+      timeMin: 30,
+      servings: 1,
+      calories: 350,
+      protein: 42,
+      fat: 15,
+      carbs: 10,
+      fiber: 3,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Доступный ужин с Омега-3 и казеином: дикая горбуша с нежным творогом и зеленью.',
+      tags: ['high-protein', 'omega-3', 'healthy-fats'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 150, unit: 'г', aisle: 'dairy' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Филе горбуши', amount: 100, unit: 'г', aisle: 'meat' },
+        { name: 'Кабачок', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 15, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Натрите кабачок на мелкой терке и отожмите сок. Горбушу нарежьте небольшими кубиками.',
+        'Смешайте творог, яйцо, кабачок, рубленую зелень, соль и перец до однородности.',
+        'Аккуратно вмешайте рыбу и выпекайте в форме при 180 °C 25–30 минут.'
+      ]
+    },
+    {
+      id: 'd4',
+      title: 'Запеченная горбуша с кабачками и киноа',
+      category: 'dinner',
+      emoji: '🍋',
+      gradient: ['#BAE6FD', '#2563EB'],
+      timeMin: 20,
+      servings: 1,
+      calories: 385,
+      protein: 37,
+      fat: 13,
+      carbs: 29,
+      fiber: 5,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Сбалансированный ужин с дикой горбушей (Омега-3), овощами и порцией киноа.',
+      tags: ['dairy-free', 'high-protein', 'omega-3', 'complex-carbs', 'healthy-fats'],
+      ingredients: [
+        { name: 'Филе горбуши', amount: 140, unit: 'г', aisle: 'meat' },
+        { name: 'Киноа', amount: 30, unit: 'г', aisle: 'grains' },
+        { name: 'Кабачок', amount: 150, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Лимонный сок', amount: 10, unit: 'мл', aisle: 'pantry' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите киноа до готовности (около 15 минут).',
+        'Сбрызните горбушу лимонным соком, посолите и запеките в духовке при 180 °C 12–15 минут.',
+        'Кабачок и томаты припустите на сковороде с чесноком и оливковым маслом 5–7 минут.',
+        'Подавайте рыбу вместе с теплыми овощами и киноа.'
+      ]
+    },
+    {
+      id: 'd5',
+      title: 'Запеченная скумбрия с овощами и бурым рисом',
+      category: 'dinner',
+      emoji: '🐟',
+      gradient: ['#BAE6FD', '#0284C7'],
+      timeMin: 20,
+      servings: 1,
+      calories: 430,
+      protein: 28,
+      fat: 20,
+      carbs: 34,
+      fiber: 5.5,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Доступный рекордсмен по Омега-3: нежная скумбрия с бурым рисом и тушеными овощами.',
+      tags: ['dairy-free', 'high-protein', 'omega-3', 'complex-carbs', 'healthy-fats'],
+      ingredients: [
+        { name: 'Филе скумбрии', amount: 140, unit: 'г', aisle: 'meat' },
+        { name: 'Бурый рис отварной', amount: 100, unit: 'г', aisle: 'grains' },
+        { name: 'Овощная смесь или брокколи', amount: 180, unit: 'г', aisle: 'produce' },
+        { name: 'Лимонный сок', amount: 10, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Сбрызните филе скумбрии лимонным соком, посолите, приправьте специями и запеките в духовке или на сухой сковороде 12–15 минут.',
+        'Отдельно потушите овощи с каплей воды до мягкости (5–7 минут).',
+        'Подавайте теплую скумбрию с бурым рисом, овощами и свежей зеленью.'
+      ]
+    },
+    {
+      id: 'd6',
+      title: 'Омлет с брокколи, сыром и свежим салатом',
+      category: 'dinner',
+      emoji: '🥦',
+      gradient: ['#C7D2FE', '#6366F1'],
+      timeMin: 12,
+      servings: 1,
+      calories: 305,
+      protein: 23,
+      fat: 18,
+      carbs: 11,
+      fiber: 5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Сытный овощно-белковый ужин с брокколи, сыром и порцией свежих томатов.',
+      tags: ['vegetarian', 'quick', 'high-protein'],
+      ingredients: [
+        { name: 'Яйцо куриное', amount: 2, unit: 'шт', aisle: 'dairy' },
+        { name: 'Брокколи', amount: 140, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Сыр легкий', amount: 25, unit: 'г', aisle: 'dairy' },
+        { name: 'Молоко', amount: 30, unit: 'мл', aisle: 'dairy' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Брокколи бланшируйте в кипятке 2–3 минуты и выложите на антипригарную сковороду.',
+        'Взбейте яйца с молоком, солью и перцем, залейте брокколи и посыпьте легким сыром.',
+        'Готовьте под крышкой 5–7 минут. Подавайте со свежими нарезанными томатами.'
+      ]
+    },
+    {
+      id: 'd7',
+      title: 'Куриное филе в пергаменте со свежим салатом и оливковым маслом',
+      category: 'dinner',
+      emoji: '🍗',
+      gradient: ['#FED7AA', '#F59E0B'],
+      timeMin: 15,
+      servings: 1,
+      calories: 305,
+      protein: 39,
+      fat: 10,
+      carbs: 13,
+      fiber: 4,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Сочная птица без лишнего жира в сочетании со свежими овощами и заправкой из оливкового масла.',
+      tags: ['dairy-free', 'quick', 'high-protein', 'healthy-fats'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 160, unit: 'г', aisle: 'meat' },
+        { name: 'Огурец', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 50, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 8, unit: 'мл', aisle: 'pantry' },
+        { name: 'Паприка и сухой чеснок', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Натрите куриное филе паприкой, сухим чесноком, солью и каплей масла.',
+        'Плотно заверните филе в пергамент и жарьте на сухой сковороде по 6–7 минут с каждой стороны.',
+        'Подавайте со свежими огурцами, томатами и листьями салата, сбрызнув оливковым маслом.'
+      ]
+    },
+    {
+      id: 'd8',
+      title: 'Греческий салат с фетой и нутом',
+      category: 'dinner',
+      emoji: '🥗',
+      gradient: ['#DDD6FE', '#7C3AED'],
+      timeMin: 10,
+      servings: 1,
+      calories: 345,
+      protein: 14,
+      fat: 19,
+      carbs: 28,
+      fiber: 8,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Свежий средиземноморский салат, усиленный нутом для баланса белка, углеводов и клетчатки.',
+      tags: ['vegetarian', 'quick', 'complex-carbs', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Томаты', amount: 120, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 120, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Нут отварной', amount: 70, unit: 'г', aisle: 'grains' },
+        { name: 'Сыр фета', amount: 40, unit: 'г', aisle: 'dairy' },
+        { name: 'Маслины', amount: 15, unit: 'г', aisle: 'pantry' },
+        { name: 'Оливковое масло', amount: 7, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' }
+      ],
+      steps: [
+        'Крупными кубиками нарежьте томаты, огурцы и болгарский перец.',
+        'Добавьте отварной нут и маслины, заправьте оливковым маслом с лимонным соком.',
+        'Сверху выложите кубики сыра фета и посыпьте орегано.'
+      ]
+    },
+    {
+      id: 'd9',
+      title: 'Запеченный стейк лосося с пюре из батата и рукколой',
+      category: 'dinner',
+      emoji: '🍣',
+      gradient: ['#FECDD3', '#E11D48'],
+      timeMin: 25,
+      servings: 1,
+      calories: 460,
+      protein: 31,
+      fat: 20,
+      carbs: 38,
+      fiber: 7,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Максимум Омега-3 из стейка лосося, антиоксиданты батата и свежая зелень на ужин.',
+      tags: ['dairy-free', 'high-protein', 'omega-3', 'complex-carbs', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Стейк лосося', amount: 150, unit: 'г', aisle: 'meat' },
+        { name: 'Батат', amount: 170, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 50, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты черри', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' }
+      ],
+      steps: [
+        'Батат очистите, нарежьте кубиками, отварите 15 минут до мягкости и разомните в нежное пюре с каплей воды от варки.',
+        'Стейк лосося сбрызните лимонным соком и оливковым маслом, посолите и запекайте при 180 °C 15 минут.',
+        'Подавайте стейк лосося с пюре из батата и свежим салатом с томатами черри.'
+      ]
+    },
+    {
+      id: 'd10',
+      title: 'Ужин-боул: говядина, гречка и хрустящие овощи',
+      category: 'dinner',
+      emoji: '🥩',
+      gradient: ['#FED7AA', '#B45309'],
+      timeMin: 25,
+      servings: 1,
+      calories: 440,
+      protein: 32,
+      fat: 12,
+      carbs: 46,
+      fiber: 8,
+      proteinType: 'meat',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Источник гемового железа и цинка из нежной говядины с гречкой и хрустящими овощами.',
+      tags: ['dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Говядина нежирная', amount: 110, unit: 'г', aisle: 'meat' },
+        { name: 'Гречка', amount: 50, unit: 'г', aisle: 'grains' },
+        { name: 'Капуста свежая', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите гречку до рассыпчатости.',
+        'Говядину нарежьте тонкими полосками, быстро обжарьте на сковороде-гриль с каплей масла 5–7 минут (или потушите с водой до мягкости).',
+        'Нашинкуйте капусту, перец и морковь, сбрызните лимонным соком и оливковым маслом.',
+        'Выложите в тарелку гречку, свежие овощи и теплую говядину.'
+      ]
+    },
+    {
+      id: 'd11',
+      title: 'Минтай или хек в томатном соусе с гречкой',
+      category: 'dinner',
+      emoji: '🍅',
+      gradient: ['#FED7AA', '#0284C7'],
+      timeMin: 20,
+      servings: 1,
+      calories: 385,
+      protein: 34,
+      fat: 8,
+      carbs: 43,
+      fiber: 6.5,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Бюджетный и очень сытный ужин: нежная белая рыба в томате с морковью, луком и гречкой.',
+      tags: ['dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Филе минтая или хека', amount: 170, unit: 'г', aisle: 'meat' },
+        { name: 'Гречка', amount: 50, unit: 'г', aisle: 'grains' },
+        { name: 'Томаты в собственном соку', amount: 150, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' }
+      ],
+      steps: [
+        'Отварите гречку до готовности.',
+        'На сковороде с оливковым маслом припустите тертую морковь и мелко нарезанный лук 3–4 минуты.',
+        'Выложите сверху кусочки минтая (или хека), залейте томатами в собственном соку, посолите и тушите под крышкой 10–12 минут.',
+        'Подавайте рыбу с томатной подливой вместе с теплой гречкой и зеленью.'
+      ]
+    },
+    {
+      id: 'd12',
+      title: 'Творожная запеканка с курицей, брокколи и сыром',
+      category: 'dinner',
+      emoji: '🥧',
+      gradient: ['#C7D2FE', '#059669'],
+      timeMin: 30,
+      servings: 1,
+      calories: 360,
+      protein: 42,
+      fat: 12,
+      carbs: 19,
+      fiber: 5.5,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Необычный высокобелковый несладкий пирог из творога, курицы и брокколи — долго держит сытость ночью.',
+      tags: ['high-protein', 'high-fiber'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 140, unit: 'г', aisle: 'dairy' },
+        { name: 'Куриное филе', amount: 100, unit: 'г', aisle: 'meat' },
+        { name: 'Брокколи', amount: 130, unit: 'г', aisle: 'produce' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Сыр легкий', amount: 25, unit: 'г', aisle: 'dairy' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте куриное филе мелкими кубиками, брокколи разберите на маленькие соцветия и бланшируйте 3 минуты.',
+        'Смешайте творог, яйцо, зелень, соль и специи, затем вмешайте курицу и брокколи.',
+        'Выложите в форму, посыпьте тертым легким сыром и запекайте при 180 °C около 25–30 минут.'
+      ]
+    },
+
+    // ==================== ФРУКТЫ (10) ====================
+    {
+      id: 'f1',
+      title: 'Яблоко и банан',
+      category: 'fruit',
+      emoji: '🍎',
+      gradient: ['#FDE68A', '#F59E0B'],
+      timeMin: 2,
+      servings: 1,
+      calories: 155,
+      protein: 2,
+      fat: 0.6,
+      carbs: 37,
+      fiber: 5.5,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Классическая фруктовая пара: пектин из свежего яблока, калий и быстрая природная энергия банана.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Яблоко', amount: 140, unit: 'г', aisle: 'fruits' },
+        { name: 'Банан', amount: 100, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Тщательно промойте яблоко, при желании нарежьте дольками.',
+        'Подавайте свежие фрукты вместе с очищенным бананом.'
+      ]
+    },
+    {
+      id: 'f2',
+      title: 'Груша и апельсин',
+      category: 'fruit',
+      emoji: '🍐',
+      gradient: ['#FED7AA', '#EA580C'],
+      timeMin: 2,
+      servings: 1,
+      calories: 150,
+      protein: 2,
+      fat: 0.5,
+      carbs: 36,
+      fiber: 7.5,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Сочная порция витамина C и мягкой растворимой клетчатки для отличного пищеварения.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Груша', amount: 150, unit: 'г', aisle: 'fruits' },
+        { name: 'Апельсин', amount: 150, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Промойте грушу, очистите апельсин от кожуры и разделите на дольки.',
+        'Выложите фрукты на тарелку и подавайте свежими.'
+      ]
+    },
+    {
+      id: 'f3',
+      title: 'Киви и зеленое яблоко',
+      category: 'fruit',
+      emoji: '🥝',
+      gradient: ['#BBF7D0', '#16A34A'],
+      timeMin: 2,
+      servings: 1,
+      calories: 145,
+      protein: 2,
+      fat: 0.8,
+      carbs: 33,
+      fiber: 6.5,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Освежающее сочетание с рекордным содержанием витамина C, ферментом актинидином и клетчаткой.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Киви', amount: 120, unit: 'г', aisle: 'fruits' },
+        { name: 'Яблоко', amount: 150, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Очистите киви и нарежьте кружочками, свежее яблоко разрежьте на дольки.',
+        'Подавайте сразу, без термической обработки.'
+      ]
+    },
+    {
+      id: 'f4',
+      title: 'Свежие ягоды и банан',
+      category: 'fruit',
+      emoji: '🫐',
+      gradient: ['#E9D5FF', '#9333EA'],
+      timeMin: 2,
+      servings: 1,
+      calories: 150,
+      protein: 2.5,
+      fat: 0.8,
+      carbs: 34,
+      fiber: 6,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Антиоксиданты из ягод и калий из спелого банана — яркая и легкая фруктовая тарелка.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Ягоды', amount: 130, unit: 'г', aisle: 'fruits' },
+        { name: 'Банан', amount: 100, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Промойте свежие ягоды и обсушите.',
+        'Нарежьте банан кружочками и подавайте в пиале вместе с ягодами.'
+      ]
+    },
+    {
+      id: 'f5',
+      title: 'Мандарины и груша',
+      category: 'fruit',
+      emoji: '🍊',
+      gradient: ['#FFEDD5', '#F97316'],
+      timeMin: 2,
+      servings: 1,
+      calories: 145,
+      protein: 1.8,
+      fat: 0.5,
+      carbs: 34,
+      fiber: 6.5,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Ароматные цитрусовые в паре со спелой грушей — много клетчатки и витаминов без лишних калорий.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Мандарины', amount: 150, unit: 'г', aisle: 'fruits' },
+        { name: 'Груша', amount: 140, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Очистите мандарины и разделите на дольки.',
+        'Промойте грушу, нарежьте ломтиками и подавайте свежими.'
+      ]
+    },
+    {
+      id: 'f6',
+      title: 'Апельсин и киви',
+      category: 'fruit',
+      emoji: '🍊',
+      gradient: ['#FEF08A', '#10B981'],
+      timeMin: 2,
+      servings: 1,
+      calories: 145,
+      protein: 2.5,
+      fat: 0.8,
+      carbs: 32,
+      fiber: 7,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Цитрусово-тропический витаминный заряд: более 100% дневной нормы витамина C и 7 г клетчатки.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Апельсин', amount: 170, unit: 'г', aisle: 'fruits' },
+        { name: 'Киви', amount: 120, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Очистите апельсин и киви, нарежьте удобными кусочками.',
+        'Выложите на тарелку и подавайте сразу.'
+      ]
+    },
+    {
+      id: 'f7',
+      title: 'Грейпфрут и яблоко',
+      category: 'fruit',
+      emoji: '🍊',
+      gradient: ['#FECDD3', '#E11D48'],
+      timeMin: 2,
+      servings: 1,
+      calories: 140,
+      protein: 1.8,
+      fat: 0.5,
+      carbs: 33,
+      fiber: 6,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Освежающая горчинка грейпфрута и сладкий хруст яблока — минимум калорий и максимум свежести.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Грейпфрут', amount: 180, unit: 'г', aisle: 'fruits' },
+        { name: 'Яблоко', amount: 140, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Очистите грейпфрут от кожуры и белых пленок, яблоко нарежьте дольками.',
+        'Подавайте свежие фрукты на десертной тарелке.'
+      ]
+    },
+    {
+      id: 'f8',
+      title: 'Фруктовая тарелка: яблоко, груша и ягоды',
+      category: 'fruit',
+      emoji: '🍓',
+      gradient: ['#FECACA', '#DC2626'],
+      timeMin: 2,
+      servings: 1,
+      calories: 145,
+      protein: 1.8,
+      fat: 0.6,
+      carbs: 34,
+      fiber: 7,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Разноцветное фруктово-ягодное ассорти: пектин, полифенолы и целых 7 г клетчатки.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Яблоко', amount: 100, unit: 'г', aisle: 'fruits' },
+        { name: 'Груша', amount: 100, unit: 'г', aisle: 'fruits' },
+        { name: 'Ягоды', amount: 80, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Промойте яблоко, грушу и ягоды.',
+        'Нарежьте яблоко и грушу тонкими дольками, выложите на тарелку и дополните ягодами.'
+      ]
+    },
+    {
+      id: 'f9',
+      title: 'Сливы и банан',
+      category: 'fruit',
+      emoji: '🍑',
+      gradient: ['#DDD6FE', '#7C3AED'],
+      timeMin: 2,
+      servings: 1,
+      calories: 145,
+      protein: 2,
+      fat: 0.5,
+      carbs: 34,
+      fiber: 5,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Мягкая природная клетчатка и калий: спелые сливы отлично дополняют сладкий банан.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Сливы', amount: 140, unit: 'г', aisle: 'fruits' },
+        { name: 'Банан', amount: 90, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Промойте сливы, разрежьте пополам и удалите косточки.',
+        'Очистите банан и подавайте свежие фрукты вместе.'
+      ]
+    },
+    {
+      id: 'f10',
+      title: 'Персики или нектарины с ягодами',
+      category: 'fruit',
+      emoji: '🍑',
+      gradient: ['#FDE68A', '#FB7185'],
+      timeMin: 2,
+      servings: 1,
+      calories: 135,
+      protein: 2.5,
+      fat: 0.6,
+      carbs: 30,
+      fiber: 6,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Легкий летний фруктовый микс с бета-каротином и 6 г пищевых волокон.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Персик или нектарин', amount: 180, unit: 'г', aisle: 'fruits' },
+        { name: 'Ягоды', amount: 100, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Промойте персик (или нектарин) и ягоды.',
+        'Нарежьте персик дольками, удалите косточку и выложите в пиалу с ягодами.'
+      ]
+    }
+  ];
+})(typeof window !== 'undefined' ? window : globalThis);
