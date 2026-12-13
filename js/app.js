@@ -6,7 +6,7 @@
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v6',
+    plan: 'pp_plan_v7',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -603,6 +603,11 @@
       btn.classList.toggle('seg-control__btn--active', Number(btn.getAttribute('data-prep-days')) === prepDays);
     });
 
+    document.querySelectorAll('[data-same-ld]').forEach(function (btn) {
+      var wantsSame = btn.getAttribute('data-same-ld') === '1';
+      btn.classList.toggle('seg-control__btn--active', wantsSame === !!state.prefs.sameLunchDinner);
+    });
+
     document.querySelectorAll('[data-plan-mode]').forEach(function (btn) {
       btn.classList.toggle('view-toggle__btn--active', btn.getAttribute('data-plan-mode') === state.planMode);
     });
@@ -684,6 +689,12 @@
 
     var checksEl = document.getElementById('summary-plate-checks');
     var c = combined.checks;
+    var sameDayLD = !!(dayPlan.meals && dayPlan.meals.lunch && dayPlan.meals.lunch === dayPlan.meals.dinner);
+    var lastCheckPill = state.prefs.sameLunchDinner
+      ? '<span class="plate-pill ' + (sameDayLD ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
+          (sameDayLD ? '✓ Обед = ужин' : '! Разные обед/ужин') + '</span>'
+      : '<span class="plate-pill ' + (c.varietyOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
+          (c.varietyOk ? '✓' : '!') + ' Разный белок</span>';
     checksEl.innerHTML =
       '<span class="plate-pill ' + (c.macrosOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
         (c.macrosOk ? '✓' : '!') + ' БЖУ баланс</span>' +
@@ -693,8 +704,7 @@
         (c.hasComplexCarbs ? '✓' : '!') + ' Сложные угл.</span>' +
       '<span class="plate-pill ' + (c.hasHealthyFats ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
         (c.hasHealthyFats ? '✓' : '!') + ' Полезные жиры</span>' +
-      '<span class="plate-pill ' + (c.varietyOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
-        (c.varietyOk ? '✓' : '!') + ' Разный белок</span>';
+      lastCheckPill;
 
     var tipEl = document.getElementById('summary-tip');
     if (combined.tip) {
@@ -708,47 +718,62 @@
       breakfast: { label: 'Завтрак', color: '#D97706', emoji: '🌅' },
       lunch: { label: 'Обед', color: '#059669', emoji: '🥗' },
       dinner: { label: 'Ужин', color: '#4F46E5', emoji: '🌙' },
+      lunch_dinner: { label: 'Обед и ужин', color: '#059669', emoji: '🍲' },
       fruit: { label: 'Фрукты', color: '#DB2777', emoji: '🍎' }
     };
 
+    var isSameLD = !!(dayPlan.meals && dayPlan.meals.lunch && dayPlan.meals.lunch === dayPlan.meals.dinner);
     var html = '';
-    Object.keys(dayPlan.meals).forEach(function (slot) {
-      var r = recipeMap[dayPlan.meals[slot]];
+    Object.keys(dayPlan.meals).forEach(function (rawSlot) {
+      if (isSameLD && rawSlot === 'dinner') return;
+      var slot = (isSameLD && rawSlot === 'lunch') ? 'lunch_dinner' : rawSlot;
+      var isCombinedSlot = slot === 'lunch_dinner';
+      var r = recipeMap[dayPlan.meals[rawSlot]];
       var meta = slotMeta[slot] || slotMeta.fruit;
       if (!r) return;
       var grad = r.gradient || ['#D1FAE5', '#10B981'];
       var batch = Planner.getSlotBatchInfo(state.plan, state.selectedDayIdx, slot);
+      var mealsPerDay = isCombinedSlot ? 2 : 1;
+      var dayCookPortions = Math.round(totalScale * mealsPerDay * 10) / 10;
       var batchHtml = '';
       if (batch.isBatch) {
         if (batch.isCookDay) {
-          var totalPortions = Math.round(batch.span * totalScale * 10) / 10;
+          var totalPortions = Math.round(batch.span * mealsPerDay * totalScale * 10) / 10;
+          var spanNote = isCombinedSlot ? pluralizeDays(batch.span) + ' (обед + ужин, ' + batch.rangeLabel + ')' : pluralizeDays(batch.span) + ' (' + batch.rangeLabel + ')';
           batchHtml =
             '<div class="batch-badge batch-badge--cook">🍳 Готовим на ' +
-            pluralizeDays(batch.span) + ' (' + batch.rangeLabel + ') · ' +
-            formatNum(totalPortions) + ' порц. на всех</div>';
+            spanNote + ' · ' + formatNum(totalPortions) + ' порц. на всех</div>';
         } else {
           batchHtml =
             '<div class="batch-badge batch-badge--reheat">🥡 Готово с ' +
             escapeHtml(batch.cookDayShort) + ' (' + escapeHtml(batch.rangeLabel) + ')</div>';
         }
+      } else if (isCombinedSlot) {
+        batchHtml =
+          '<div class="batch-badge batch-badge--cook">🍲 На обед и ужин · по ' +
+          formatNum(totalScale) + ' порц. за прием</div>';
       }
 
       var perMealKcalStr = combined.people.map(function (entry) {
         var icon = entry.person.gender === 'female' ? '👩' : '👨';
-        return icon + ' ' + Math.round(r.calories * entry.scale) + ' ккал';
+        var kcalOne = Math.round(r.calories * entry.scale);
+        return icon + ' ' + kcalOne + (isCombinedSlot ? '×2' : '') + ' ккал';
       }).join(' · ');
 
-    var slotVerb = slot === 'fruit' ? ' · ' : ' · готовим ';
-      var mealKey = state.selectedDayIdx + ':' + slot;
-      var isEaten = !!state.eatenMeals[mealKey];
-      var isLocked = !!state.lockedMeals[mealKey];
+      var slotVerb = slot === 'fruit' ? ' · ' : ' · готовим ';
+      var isEaten = isCombinedSlot
+        ? !!(state.eatenMeals[state.selectedDayIdx + ':lunch'] && state.eatenMeals[state.selectedDayIdx + ':dinner'])
+        : !!state.eatenMeals[state.selectedDayIdx + ':' + slot];
+      var isLocked = isCombinedSlot
+        ? !!(state.lockedMeals[state.selectedDayIdx + ':lunch'] || state.lockedMeals[state.selectedDayIdx + ':dinner'])
+        : !!state.lockedMeals[state.selectedDayIdx + ':' + slot];
       html +=
         '<article class="meal-card' + (isEaten ? ' meal-card--eaten' : '') + '" data-open-recipe="' + escapeHtml(r.id) + '" data-open-day="' + state.selectedDayIdx + '" data-open-slot="' + slot + '">' +
           '<div class="meal-card__thumb" style="background:linear-gradient(135deg,' + grad[0] + ',' + grad[1] + ')">' +
             '<span>' + escapeHtml(r.emoji || meta.emoji) + '</span>' +
           '</div>' +
           '<div class="meal-card__body">' +
-            '<span class="meal-card__slot" style="color:' + meta.color + '">' + meta.emoji + ' ' + meta.label + slotVerb + formatNum(totalScale) + ' порц.</span>' +
+            '<span class="meal-card__slot" style="color:' + meta.color + '">' + meta.emoji + ' ' + meta.label + slotVerb + formatNum(dayCookPortions) + ' порц.</span>' +
             '<h3 class="meal-card__title">' + escapeHtml(r.title) + '</h3>' +
             '<div class="meal-card__meta">' +
               '<span>' + perMealKcalStr + '</span>' +
@@ -889,6 +914,7 @@
       breakfast: 'Завтрак',
       lunch: 'Обед',
       dinner: 'Ужин',
+      lunch_dinner: 'Обед + ужин',
       fruit: 'Фрукты'
     };
 
@@ -963,14 +989,19 @@
           '</div>' +
         '</div>';
 
-      Object.keys(dayPlan.meals).forEach(function (slot) {
-        var r = recipeMap[dayPlan.meals[slot]];
+      var isWeekSameLD = !!(dayPlan.meals && dayPlan.meals.lunch && dayPlan.meals.lunch === dayPlan.meals.dinner);
+      Object.keys(dayPlan.meals).forEach(function (rawSlot) {
+        if (isWeekSameLD && rawSlot === 'dinner') return;
+        var slot = (isWeekSameLD && rawSlot === 'lunch') ? 'lunch_dinner' : rawSlot;
+        var r = recipeMap[dayPlan.meals[rawSlot]];
         if (!r) return;
         var batch = Planner.getSlotBatchInfo(state.plan, idx, slot);
+        var mealsPerDay = slot === 'lunch_dinner' ? 2 : 1;
+        var rowScale = Math.round(totalScale * mealsPerDay * 10) / 10;
         var badge = '';
         if (batch.isBatch) {
           badge = batch.isCookDay
-            ? '<span class="week-batch-tag week-batch-tag--cook">готовим ' + formatNum(batch.span * totalScale) + ' порц.</span>'
+            ? '<span class="week-batch-tag week-batch-tag--cook">готовим ' + formatNum(batch.span * mealsPerDay * totalScale) + ' порц.</span>'
             : '<span class="week-batch-tag week-batch-tag--reheat">с ' + escapeHtml(batch.cookDayShort) + '</span>';
         }
 
@@ -980,7 +1011,7 @@
               '<span class="week-meal-row__tag">' + (slotNames[slot] || slot) + '</span>' +
               '<span class="week-meal-row__name">' + escapeHtml(r.emoji + ' ' + r.title) + badge + '</span>' +
             '</div>' +
-            '<span class="week-meal-row__kcal">' + formatNum(totalScale) + '×</span>' +
+            '<span class="week-meal-row__kcal">' + formatNum(rowScale) + '×</span>' +
           '</div>';
       });
       html += '</div>';
@@ -1059,10 +1090,15 @@
 
     state.activeRecipeId = recipeId;
     state.activeRecipeDayIdx = modalDayIdx;
-    state.activeRecipeBatch = batchContext && batchContext.isBatch ? batchContext : null;
+    state.activeRecipeBatch = batchContext && (batchContext.isBatch || (batchContext.mealsPerDay || 1) > 1)
+      ? batchContext
+      : null;
 
-    if (state.activeRecipeBatch && state.activeRecipeBatch.isCookDay) {
-      state.activeServings = Math.round(state.activeRecipeBatch.span * combinedScale * 100) / 100;
+    var mealsPerDay = (state.activeRecipeBatch && state.activeRecipeBatch.mealsPerDay) || 1;
+    if (state.activeRecipeBatch && state.activeRecipeBatch.isCookDay && (state.activeRecipeBatch.isBatch || mealsPerDay > 1)) {
+      state.activeServings = Math.round(state.activeRecipeBatch.span * mealsPerDay * combinedScale * 100) / 100;
+    } else if (mealsPerDay > 1) {
+      state.activeServings = Math.round(mealsPerDay * combinedScale * 100) / 100;
     } else {
       state.activeServings = combinedScale;
     }
@@ -1089,13 +1125,17 @@
       return '<option value="' + i + '"' + sel + '>' + d.label + '</option>';
     }).join('');
 
+    var defaultAssignSlot = (state.prefs.sameLunchDinner && (recipe.category === 'lunch' || recipe.category === 'dinner'))
+      ? 'lunch_dinner'
+      : recipe.category;
     var slotOptions = [
       { id: 'breakfast', label: 'Завтрак' },
-      { id: 'lunch', label: 'Обед' },
-      { id: 'dinner', label: 'Ужин' },
+      { id: 'lunch_dinner', label: 'Обед и ужин' },
+      { id: 'lunch', label: 'Только обед' },
+      { id: 'dinner', label: 'Только ужин' },
       { id: 'fruit', label: 'Фрукты' }
     ].map(function (s) {
-      var sel = s.id === recipe.category ? ' selected' : '';
+      var sel = s.id === defaultAssignSlot ? ' selected' : '';
       return '<option value="' + s.id + '"' + sel + '>' + s.label + '</option>';
     }).join('');
 
@@ -1118,19 +1158,35 @@
     var combined = dayPlan ? Planner.computeDayCombinedInfo(dayPlan, recipeMap, state.prefs) : null;
     var combinedScale = combined ? combined.totalScale : peopleList.length;
 
+    var mealsPerDay = (state.activeRecipeBatch && state.activeRecipeBatch.mealsPerDay) || 1;
+    var dayPairScale = Math.round(mealsPerDay * combinedScale * 100) / 100;
+
     var presetChips = '';
-    if (state.activeRecipeBatch) {
-      var batchTotal = Math.round(state.activeRecipeBatch.span * combinedScale * 100) / 100;
+    if (state.activeRecipeBatch && state.activeRecipeBatch.isBatch) {
+      var batchTotal = Math.round(state.activeRecipeBatch.span * mealsPerDay * combinedScale * 100) / 100;
+      var batchChipLabel = mealsPerDay > 1
+        ? '🍳 На ' + pluralizeDays(state.activeRecipeBatch.span) + ' (обед+ужин, ' + formatNum(batchTotal) + '×)'
+        : '🍳 На ' + pluralizeDays(state.activeRecipeBatch.span) + ' (' + formatNum(batchTotal) + '×)';
       presetChips +=
         '<button type="button" class="preset-chip' + (Math.abs(mult - batchTotal) < 0.01 ? ' preset-chip--active' : '') + '" data-preset-servings="' + batchTotal + '">' +
-          '🍳 На ' + pluralizeDays(state.activeRecipeBatch.span) + ' (' + formatNum(batchTotal) + '×)' +
+          batchChipLabel +
+        '</button>';
+    }
+
+    if (mealsPerDay > 1) {
+      presetChips +=
+        '<button type="button" class="preset-chip' + (Math.abs(mult - dayPairScale) < 0.01 ? ' preset-chip--active' : '') + '" data-preset-servings="' + dayPairScale + '">' +
+          '🍲 На обед и ужин (' + formatNum(dayPairScale) + '×)' +
         '</button>';
     }
 
     if (peopleList.length > 1) {
+      var singleMealLabel = mealsPerDay > 1
+        ? '👥 На 1 прием (' + formatNum(combinedScale) + '×)'
+        : '👥 На двоих / всех (' + formatNum(combinedScale) + '×)';
       presetChips +=
         '<button type="button" class="preset-chip' + (Math.abs(mult - combinedScale) < 0.01 ? ' preset-chip--active' : '') + '" data-preset-servings="' + combinedScale + '">' +
-          '👥 На двоих / всех (' + formatNum(combinedScale) + '×)' +
+          singleMealLabel +
         '</button>';
     }
 
@@ -1162,9 +1218,11 @@
           '</div>'
         );
       }).join('');
-      var batchHint = state.activeRecipeBatch
-        ? ' <span style="font-weight:500">(за 1 прием из общей заготовки)</span>'
-        : '';
+      var batchHint = mealsPerDay > 1
+        ? ' <span style="font-weight:500">(за 1 прием — на обед и на ужин)</span>'
+        : state.activeRecipeBatch
+          ? ' <span style="font-weight:500">(за 1 прием из общей заготовки)</span>'
+          : '';
       platingGuideHtml =
         '<div class="plating-guide">' +
           '<div class="plating-guide__title">🍽 Сколько положить в тарелку каждому' + batchHint + ':</div>' +
@@ -1172,13 +1230,15 @@
         '</div>';
     }
 
+    var prepBannerTitle = state.activeRecipeBatch && state.activeRecipeBatch.isBatch
+      ? '🍳 Заготовка на ' + pluralizeDays(state.activeRecipeBatch.span) + ' (' + escapeHtml(state.activeRecipeBatch.rangeLabel) + ')' + (mealsPerDay > 1 ? ' · обед и ужин' : '')
+      : mealsPerDay > 1
+        ? '🍲 Одно блюдо сразу на обед и ужин — выберите масштаб'
+        : '👥 Готовим сразу на всех — выберите масштаб';
+
     var prepBannerHtml =
       '<div class="prep-banner">' +
-        '<div class="prep-banner__title">' +
-          (state.activeRecipeBatch
-            ? '🍳 Заготовка на ' + pluralizeDays(state.activeRecipeBatch.span) + ' (' + escapeHtml(state.activeRecipeBatch.rangeLabel) + ')'
-            : '👥 Готовим сразу на всех — выберите масштаб') +
-        '</div>' +
+        '<div class="prep-banner__title">' + prepBannerTitle + '</div>' +
         '<div class="prep-banner__presets">' + presetChips + '</div>' +
       '</div>' +
       platingGuideHtml;
@@ -1459,6 +1519,7 @@
     renderPeopleSummaryList('settings-people-summary', document.getElementById('setting-goal').value);
     document.getElementById('setting-prep-days').value = String(state.prefs.prepDays || 1);
     document.getElementById('setting-season').value = state.prefs.season || 'auto';
+    document.getElementById('setting-same-lunch-dinner').checked = state.prefs.sameLunchDinner !== false;
     document.getElementById('setting-prep-all').checked = !!state.prefs.prepAllMeals;
     document.getElementById('setting-include-fruits').checked = state.prefs.includeFruits !== false;
     document.getElementById('setting-vegetarian').checked = !!state.prefs.vegetarian;
@@ -1476,6 +1537,7 @@
     renderPeopleSummaryList('modal-prefs-people-summary', document.getElementById('modal-goal-select').value);
     document.getElementById('modal-prep-select').value = String(state.prefs.prepDays || 1);
     document.getElementById('modal-season-select').value = state.prefs.season || 'auto';
+    document.getElementById('modal-same-lunch-dinner').checked = state.prefs.sameLunchDinner !== false;
     document.getElementById('modal-prep-all').checked = !!state.prefs.prepAllMeals;
     document.getElementById('modal-include-fruits').checked = state.prefs.includeFruits !== false;
     document.getElementById('modal-vegetarian').checked = !!state.prefs.vegetarian;
@@ -1544,7 +1606,8 @@
         var dayPlan = state.plan.days[idx];
         var lunchR = dayPlan && dayPlan.meals && recipeMap[dayPlan.meals.lunch];
         var dinnerR = dayPlan && dayPlan.meals && recipeMap[dayPlan.meals.dinner];
-        var preview = [lunchR && lunchR.title, dinnerR && dinnerR.title].filter(Boolean).join(' · ');
+        var previewList = [lunchR && lunchR.title, (dinnerR && (!lunchR || dinnerR.id !== lunchR.id)) ? dinnerR.title : ''];
+        var preview = previewList.filter(Boolean).join(' · ');
         return (
           '<button type="button" class="swap-day-btn" data-swap-with-day="' + idx + '"' + (idx === state.swapSourceDayIdx ? ' disabled' : '') + '>' +
             escapeHtml(d.label) +
@@ -1939,13 +2002,17 @@
       return '<option value="' + i + '"' + (i === state.selectedDayIdx ? ' selected' : '') + '>' + d.label + '</option>';
     }).join('');
 
+    var defaultFridgeSlot = (state.prefs.sameLunchDinner && (r.category === 'lunch' || r.category === 'dinner'))
+      ? 'lunch_dinner'
+      : r.category;
     var slotOptions = [
       { id: 'breakfast', label: 'Завтрак' },
-      { id: 'lunch', label: 'Обед' },
-      { id: 'dinner', label: 'Ужин' },
+      { id: 'lunch_dinner', label: 'Обед и ужин' },
+      { id: 'lunch', label: 'Только обед' },
+      { id: 'dinner', label: 'Только ужин' },
       { id: 'fruit', label: 'Фрукты' }
     ].map(function (s) {
-      return '<option value="' + s.id + '"' + (s.id === r.category ? ' selected' : '') + '>' + s.label + '</option>';
+      return '<option value="' + s.id + '"' + (s.id === defaultFridgeSlot ? ' selected' : '') + '>' + s.label + '</option>';
     }).join('');
 
     var matches = RecipeGenerator.findMatchingExistingRecipes(state.fridge.parsedItems, getAllRecipes(), state.prefs.excludedIngredients);
@@ -2103,6 +2170,18 @@
       });
     });
 
+    document.querySelectorAll('[data-same-ld]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nextSame = btn.getAttribute('data-same-ld') === '1';
+        if (nextSame === !!state.prefs.sameLunchDinner) return;
+        var nextPrefs = Object.assign({}, state.prefs, { sameLunchDinner: nextSame });
+        var msg = nextSame
+          ? 'Обед и ужин теперь — одно блюдо 🍲'
+          : 'Обед и ужин теперь — разные блюда 🥗🌙';
+        regeneratePlan(nextPrefs, msg);
+      });
+    });
+
     document.getElementById('btn-generate-week').addEventListener('click', function () {
       regeneratePlan();
     });
@@ -2159,6 +2238,7 @@
         balanceGoal: document.getElementById('modal-goal-select').value,
         prepDays: Number(document.getElementById('modal-prep-select').value),
         season: document.getElementById('modal-season-select').value,
+        sameLunchDinner: document.getElementById('modal-same-lunch-dinner').checked,
         prepAllMeals: document.getElementById('modal-prep-all').checked,
         includeFruits: document.getElementById('modal-include-fruits').checked,
         vegetarian: document.getElementById('modal-vegetarian').checked,
@@ -2186,9 +2266,21 @@
       if (eatenBtn) {
         e.stopPropagation();
         var eSlot = eatenBtn.getAttribute('data-eaten-slot');
-        var eKey = state.selectedDayIdx + ':' + eSlot;
-        if (state.eatenMeals[eKey]) delete state.eatenMeals[eKey];
-        else state.eatenMeals[eKey] = true;
+        if (eSlot === 'lunch_dinner') {
+          var lEaten = !!state.eatenMeals[state.selectedDayIdx + ':lunch'];
+          var dEaten = !!state.eatenMeals[state.selectedDayIdx + ':dinner'];
+          if (lEaten && dEaten) {
+            delete state.eatenMeals[state.selectedDayIdx + ':lunch'];
+            delete state.eatenMeals[state.selectedDayIdx + ':dinner'];
+          } else {
+            state.eatenMeals[state.selectedDayIdx + ':lunch'] = true;
+            state.eatenMeals[state.selectedDayIdx + ':dinner'] = true;
+          }
+        } else {
+          var eKey = state.selectedDayIdx + ':' + eSlot;
+          if (state.eatenMeals[eKey]) delete state.eatenMeals[eKey];
+          else state.eatenMeals[eKey] = true;
+        }
         saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
         renderPlan();
         return;
@@ -2197,13 +2289,26 @@
       if (lockBtn) {
         e.stopPropagation();
         var lSlot = lockBtn.getAttribute('data-lock-slot');
-        var lKey = state.selectedDayIdx + ':' + lSlot;
-        if (state.lockedMeals[lKey]) {
-          delete state.lockedMeals[lKey];
-          showToast('Замок снят 🔓');
+        if (lSlot === 'lunch_dinner') {
+          var bothLocked = !!(state.lockedMeals[state.selectedDayIdx + ':lunch'] || state.lockedMeals[state.selectedDayIdx + ':dinner']);
+          if (bothLocked) {
+            delete state.lockedMeals[state.selectedDayIdx + ':lunch'];
+            delete state.lockedMeals[state.selectedDayIdx + ':dinner'];
+            showToast('Замок снят 🔓');
+          } else {
+            state.lockedMeals[state.selectedDayIdx + ':lunch'] = true;
+            state.lockedMeals[state.selectedDayIdx + ':dinner'] = true;
+            showToast('Блюдо закреплено 🔒 — сохранится при обновлении недели');
+          }
         } else {
-          state.lockedMeals[lKey] = true;
-          showToast('Блюдо закреплено 🔒 — сохранится при обновлении недели');
+          var lKey = state.selectedDayIdx + ':' + lSlot;
+          if (state.lockedMeals[lKey]) {
+            delete state.lockedMeals[lKey];
+            showToast('Замок снят 🔓');
+          } else {
+            state.lockedMeals[lKey] = true;
+            showToast('Блюдо закреплено 🔒 — сохранится при обновлении недели');
+          }
         }
         saveJson(STORAGE_KEYS.lockedMeals, state.lockedMeals);
         renderPlan();
@@ -2213,14 +2318,22 @@
       if (swapBtn) {
         e.stopPropagation();
         var slot = swapBtn.getAttribute('data-swap-slot');
-        if (state.lockedMeals[state.selectedDayIdx + ':' + slot]) {
+        var isSlotLocked = slot === 'lunch_dinner'
+          ? !!(state.lockedMeals[state.selectedDayIdx + ':lunch'] || state.lockedMeals[state.selectedDayIdx + ':dinner'])
+          : !!state.lockedMeals[state.selectedDayIdx + ':' + slot];
+        if (isSlotLocked) {
           showToast('Блюдо закреплено 🔒 — сначала снимите замок');
           return;
         }
         var batch = Planner.getSlotBatchInfo(state.plan, state.selectedDayIdx, slot);
         state.plan = Planner.swapMeal(state.plan, state.selectedDayIdx, slot, getAllRecipes(), state.prefs);
         for (var bd = batch.startDay; bd <= batch.endDay; bd++) {
-          delete state.eatenMeals[bd + ':' + slot];
+          if (slot === 'lunch_dinner') {
+            delete state.eatenMeals[bd + ':lunch'];
+            delete state.eatenMeals[bd + ':dinner'];
+          } else {
+            delete state.eatenMeals[bd + ':' + slot];
+          }
         }
         saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
         saveJson(STORAGE_KEYS.plan, state.plan);
@@ -2387,7 +2500,12 @@
         var dayIdx = Number(document.getElementById('assign-day-select').value);
         var slot = document.getElementById('assign-slot-select').value;
         state.plan = Planner.setMeal(state.plan, dayIdx, slot, state.activeRecipeId);
-        delete state.eatenMeals[dayIdx + ':' + slot];
+        if (slot === 'lunch_dinner') {
+          delete state.eatenMeals[dayIdx + ':lunch'];
+          delete state.eatenMeals[dayIdx + ':dinner'];
+        } else {
+          delete state.eatenMeals[dayIdx + ':' + slot];
+        }
         saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
         saveJson(STORAGE_KEYS.plan, state.plan);
         state.selectedDayIdx = dayIdx;
@@ -2552,6 +2670,7 @@
         balanceGoal: document.getElementById('setting-goal').value,
         prepDays: Number(document.getElementById('setting-prep-days').value),
         season: document.getElementById('setting-season').value,
+        sameLunchDinner: document.getElementById('setting-same-lunch-dinner').checked,
         prepAllMeals: document.getElementById('setting-prep-all').checked,
         includeFruits: document.getElementById('setting-include-fruits').checked,
         vegetarian: document.getElementById('setting-vegetarian').checked,
@@ -2665,7 +2784,12 @@
         var dayIdx = Number(document.getElementById('fridge-assign-day').value);
         var slot = document.getElementById('fridge-assign-slot').value;
         state.plan = Planner.setMeal(state.plan, dayIdx, slot, saved.id);
-        delete state.eatenMeals[dayIdx + ':' + slot];
+        if (slot === 'lunch_dinner') {
+          delete state.eatenMeals[dayIdx + ':lunch'];
+          delete state.eatenMeals[dayIdx + ':dinner'];
+        } else {
+          delete state.eatenMeals[dayIdx + ':' + slot];
+        }
         saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
         saveJson(STORAGE_KEYS.plan, state.plan);
         state.selectedDayIdx = dayIdx;

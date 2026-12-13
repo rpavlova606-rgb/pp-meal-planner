@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
   <div class="app-shell">
@@ -88,6 +88,13 @@
                 <button type="button" class="seg-control__btn seg-control__btn--active" data-prep-days="1">На 1 день</button>
                 <button type="button" class="seg-control__btn" data-prep-days="2">На 2 дня</button>
                 <button type="button" class="seg-control__btn" data-prep-days="3">На 3 дня</button>
+              </div>
+            </div>
+            <div class="prep-bar__group prep-bar__group--prep">
+              <span class="prep-bar__label">🍲 Обед и ужин</span>
+              <div class="seg-control" role="group" aria-label="Формат обеда и ужина">
+                <button type="button" class="seg-control__btn seg-control__btn--active" data-same-ld="1">Одно блюдо</button>
+                <button type="button" class="seg-control__btn" data-same-ld="0">Разные блюда</button>
               </div>
             </div>
           </div>
@@ -309,6 +316,14 @@
 
           <label class="switch-row">
             <span>
+              <strong>Одно блюдо на обед и ужин</strong>
+              <small>Готовите одно основное блюдо сразу на оба приема пищи — быстрее и меньше покупок</small>
+            </span>
+            <input type="checkbox" id="setting-same-lunch-dinner" class="switch-input" checked />
+          </label>
+
+          <label class="switch-row">
+            <span>
               <strong>Готовить впрок и завтраки</strong>
               <small>По умолчанию повторяются только обеды и ужины (фрукты всегда свежие)</small>
             </span>
@@ -485,6 +500,10 @@
         </select>
       </div>
 
+      <label class="switch-row">
+        <span><strong>Одно блюдо на обед и ужин</strong><small>Готовите сразу на оба приема пищи</small></span>
+        <input type="checkbox" id="modal-same-lunch-dinner" class="switch-input" checked />
+      </label>
       <label class="switch-row">
         <span><strong>Готовить впрок и завтраки</strong><small>Если выключено — повторяются только обеды и ужины (фрукты всегда свежие)</small></span>
         <input type="checkbox" id="modal-prep-all" class="switch-input" />
@@ -733,9 +752,9 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/recipes.js?v=18"></script>
-  <script src="js/planner.js?v=18"></script>
-  <script src="js/recipe-generator.js?v=18"></script>
-  <script src="js/app.js?v=18"></script>
+  <script src="js/recipes.js?v=19"></script>
+  <script src="js/planner.js?v=19"></script>
+  <script src="js/recipe-generator.js?v=19"></script>
+  <script src="js/app.js?v=19"></script>
 </body>
 </html>
