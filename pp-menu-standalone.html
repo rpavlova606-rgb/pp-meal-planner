@@ -14,6 +14,7 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <style>
 :root {
+  color-scheme: light;
   --bg: #f5f8f5;
   --surface: #ffffff;
   --surface-soft: #eef4ef;
@@ -57,6 +58,7 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 @media (min-width: 600px) {
@@ -73,8 +75,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 8px;
+  padding: 10px 12px;
   background: rgba(245, 248, 245, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -85,11 +87,18 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.top-bar__brand > div {
+  min-width: 0;
 }
 
 .brand-badge {
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
   border-radius: 12px;
   background: var(--primary);
   display: grid;
@@ -109,6 +118,9 @@ body {
   margin: 0;
   font-size: 12px;
   color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .chip-btn {
@@ -135,12 +147,39 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
+}
+
+.main-content,
+.view {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .chip-btn--install {
   background: var(--primary);
   color: #fff;
   border-color: var(--primary);
+}
+
+@media (max-width: 440px) {
+  .hide-xs {
+    display: none;
+  }
+
+  .plan-actions {
+    flex-wrap: wrap;
+  }
+
+  .plan-actions .btn--grow {
+    flex: 1 1 100%;
+  }
+
+  .plan-actions .btn--soft {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 8px;
+  }
 }
 
 /* Main Content */
@@ -1533,6 +1572,7 @@ body {
   align-items: center;
   gap: 14px;
   margin-bottom: 14px;
+  color: #1b2a22;
 }
 
 .detail-hero__emoji {
@@ -1545,6 +1585,7 @@ body {
   font-size: 19px;
   font-weight: 800;
   line-height: 1.25;
+  color: #1b2a22;
 }
 
 .detail-hero__meta {
@@ -1969,15 +2010,25 @@ body {
 
 .plan-shopping-card__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+}
+
+.plan-shopping-card__head > div:first-child {
+  min-width: 0;
+  flex: 1 1 200px;
 }
 
 .plan-shopping-card__title {
   margin: 2px 0 0;
   font-size: 17px;
   font-weight: 800;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .plan-shopping-body {
@@ -2577,6 +2628,7 @@ body {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2763,6 +2815,7 @@ body {
 
 /* Dark Theme */
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #101714;
   --surface: #18221d;
   --surface-soft: #223029;
@@ -2795,6 +2848,11 @@ html[data-theme="dark"] body {
 [data-theme="dark"] .recipe-card__fav {
   background: rgba(16, 23, 20, 0.85);
   color: var(--text);
+}
+
+[data-theme="dark"] .detail-hero .recipe-card__cat {
+  background: rgba(255, 255, 255, 0.88);
+  color: #1b2a22;
 }
 
 [data-theme="dark"] .plating-guide {
@@ -2919,7 +2977,7 @@ html[data-theme="dark"] body {
           📲 Установить
         </button>
         <button type="button" class="chip-btn" id="btn-open-phone" title="Открыть на телефоне">
-          <span aria-hidden="true">📱</span> На телефон
+          <span aria-hidden="true">📱</span><span class="hide-xs"> На телефон</span>
         </button>
       </div>
     </header>
@@ -6057,6 +6115,10 @@ html[data-theme="dark"] body {
     var nameLow = String(name || '').toLowerCase();
     if (amt <= 0 || uLow === 'по вкусу') return 'по вкусу';
 
+    if (uLow === 'зубч') {
+      return Math.ceil(amt) + ' зубч';
+    }
+
     if (uLow === 'шт') {
       var qty = Math.ceil(amt);
       if (nameLow.indexOf('яйц') !== -1 && qty >= 8) {
@@ -6683,7 +6745,7 @@ html[data-theme="dark"] body {
   // Database of balanced nutrition ingredients (macros per 100g or per 1 unit for eggs)
   var INGREDIENT_DB = [
     // --- Proteins ---
-    { key: 'chicken', name: 'Куриное филе', aliases: ['курица', 'куриная грудка', 'грудка', 'филе курицы', 'куриное'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 113, p: 23.6, f: 1.9, c: 0, fiber: 0 }, defaultAmount: 130, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
+    { key: 'chicken', name: 'Куриное филе', aliases: ['курица', 'куриная грудка', 'грудка', 'филе курицы', 'куриное филе'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 113, p: 23.6, f: 1.9, c: 0, fiber: 0 }, defaultAmount: 130, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'turkey', name: 'Филе индейки', aliases: ['индейка', 'грудка индейки', 'бедро индейки', 'филе индейки'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 115, p: 22, f: 2.5, c: 0, fiber: 0 }, defaultAmount: 130, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'beef', name: 'Говядина нежирная', aliases: ['говядина', 'вырезка говядины', 'мясо', 'телятина'], role: 'protein', subType: 'meat', proteinType: 'meat', per100: { kcal: 158, p: 22, f: 7.5, c: 0, fiber: 0 }, defaultAmount: 120, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'salmon_steak', name: 'Стейк лосося', aliases: ['лосось', 'стейк лосося', 'семга', 'форель', 'стейк семги'], role: 'protein', subType: 'fatty_fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 205, p: 20, f: 13, c: 0, fiber: 0 }, defaultAmount: 140, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
@@ -7046,7 +7108,7 @@ html[data-theme="dark"] body {
       timeMin = 25;
       title = 'Запеченное блюдо: ' + joinNames(mainNames);
       if (grains.length > 0) {
-        steps.push('Поставьте вариться ' + joinNames(grains.map(function (i) { return i.name.toLowerCase(); })) + ' до готовности согласно инструкции.');
+        steps.push('Поставьте вариться гарнир (' + joinNames(grains.map(function (i) { return i.name.toLowerCase(); })) + ') до готовности согласно инструкции.');
       }
       if (proteins.length > 0) {
         steps.push('Подготовьте ' + joinNames(proteins.map(function (i) { return i.name.toLowerCase(); })) + ': посолите, добавьте любимые специи и выложите в форму для запекания.');
@@ -7065,7 +7127,7 @@ html[data-theme="dark"] body {
     timeMin = 20;
     title = (style === 'bowl' ? 'Теплый боул: ' : 'На сковороде: ') + joinNames(mainNames);
     if (grains.length > 0) {
-      steps.push('Отварите ' + joinNames(grains.map(function (i) { return i.name.toLowerCase(); })) + ' в подсоленной воде до готовности.');
+      steps.push('Отварите гарнир (' + joinNames(grains.map(function (i) { return i.name.toLowerCase(); })) + ') в подсоленной воде до готовности.');
     }
     if (proteins.length > 0) {
       steps.push('Нарежьте ' + joinNames(proteins.map(function (i) { return i.name.toLowerCase(); })) + ' и приготовьте на разогретой антипригарной сковороде (с каплей масла или воды) 6–10 минут до готовности.');
@@ -8329,6 +8391,7 @@ html[data-theme="dark"] body {
     var toggleBtn = document.getElementById('btn-plan-shop-toggle');
     if (!bodyEl) return;
 
+    var peopleList = state.prefs.people || [];
     var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
     var budget = Planner.estimateShoppingBudget(split.activeGroups, {
       excludeKeys: state.homeStaples,
@@ -9470,7 +9533,7 @@ html[data-theme="dark"] body {
               '<span class="gen-option-card__emoji">' + escapeHtml(item.recipe.emoji) + '</span>' +
               '<div class="gen-option-card__body">' +
                 '<div class="gen-option-card__title">' + escapeHtml(item.recipe.title) + '</div>' +
-                '<div class="gen-option-card__meta">' + escapeHtml(oCat.label) + ' · ' + item.recipe.timeMin + ' мин · из ' + item.usedNames.length + ' из ' + item.totalSelected + ' прод.</div>' +
+                '<div class="gen-option-card__meta">' + escapeHtml(oCat.label) + ' · ' + item.recipe.timeMin + ' мин · ' + item.usedNames.length + ' из ' + item.totalSelected + ' прод.</div>' +
               '</div>' +
               '<span class="gen-option-card__kcal">' + item.recipe.calories + ' ккал</span>' +
             '</button>'

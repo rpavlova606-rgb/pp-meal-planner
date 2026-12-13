@@ -6,7 +6,7 @@
   // Database of balanced nutrition ingredients (macros per 100g or per 1 unit for eggs)
   var INGREDIENT_DB = [
     // --- Proteins ---
-    { key: 'chicken', name: 'Куриное филе', aliases: ['курица', 'куриная грудка', 'грудка', 'филе курицы', 'куриное'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 113, p: 23.6, f: 1.9, c: 0, fiber: 0 }, defaultAmount: 130, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
+    { key: 'chicken', name: 'Куриное филе', aliases: ['курица', 'куриная грудка', 'грудка', 'филе курицы', 'куриное филе'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 113, p: 23.6, f: 1.9, c: 0, fiber: 0 }, defaultAmount: 130, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'turkey', name: 'Филе индейки', aliases: ['индейка', 'грудка индейки', 'бедро индейки', 'филе индейки'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 115, p: 22, f: 2.5, c: 0, fiber: 0 }, defaultAmount: 130, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'beef', name: 'Говядина нежирная', aliases: ['говядина', 'вырезка говядины', 'мясо', 'телятина'], role: 'protein', subType: 'meat', proteinType: 'meat', per100: { kcal: 158, p: 22, f: 7.5, c: 0, fiber: 0 }, defaultAmount: 120, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'salmon_steak', name: 'Стейк лосося', aliases: ['лосось', 'стейк лосося', 'семга', 'форель', 'стейк семги'], role: 'protein', subType: 'fatty_fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 205, p: 20, f: 13, c: 0, fiber: 0 }, defaultAmount: 140, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
@@ -369,7 +369,7 @@
       timeMin = 25;
       title = 'Запеченное блюдо: ' + joinNames(mainNames);
       if (grains.length > 0) {
-        steps.push('Поставьте вариться ' + joinNames(grains.map(function (i) { return i.name.toLowerCase(); })) + ' до готовности согласно инструкции.');
+        steps.push('Поставьте вариться гарнир (' + joinNames(grains.map(function (i) { return i.name.toLowerCase(); })) + ') до готовности согласно инструкции.');
       }
       if (proteins.length > 0) {
         steps.push('Подготовьте ' + joinNames(proteins.map(function (i) { return i.name.toLowerCase(); })) + ': посолите, добавьте любимые специи и выложите в форму для запекания.');
@@ -388,7 +388,7 @@
     timeMin = 20;
     title = (style === 'bowl' ? 'Теплый боул: ' : 'На сковороде: ') + joinNames(mainNames);
     if (grains.length > 0) {
-      steps.push('Отварите ' + joinNames(grains.map(function (i) { return i.name.toLowerCase(); })) + ' в подсоленной воде до готовности.');
+      steps.push('Отварите гарнир (' + joinNames(grains.map(function (i) { return i.name.toLowerCase(); })) + ') в подсоленной воде до готовности.');
     }
     if (proteins.length > 0) {
       steps.push('Нарежьте ' + joinNames(proteins.map(function (i) { return i.name.toLowerCase(); })) + ' и приготовьте на разогретой антипригарной сковороде (с каплей масла или воды) 6–10 минут до готовности.');

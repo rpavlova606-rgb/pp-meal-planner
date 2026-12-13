@@ -812,6 +812,10 @@
     var nameLow = String(name || '').toLowerCase();
     if (amt <= 0 || uLow === 'по вкусу') return 'по вкусу';
 
+    if (uLow === 'зубч') {
+      return Math.ceil(amt) + ' зубч';
+    }
+
     if (uLow === 'шт') {
       var qty = Math.ceil(amt);
       if (nameLow.indexOf('яйц') !== -1 && qty >= 8) {

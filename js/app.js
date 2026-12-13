@@ -808,6 +808,7 @@
     var toggleBtn = document.getElementById('btn-plan-shop-toggle');
     if (!bodyEl) return;
 
+    var peopleList = state.prefs.people || [];
     var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
     var budget = Planner.estimateShoppingBudget(split.activeGroups, {
       excludeKeys: state.homeStaples,
@@ -1949,7 +1950,7 @@
               '<span class="gen-option-card__emoji">' + escapeHtml(item.recipe.emoji) + '</span>' +
               '<div class="gen-option-card__body">' +
                 '<div class="gen-option-card__title">' + escapeHtml(item.recipe.title) + '</div>' +
-                '<div class="gen-option-card__meta">' + escapeHtml(oCat.label) + ' · ' + item.recipe.timeMin + ' мин · из ' + item.usedNames.length + ' из ' + item.totalSelected + ' прод.</div>' +
+                '<div class="gen-option-card__meta">' + escapeHtml(oCat.label) + ' · ' + item.recipe.timeMin + ' мин · ' + item.usedNames.length + ' из ' + item.totalSelected + ' прод.</div>' +
               '</div>' +
               '<span class="gen-option-card__kcal">' + item.recipe.calories + ' ккал</span>' +
             '</button>'
