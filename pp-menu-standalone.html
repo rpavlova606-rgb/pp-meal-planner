@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Баланс Меню" />
-  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 49 рецептов и сезонных фруктов, генератор меню и список покупок." />
+  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 59 рецептов и сезонных фруктов, генератор меню и список покупок." />
   <title>Баланс Меню — Сбалансированное питание на неделю</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -3057,7 +3057,7 @@ html[data-theme="dark"] body {
         <div class="section-header-row">
           <div>
             <span class="eyebrow">Сбалансированные блюда</span>
-            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">49</span></h2>
+            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">59</span></h2>
           </div>
           <div class="header-btn-group">
             <button type="button" class="btn btn--primary btn--sm" id="btn-open-fridge-recipes">
@@ -3711,7 +3711,7 @@ html[data-theme="dark"] body {
   };
 
   PPApp.DEFAULT_RECIPES = [
-    // ==================== ЗАВТРАКИ (10) ====================
+    // ==================== ЗАВТРАКИ (23) ====================
     {
       id: 'b1',
       title: 'Классический овсяноблин с сыром',
@@ -4143,6 +4143,343 @@ html[data-theme="dark"] body {
         'Очистите яблоко и натрите на крупной терке. Измельчите овсяные хлопья в муку.',
         'Смешайте творог, яйцо, овсяную муку, яблоко и корицу.',
         'Обжарьте маленькие сырники на сухой антипригарной сковороде по 3 минуты с каждой стороны под крышкой.'
+      ]
+    },
+    {
+      id: 'b14',
+      title: 'Скрэмбл с шампиньонами, шпинатом и цельнозерновым тостом',
+      category: 'breakfast',
+      emoji: '🍳',
+      gradient: ['#BBF7D0', '#16A34A'],
+      timeMin: 10,
+      servings: 1,
+      calories: 305,
+      protein: 17,
+      fat: 14.5,
+      carbs: 24,
+      fiber: 5.5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Нежный скрэмбл с грибами, зеленью, черри и цельнозерновым тостом без молочных продуктов.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'complex-carbs', 'healthy-fats'],
+      ingredients: [
+        { name: 'Яйцо куриное', amount: 2, unit: 'шт', aisle: 'dairy' },
+        { name: 'Шампиньоны', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Шпинат', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты черри', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Хлеб цельнозерновой', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте шампиньоны пластинками и обжарьте на оливковом масле 3–4 минуты, затем добавьте шпинат еще на 1 минуту.',
+        'Взбейте яйца с солью и перцем, влейте на сковороду и помешивайте лопаткой на тихом огне 2–3 минуты до кремовой текстуры.',
+        'Подсушите ломтик цельнозернового хлеба и подавайте со скрэмблом и половинками томатов черри.'
+      ]
+    },
+    {
+      id: 'b15',
+      title: 'Цельнозерновые тосты с тунцом, яйцом и свежим огурцом',
+      category: 'breakfast',
+      emoji: '🥪',
+      gradient: ['#BAE6FD', '#0284C7'],
+      timeMin: 8,
+      servings: 1,
+      calories: 315,
+      protein: 28,
+      fat: 10,
+      carbs: 27,
+      fiber: 5,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Быстрый белковый завтрак с омега-3, хрустящим огурцом и цельнозерновым хлебом.',
+      tags: ['dairy-free', 'omega-3', 'quick', 'high-protein', 'complex-carbs'],
+      ingredients: [
+        { name: 'Хлеб цельнозерновой', amount: 50, unit: 'г', aisle: 'grains' },
+        { name: 'Тунец в собственном соку', amount: 70, unit: 'г', aisle: 'meat' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Огурец', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 25, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' }
+      ],
+      steps: [
+        'Отварите яйцо вкрутую или всмятку, хлеб слегка подсушите на сухой сковороде или в тостере.',
+        'Слейте жидкость с тунца, разомните вилкой с оливковым маслом, лимонным соком и мелко рубленной зеленью.',
+        'Выложите на тосты листья салата, тунца, кружочки свежего огурца и дольки яйца.'
+      ]
+    },
+    {
+      id: 'b16',
+      title: 'Бананово-овсяные ПП-панкейки с йогуртом и ягодами',
+      category: 'breakfast',
+      emoji: '🥞',
+      gradient: ['#FEF08A', '#EAB308'],
+      timeMin: 12,
+      servings: 1,
+      calories: 330,
+      protein: 16,
+      fat: 7.5,
+      carbs: 49,
+      fiber: 6.5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: false,
+      description: 'Пышные полезные панкейки без сахара на перемолотой овсянке с греческим йогуртом и ягодами.',
+      tags: ['vegetarian', 'quick', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Банан', amount: 80, unit: 'г', aisle: 'fruits' },
+        { name: 'Овсяные хлопья', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Йогурт греческий', amount: 50, unit: 'г', aisle: 'dairy' },
+        { name: 'Ягоды', amount: 50, unit: 'г', aisle: 'fruits' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Измельчите овсяные хлопья в муку, разомните спелый банан вилкой и смешайте с яйцом и корицей (или пробейте все блендером).',
+        'Разогрейте сухую антипригарную сковороду и выкладывайте тесто ложкой небольшими оладьями.',
+        'Выпекайте по 2 минуты с каждой стороны под крышкой. Подавайте с греческим йогуртом и ягодами.'
+      ]
+    },
+    {
+      id: 'b17',
+      title: 'Творожный боул с грушей, орехами и корицей',
+      category: 'breakfast',
+      emoji: '🍐',
+      gradient: ['#FDE68A', '#D97706'],
+      timeMin: 5,
+      servings: 1,
+      calories: 350,
+      protein: 32,
+      fat: 16,
+      carbs: 21,
+      fiber: 6.5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Завтрак без плиты за 5 минут: много белка, клетчатка груши и чиа, полезные жиры из орехов.',
+      tags: ['vegetarian', 'quick', 'high-protein', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 160, unit: 'г', aisle: 'dairy' },
+        { name: 'Йогурт греческий', amount: 40, unit: 'г', aisle: 'dairy' },
+        { name: 'Груша', amount: 120, unit: 'г', aisle: 'fruits' },
+        { name: 'Грецкие орехи или миндаль', amount: 15, unit: 'г', aisle: 'pantry' },
+        { name: 'Семена чиа', amount: 5, unit: 'г', aisle: 'pantry' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Соедините в глубокой тарелке творог и греческий йогурт до мягкой кремовой консистенции.',
+        'Нарежьте спелую грушу кубиками или тонкими дольками и выложите сверху.',
+        'Посыпьте рублеными орехами, семенами чиа и корицей.'
+      ]
+    },
+    {
+      id: 'b18',
+      title: 'Несладкая овсянка с яйцом всмятку, сыром и черри',
+      category: 'breakfast',
+      emoji: '🥣',
+      gradient: ['#D9F99D', '#16A34A'],
+      timeMin: 12,
+      servings: 1,
+      calories: 335,
+      protein: 18,
+      fat: 14,
+      carbs: 34,
+      fiber: 5.5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Сытный соленый вариант овсяной каши: медленные углеводы, расплавленный сыр, яйцо и томаты.',
+      tags: ['vegetarian', 'quick', 'complex-carbs', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Овсяные хлопья', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Сыр легкий', amount: 25, unit: 'г', aisle: 'dairy' },
+        { name: 'Томаты черри', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите овсяные хлопья долгой варки на воде с щепоткой соли за 6–8 минут; параллельно сварите яйцо всмятку (6 минут).',
+        'Вмешайте в горячую кашу тертый легкий сыр, чтобы он расплавился.',
+        'Выложите сверху половинки очищенного яйца, черри и зелень, сбрызните оливковым маслом и поперчите.'
+      ]
+    },
+    {
+      id: 'b19',
+      title: 'Теплая киноа на молоке с яблоком, орехами и корицей',
+      category: 'breakfast',
+      emoji: '🍲',
+      gradient: ['#FED7AA', '#EA580C'],
+      timeMin: 18,
+      servings: 1,
+      calories: 355,
+      protein: 12.5,
+      fat: 12.5,
+      carbs: 48,
+      fiber: 6.5,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Полезная альтернатива привычным кашам: полноценный растительный белок киноа, яблоко и орехи.',
+      tags: ['vegetarian', 'complex-carbs', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Киноа', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Молоко', amount: 140, unit: 'мл', aisle: 'dairy' },
+        { name: 'Яблоко', amount: 90, unit: 'г', aisle: 'fruits' },
+        { name: 'Грецкие орехи или миндаль', amount: 12, unit: 'г', aisle: 'pantry' },
+        { name: 'Мед', amount: 5, unit: 'г', aisle: 'pantry' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Тщательно промойте киноа, залейте молоком (можно добавить немного воды) и варите на медленном огне 14–15 минут.',
+        'Нарежьте яблоко мелкими кубиками и добавьте к каше за 2 минуты до конца варки вместе с корицей.',
+        'Переложите в миску, посыпьте рублеными орехами и добавьте каплю меда.'
+      ]
+    },
+    {
+      id: 'b20',
+      title: 'Кабачковые оладьи с легким сыром и греческим йогуртом',
+      category: 'breakfast',
+      emoji: '🥒',
+      gradient: ['#A7F3D0', '#059669'],
+      timeMin: 16,
+      servings: 1,
+      calories: 305,
+      protein: 22,
+      fat: 11,
+      carbs: 28,
+      fiber: 5.5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Легкие овощные оладьи на овсяной муке с сыром и соусом из греческого йогурта и зелени.',
+      tags: ['vegetarian', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Кабачок', amount: 180, unit: 'г', aisle: 'produce' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Овсяные хлопья', amount: 30, unit: 'г', aisle: 'grains' },
+        { name: 'Сыр легкий', amount: 30, unit: 'г', aisle: 'dairy' },
+        { name: 'Йогурт греческий', amount: 60, unit: 'г', aisle: 'dairy' },
+        { name: 'Зелень свежая', amount: 15, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Натрите кабачок на средней терке, слегка посолите и через 2 минуты хорошо отожмите лишний сок.',
+        'Добавьте к кабачку яйцо, измельченную в муку овсянку, тертый сыр, половину зелени и перец.',
+        'Выпекайте оладьи на чуть смазанной маслом сковороде по 3–4 минуты с каждой стороны под крышкой. Подавайте с йогуртом и зеленью.'
+      ]
+    },
+    {
+      id: 'b21',
+      title: 'Горячий цельнозерновой тост с индейкой, сыром и овощами',
+      category: 'breakfast',
+      emoji: '🥪',
+      gradient: ['#FDE68A', '#F59E0B'],
+      timeMin: 12,
+      servings: 1,
+      calories: 310,
+      protein: 29,
+      fat: 8.5,
+      carbs: 28,
+      fiber: 5,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Сытный теплый сэндвич с нежной грудкой индейки, расплавленным легким сыром и свежими овощами.',
+      tags: ['quick', 'high-protein', 'complex-carbs'],
+      ingredients: [
+        { name: 'Хлеб цельнозерновой', amount: 55, unit: 'г', aisle: 'grains' },
+        { name: 'Филе индейки', amount: 70, unit: 'г', aisle: 'meat' },
+        { name: 'Сыр легкий', amount: 25, unit: 'г', aisle: 'dairy' },
+        { name: 'Томаты', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 20, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 3, unit: 'мл', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте филе индейки тонкими ломтиками и быстро обжарьте на сковороде с каплей оливкового масла по 2 минуты с каждой стороны (или возьмите готовую запеченную грудку).',
+        'Подсушите цельнозерновой хлеб, положите на него индейку и ломтик легкого сыра, прогрейте 1 минуту под крышкой.',
+        'Добавьте листья салата и подавайте со свежими томатами и огурцом.'
+      ]
+    },
+    {
+      id: 'b22',
+      title: 'Фриттата с брокколи, болгарским перцем и сыром фета',
+      category: 'breakfast',
+      emoji: '🥦',
+      gradient: ['#BBF7D0', '#10B981'],
+      timeMin: 14,
+      servings: 1,
+      calories: 320,
+      protein: 19.5,
+      fat: 17,
+      carbs: 22,
+      fiber: 5.5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Средиземноморский овощной омлет-запеканка с брокколи, сладким перцем, фетой и тостом.',
+      tags: ['vegetarian', 'quick', 'high-protein', 'healthy-fats'],
+      ingredients: [
+        { name: 'Яйцо куриное', amount: 2, unit: 'шт', aisle: 'dairy' },
+        { name: 'Брокколи', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Сыр фета', amount: 30, unit: 'г', aisle: 'dairy' },
+        { name: 'Хлеб цельнозерновой', amount: 30, unit: 'г', aisle: 'grains' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Мелко разделите брокколи на соцветия, нарежьте перец кубиками и припустите на оливковом масле 3–4 минуты.',
+        'Взбейте яйца с щепоткой перца, залейте овощи, сверху покрошите сыр фета.',
+        'Готовьте под крышкой на слабом огне 5–6 минут до схватывания. Подавайте с цельнозерновым тостом.'
+      ]
+    },
+    {
+      id: 'b23',
+      title: 'Овсянка на воде с бананом, семенами чиа и орехами',
+      category: 'breakfast',
+      emoji: '🥣',
+      gradient: ['#FEF08A', '#D97706'],
+      timeMin: 8,
+      servings: 1,
+      calories: 340,
+      protein: 10,
+      fat: 13,
+      carbs: 47,
+      fiber: 8.5,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Легкий безмолочный завтрак, богатый клетчаткой и омега-3: натуральная сладость банана, орехи и чиа.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'complex-carbs', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Овсяные хлопья', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Банан', amount: 80, unit: 'г', aisle: 'fruits' },
+        { name: 'Грецкие орехи или миндаль', amount: 15, unit: 'г', aisle: 'pantry' },
+        { name: 'Семена чиа', amount: 8, unit: 'г', aisle: 'pantry' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите овсяные хлопья долгой варки на воде в течение 6–7 минут.',
+        'Нарежьте половину банана и разомните прямо в горячую кашу для кремовости и сладости, всыпьте чиа и корицу.',
+        'Выложите оставшиеся кружочки банана и посыпьте рублеными орехами.'
       ]
     },
 
