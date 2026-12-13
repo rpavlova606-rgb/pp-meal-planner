@@ -77,6 +77,7 @@
     timer: { running: false, remainingSec: 0, totalSec: 0, title: '', intervalId: null },
     wakeLockSentinel: null,
     wakeLockEnabled: false,
+    wakeLockWanted: false,
     shopDays: 7,
     swapSourceDayIdx: 0,
     plan: loadJson(STORAGE_KEYS.plan, null),
@@ -276,7 +277,10 @@
     btn.textContent = state.wakeLockEnabled ? '☀️ Экран не гаснет' : '☀️ Не гасить экран';
   }
 
-  function releaseWakeLock() {
+  function releaseWakeLock(keepWanted) {
+    if (!keepWanted) {
+      state.wakeLockWanted = false;
+    }
     state.wakeLockEnabled = false;
     if (state.wakeLockSentinel) {
       try {
@@ -289,9 +293,25 @@
     updateWakeLockButton();
   }
 
+  function requestWakeLockSilent() {
+    if (!('wakeLock' in navigator) || !state.wakeLockWanted) return;
+    navigator.wakeLock.request('screen').then(function (sentinel) {
+      state.wakeLockSentinel = sentinel;
+      state.wakeLockEnabled = true;
+      sentinel.addEventListener('release', function () {
+        state.wakeLockEnabled = false;
+        state.wakeLockSentinel = null;
+        updateWakeLockButton();
+      });
+      updateWakeLockButton();
+    }).catch(function () {
+      // Ignore silent re-acquire failures
+    });
+  }
+
   function toggleWakeLock() {
-    if (state.wakeLockEnabled) {
-      releaseWakeLock();
+    if (state.wakeLockEnabled || state.wakeLockWanted) {
+      releaseWakeLock(false);
       showToast('Блокировка экрана включена как обычно');
       return;
     }
@@ -299,6 +319,7 @@
       showToast('Браузер не поддерживает удержание экрана — увеличьте автоблокировку в настройках');
       return;
     }
+    state.wakeLockWanted = true;
     navigator.wakeLock.request('screen').then(function (sentinel) {
       state.wakeLockSentinel = sentinel;
       state.wakeLockEnabled = true;
@@ -310,6 +331,7 @@
       updateWakeLockButton();
       showToast('Экран не будет гаснуть во время готовки ☀️');
     }).catch(function () {
+      state.wakeLockWanted = false;
       showToast('Не удалось удержать экран активным');
     });
   }
@@ -352,15 +374,16 @@
     var barToggle = document.getElementById('btn-bar-timer-toggle');
 
     var hasTimer = state.timer.remainingSec > 0;
+    var isSameRecipe = hasTimer && modalBtn && modalBtn.getAttribute('data-recipe-title') === state.timer.title;
     if (modalBtn) {
       var defaultMin = Number(modalBtn.getAttribute('data-default-min')) || 10;
-      modalBtn.classList.toggle('cook-btn--active', state.timer.running);
-      modalBtn.textContent = hasTimer
+      modalBtn.classList.toggle('cook-btn--active', !!(isSameRecipe && state.timer.running));
+      modalBtn.textContent = isSameRecipe
         ? (state.timer.running ? '⏸ ' + formatTimerClock(state.timer.remainingSec) : '▶ ' + formatTimerClock(state.timer.remainingSec))
         : '⏱ Таймер ' + defaultMin + ' мин';
     }
     if (modalResetBtn) {
-      modalResetBtn.hidden = !hasTimer;
+      modalResetBtn.hidden = !isSameRecipe;
     }
     if (barEl) {
       barEl.hidden = !hasTimer;
@@ -1185,7 +1208,7 @@
         '<button type="button" class="cook-btn' + (state.wakeLockEnabled ? ' cook-btn--active' : '') + '" id="btn-wake-lock">' +
           (state.wakeLockEnabled ? '☀️ Экран не гаснет' : '☀️ Не гасить экран') +
         '</button>' +
-        '<button type="button" class="cook-btn" id="btn-cook-timer" data-default-min="' + (recipe.timeMin || 10) + '">' +
+        '<button type="button" class="cook-btn" id="btn-cook-timer" data-default-min="' + (recipe.timeMin || 10) + '" data-recipe-title="' + escapeHtml(recipe.title) + '">' +
           '⏱ Таймер ' + (recipe.timeMin || 10) + ' мин' +
         '</button>' +
         '<button type="button" class="cook-btn" id="btn-cook-timer-reset" hidden title="Сбросить таймер">✕</button>' +
@@ -1589,6 +1612,11 @@
     var el2 = document.getElementById('modal-phone-url');
     if (el1) el1.textContent = urlText;
     if (el2) el2.textContent = urlText;
+    if (location.protocol === 'https:') {
+      document.querySelectorAll('.phone-url-box__label').forEach(function (lbl) {
+        lbl.textContent = 'Постоянная ссылка на приложение (HTTPS):';
+      });
+    }
   }
 
   function getShareBaseUrl() {
@@ -1604,6 +1632,23 @@
     if (h.indexOf('#sync=') !== 0) return false;
     var decoded = Planner.decodeSyncPayload(h);
     if (!decoded) return false;
+
+    var recipeMap = getRecipeMap();
+    var replacedCustom = 0;
+    decoded.plan.days.forEach(function (day) {
+      if (!day || !day.meals) return;
+      Object.keys(day.meals).forEach(function (slot) {
+        var rid = day.meals[slot];
+        if (rid && !recipeMap[rid]) {
+          var pool = PPApp.DEFAULT_RECIPES.filter(function (r) { return r.category === slot; });
+          if (pool.length > 0) {
+            day.meals[slot] = pool[0].id;
+            replacedCustom += 1;
+          }
+        }
+      });
+    });
+
     state.prefs = decoded.prefs;
     state.plan = decoded.plan;
     state.lockedMeals = decoded.lockedMeals || {};
@@ -1621,7 +1666,11 @@
     }
     renderPlan();
     renderSettings();
-    showToast('Загружено общее меню партнёра! 👥');
+    showToast(
+      replacedCustom > 0
+        ? 'Загружено меню партнёра 👥 (личные рецепты заменены на похожие из базы)'
+        : 'Загружено общее меню партнёра! 👥'
+    );
     return true;
   }
 
@@ -2573,6 +2622,9 @@
       state.customPrices = {};
       state.theme = 'auto';
       state.shopDays = 7;
+      state.selectedDayIdx = getTodayDayIdx();
+      stopCookTimer();
+      releaseWakeLock(false);
       applyTheme();
       state.plan = Planner.generateWeeklyPlan(getAllRecipes(), state.prefs);
       saveJson(STORAGE_KEYS.plan, state.plan);
@@ -2785,6 +2837,22 @@
         });
       }
     }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && state.wakeLockWanted) {
+        var modalEl = document.getElementById('modal-recipe');
+        if (modalEl && !modalEl.hidden) {
+          requestWakeLockSilent();
+        }
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      document.querySelectorAll('.modal-backdrop').forEach(function (m) {
+        if (!m.hidden) closeModal(m.id);
+      });
+    });
 
     document.getElementById('btn-sync-partner').addEventListener('click', function () {
       var code = Planner.encodeSyncPayload(state.plan, state.prefs, state.lockedMeals);

@@ -1,13 +1,13 @@
-const CACHE_NAME = 'pp-menu-v15';
+const CACHE_NAME = 'pp-menu-v16';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=15',
+  './styles.css?v=16',
   './manifest.json',
-  './js/recipes.js?v=15',
-  './js/planner.js?v=15',
-  './js/recipe-generator.js?v=15',
-  './js/app.js?v=15',
+  './js/recipes.js?v=16',
+  './js/planner.js?v=16',
+  './js/recipe-generator.js?v=16',
+  './js/app.js?v=16',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png'
@@ -31,11 +31,11 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.pathname.startsWith('/api/')) {
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
     return;
   }
 
-  // Network-first with cache fallback so phone updates show up immediately
+  // Network-first with cache fallback so phone updates and offline navigation work reliably
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -45,6 +45,14 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() =>
+        caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html').then((idx) => idx || caches.match('./'));
+          }
+          return undefined;
+        })
+      )
   );
 });

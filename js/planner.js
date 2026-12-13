@@ -1085,17 +1085,20 @@
         }).join(' + ') + ')'
       : '🛒 Список покупок ' + scope;
     var lines = [title, ''];
+    var pendingCount = 0;
     (groups || []).forEach(function (grp) {
       var pendingItems = grp.items.filter(function (item) {
         return !checked[item.id];
       });
       if (pendingItems.length === 0) return;
+      pendingCount += pendingItems.length;
       lines.push(grp.emoji + ' ' + grp.label + ':');
       pendingItems.forEach(function (item) {
         lines.push('  ☐ ' + item.name + ' — ' + item.amountText);
       });
       lines.push('');
     });
+    if (pendingCount === 0) return '';
     return lines.join('\n').trim();
   }
 

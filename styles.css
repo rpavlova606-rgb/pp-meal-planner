@@ -2762,8 +2762,8 @@ body {
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
 }
 
-[data-theme="dark"] html,
-[data-theme="dark"] body {
+html[data-theme="dark"],
+html[data-theme="dark"] body {
   background: #0a100d;
   color: var(--text);
 }
@@ -2850,4 +2850,35 @@ body {
 [data-theme="dark"] .active-timer-bar {
   background: #223029;
   border: 1px solid var(--border);
+}
+
+[data-theme="dark"] .preset-chip {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .preset-chip--active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+[data-theme="dark"] .week-batch-tag--reheat {
+  background: #1f293d;
+  color: #c7d2fe;
+}
+
+[data-theme="dark"] .gen-notes {
+  background: #332712;
+  border-color: #6b4e18;
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .modal-sheet__handle {
+  background: #3a4d42;
+}
+
+[data-theme="dark"] .water-row__ml {
+  color: #38bdf8;
 }
