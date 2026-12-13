@@ -2536,3 +2536,318 @@ body {
     border-radius: 9px;
   }
 }
+
+/* v15: Header icon button, Partner sync btns, Cooking toolbar, Timer bar, Home staples, Budget, Backup & Dark Theme */
+.chip-btn--icon {
+  min-width: 38px;
+  padding: 6px 9px;
+  justify-content: center;
+}
+
+.prep-bar__btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.budget-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--primary-tint);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.cook-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cook-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cook-btn--active {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.active-timer-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 10px);
+  z-index: 45;
+  width: min(calc(100% - 24px), 520px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #1b2a22;
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.active-timer-bar[hidden] {
+  display: none !important;
+}
+
+.active-timer-bar__info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.active-timer-bar__info span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.active-timer-bar__info strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: #fde68a;
+}
+
+.active-timer-bar__btns {
+  display: inline-flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.shopping-item__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.shopping-item__cost {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.staple-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.staple-btn--active {
+  background: var(--primary-tint);
+  border-color: var(--primary);
+}
+
+.staples-block {
+  margin-top: 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: var(--bg);
+}
+
+.staples-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.price-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 50dvh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.price-editor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.price-editor-row__label {
+  font-size: 13px;
+  font-weight: 600;
+  min-width: 0;
+  flex: 1;
+}
+
+.price-editor-row__input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.price-editor-row__input {
+  width: 78px;
+  min-height: 34px;
+  padding: 4px 8px;
+  text-align: right;
+  font-weight: 700;
+}
+
+.backup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+  --bg: #101714;
+  --surface: #18221d;
+  --surface-soft: #223029;
+  --primary: #3ea378;
+  --primary-dark: #6ee7b7;
+  --primary-tint: #1b362a;
+  --text: #eaf2ed;
+  --muted: #98aba0;
+  --border: #2a3a31;
+  --danger: #f87171;
+  --danger-tint: #3b1919;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] html,
+[data-theme="dark"] body {
+  background: #0a100d;
+  color: var(--text);
+}
+
+[data-theme="dark"] .top-bar {
+  background: rgba(16, 23, 20, 0.92);
+}
+
+[data-theme="dark"] .bottom-nav {
+  background: rgba(24, 34, 29, 0.96);
+}
+
+[data-theme="dark"] .recipe-card__cat,
+[data-theme="dark"] .recipe-card__fav {
+  background: rgba(16, 23, 20, 0.85);
+  color: var(--text);
+}
+
+[data-theme="dark"] .plating-guide {
+  background: #142733;
+  border-color: #1f445c;
+  color: #bae6fd;
+}
+
+[data-theme="dark"] .plating-person-card {
+  background: #18221d;
+  border-color: #1f445c;
+}
+
+[data-theme="dark"] .plating-person-card__top,
+[data-theme="dark"] .plating-person-card__grams {
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .plating-person-card__sub {
+  color: var(--muted);
+}
+
+[data-theme="dark"] .eaten-progress-bar {
+  background: #143326;
+  border-color: #215940;
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .meal-card--eaten {
+  background: #14241c;
+  border-color: #215940;
+}
+
+[data-theme="dark"] .water-bar {
+  background: #142b38;
+}
+
+[data-theme="dark"] .water-btn {
+  background: #142733;
+  border-color: #1f445c;
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .prep-banner,
+[data-theme="dark"] .batch-badge--cook {
+  background: #1f293d;
+  border-color: #324366;
+  color: #c7d2fe;
+}
+
+[data-theme="dark"] .batch-badge--reheat,
+[data-theme="dark"] .plate-pill--warn,
+[data-theme="dark"] .balance-tip,
+[data-theme="dark"] .icon-mini-btn--locked,
+[data-theme="dark"] .cook-btn--active {
+  background: #332712;
+  border-color: #6b4e18;
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .excluded-chip,
+[data-theme="dark"] .excluded-preset-btn--active {
+  background: #3b1919;
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .active-timer-bar {
+  background: #223029;
+  border: 1px solid var(--border);
+}

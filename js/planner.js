@@ -964,8 +964,10 @@
 
       groupsMap[entry.aisle].items.push({
         id: 'ing:' + entry.key,
+        itemKey: entry.key,
         name: entry.name,
         amountText: amountText,
+        rawUnits: Object.assign({}, entry.units),
         aisle: entry.aisle,
         isManual: false
       });
@@ -1097,10 +1099,295 @@
     return lines.join('\n').trim();
   }
 
+  // ==================== PARTNER 1-LINK SYNC ====================
+  function utf8ToBase64Url(str) {
+    var b64;
+    if (typeof TextEncoder !== 'undefined' && typeof btoa !== 'undefined') {
+      var bytes = new TextEncoder().encode(str);
+      var bin = '';
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      b64 = btoa(bin);
+    } else if (typeof Buffer !== 'undefined') {
+      b64 = Buffer.from(str, 'utf8').toString('base64');
+    } else {
+      b64 = btoa(unescape(encodeURIComponent(str)));
+    }
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToUtf8(b64Url) {
+    var b64 = String(b64Url || '').replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    if (typeof TextDecoder !== 'undefined' && typeof atob !== 'undefined') {
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    if (typeof Buffer !== 'undefined') {
+      return Buffer.from(b64, 'base64').toString('utf8');
+    }
+    return decodeURIComponent(escape(atob(b64)));
+  }
+
+  function encodeSyncPayload(plan, prefs, lockedMeals) {
+    if (!plan || !Array.isArray(plan.days) || plan.days.length !== 7) return '';
+    var p = normalizePrefs(prefs);
+    var locks = [];
+    if (lockedMeals && typeof lockedMeals === 'object') {
+      Object.keys(lockedMeals).forEach(function (k) {
+        if (lockedMeals[k]) locks.push(k);
+      });
+    }
+    var payload = {
+      v: 1,
+      g: p.balanceGoal,
+      pd: p.prepDays,
+      pa: p.prepAllMeals ? 1 : 0,
+      fr: p.includeFruits ? 1 : 0,
+      veg: p.vegetarian ? 1 : 0,
+      df: p.dairyFree ? 1 : 0,
+      q: p.quickOnly ? 1 : 0,
+      ex: p.excludedIngredients || [],
+      ppl: p.people.map(function (per) {
+        return [per.name, per.gender === 'female' ? 'f' : 'm', per.heightCm, per.weightKg, per.age, per.activity];
+      }),
+      d: plan.days.map(function (day) {
+        var m = day.meals || {};
+        var row = [m.breakfast || '', m.lunch || '', m.dinner || ''];
+        if (m.fruit) row.push(m.fruit);
+        return row;
+      }),
+      l: locks
+    };
+    return utf8ToBase64Url(JSON.stringify(payload));
+  }
+
+  function decodeSyncPayload(encoded) {
+    try {
+      if (!encoded || typeof encoded !== 'string') return null;
+      var clean = encoded.replace(/^#?sync=/, '').trim();
+      if (!clean) return null;
+      var raw = JSON.parse(base64UrlToUtf8(clean));
+      if (!raw || !Array.isArray(raw.d) || raw.d.length !== 7 || !Array.isArray(raw.ppl) || raw.ppl.length === 0) {
+        return null;
+      }
+
+      var people = raw.ppl.map(function (arr, idx) {
+        return normalizePerson({
+          id: idx === 0 ? 'p_man' : idx === 1 ? 'p_woman' : 'person_' + idx,
+          name: arr[0],
+          gender: arr[1] === 'f' ? 'female' : 'male',
+          heightCm: arr[2],
+          weightKg: arr[3],
+          age: arr[4],
+          activity: arr[5]
+        }, idx);
+      });
+
+      var prefs = normalizePrefs({
+        balanceGoal: raw.g || 'balance',
+        prepDays: raw.pd || 1,
+        prepAllMeals: !!raw.pa,
+        includeFruits: raw.fr !== 0,
+        vegetarian: !!raw.veg,
+        dairyFree: !!raw.df,
+        quickOnly: !!raw.q,
+        excludedIngredients: Array.isArray(raw.ex) ? raw.ex : [],
+        people: people
+      });
+
+      var daysDef = PPApp.DAYS || [
+        { id: 'mon' }, { id: 'tue' }, { id: 'wed' }, { id: 'thu' }, { id: 'fri' }, { id: 'sat' }, { id: 'sun' }
+      ];
+      var days = raw.d.map(function (row, idx) {
+        var meals = {
+          breakfast: row[0] || null,
+          lunch: row[1] || null,
+          dinner: row[2] || null
+        };
+        if (prefs.includeFruits && row[3]) {
+          meals.fruit = row[3];
+        }
+        return {
+          dayId: (daysDef[idx] && daysDef[idx].id) || ('d' + idx),
+          meals: meals
+        };
+      });
+
+      var lockedMeals = {};
+      if (Array.isArray(raw.l)) {
+        raw.l.forEach(function (k) {
+          if (typeof k === 'string' && /^\d+:[a-z0-9]+$/i.test(k)) {
+            lockedMeals[k] = true;
+          }
+        });
+      }
+
+      return {
+        prefs: prefs,
+        plan: {
+          generatedAt: new Date().toISOString(),
+          balanceGoal: prefs.balanceGoal,
+          targetCalories: prefs.targetCalories,
+          peopleCount: prefs.people.length,
+          prepDays: prefs.prepDays,
+          prepAllMeals: prefs.prepAllMeals,
+          includeFruits: prefs.includeFruits,
+          relaxedCategories: [],
+          days: days
+        },
+        lockedMeals: lockedMeals
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // ==================== GROCERY BUDGET ESTIMATOR ====================
+  var DEFAULT_PRICES_RUB = {
+    'стейк лосося': 1600,
+    'филе индейки': 520,
+    'куриное филе': 390,
+    'говядина нежирная': 820,
+    'филе минтая или хека': 360,
+    'филе горбуши': 540,
+    'филе скумбрии': 460,
+    'тунец в собственном соку': 920,
+    'творог 5%': 420,
+    'мягкий творог 0-5%': 480,
+    'йогурт греческий': 460,
+    'сыр легкий': 880,
+    'сыр фета': 980,
+    'молоко': 105,
+    'тофу': 560,
+    'гречка': 120,
+    'овсяные хлопья': 110,
+    'киноа': 420,
+    'булгур': 160,
+    'бурый рис отварной': 170,
+    'паста цельнозерновая': 240,
+    'хлеб цельнозерновой': 210,
+    'рисовая мука': 180,
+    'чечевица красная': 240,
+    'нут отварной': 220,
+    'батат': 240,
+    'картофель': 65,
+    'брокколи': 320,
+    'овощная смесь или брокколи': 280,
+    'кабачок': 160,
+    'огурец': 180,
+    'томаты': 220,
+    'томаты черри': 380,
+    'томаты в собственном соку': 260,
+    'перец болгарский': 290,
+    'морковь': 65,
+    'лук репчатый': 55,
+    'капуста свежая': 55,
+    'салат листовой': 480,
+    'шпинат': 620,
+    'зелень свежая': 650,
+    'шампиньоны': 340,
+    'яблоко': 150,
+    'банан': 160,
+    'груша': 240,
+    'апельсин': 190,
+    'мандарины': 220,
+    'киви': 340,
+    'грейпфрут': 210,
+    'сливы': 240,
+    'персик или нектарин': 280,
+    'ягоды': 520,
+    'грецкие орехи или миндаль': 1150,
+    'семена чиа': 950,
+    'хумус': 620,
+    'оливковое масло': 1100,
+    'мед': 650,
+    'какао-порошок': 900,
+    'томатная паста': 340,
+    'лимонный сок': 420,
+    'маслины': 780,
+    'соевый соус': 380
+  };
+
+  var AISLE_FALLBACK_PRICE = {
+    produce: 200,
+    fruits: 240,
+    meat: 460,
+    dairy: 420,
+    grains: 170,
+    pantry: 450,
+    custom: 250
+  };
+
+  function getUnitPriceRub(itemKey, unit, aisle, customPrices) {
+    var key = String(itemKey || '').trim().toLowerCase();
+    var uLow = String(unit || 'г').trim().toLowerCase();
+    if (customPrices && typeof customPrices[key] === 'number' && customPrices[key] >= 0) {
+      return customPrices[key];
+    }
+    if (uLow === 'шт') {
+      return key.indexOf('яйц') !== -1 ? 13 : 35;
+    }
+    if (uLow === 'зубч') return 5;
+    if (DEFAULT_PRICES_RUB.hasOwnProperty(key)) {
+      return DEFAULT_PRICES_RUB[key];
+    }
+    return AISLE_FALLBACK_PRICE[aisle] || 250;
+  }
+
+  function estimateItemCostRub(itemKey, rawUnits, aisle, customPrices) {
+    if (!rawUnits || typeof rawUnits !== 'object') return 0;
+    var total = 0;
+    Object.keys(rawUnits).forEach(function (unit) {
+      var amt = Number(rawUnits[unit]) || 0;
+      if (amt <= 0) return;
+      var uLow = unit.trim().toLowerCase();
+      if (uLow === 'по вкусу') return;
+      var unitPrice = getUnitPriceRub(itemKey, unit, aisle, customPrices);
+      if (uLow === 'г' || uLow === 'мл') {
+        total += (amt / 1000) * unitPrice;
+      } else {
+        total += amt * unitPrice;
+      }
+    });
+    return Math.round(total);
+  }
+
+  function estimateShoppingBudget(groups, options) {
+    var opts = options || {};
+    var excludeKeys = opts.excludeKeys || {};
+    var checkedMap = opts.checkedMap || {};
+    var customPrices = opts.customPrices || {};
+    var totalRub = 0;
+    var remainingRub = 0;
+    var itemCosts = {};
+
+    (groups || []).forEach(function (grp) {
+      (grp.items || []).forEach(function (item) {
+        if (item.isManual || !item.rawUnits) return;
+        if (item.itemKey && excludeKeys[item.itemKey]) return;
+        var cost = estimateItemCostRub(item.itemKey || item.name, item.rawUnits, item.aisle, customPrices);
+        itemCosts[item.id] = cost;
+        totalRub += cost;
+        if (!checkedMap[item.id]) {
+          remainingRub += cost;
+        }
+      });
+    });
+
+    return {
+      totalRub: Math.round(totalRub),
+      remainingRub: Math.round(remainingRub),
+      itemCosts: itemCosts
+    };
+  }
+
   var Planner = {
     ACTIVITY_LEVELS: ACTIVITY_LEVELS,
     DEFAULT_PEOPLE: DEFAULT_PEOPLE,
     DEFAULT_PREFS: DEFAULT_PREFS,
+    DEFAULT_PRICES_RUB: DEFAULT_PRICES_RUB,
     getGoalProfile: getGoalProfile,
     normalizePerson: normalizePerson,
     normalizePrefs: normalizePrefs,
@@ -1116,6 +1403,11 @@
     estimateRecipeWeightGrams: estimateRecipeWeightGrams,
     calculatePersonWaterGoal: calculatePersonWaterGoal,
     formatShopAmount: formatShopAmount,
+    encodeSyncPayload: encodeSyncPayload,
+    decodeSyncPayload: decodeSyncPayload,
+    getUnitPriceRub: getUnitPriceRub,
+    estimateItemCostRub: estimateItemCostRub,
+    estimateShoppingBudget: estimateShoppingBudget,
     buildRecipeMap: buildRecipeMap,
     computeDayTotals: computeDayTotals,
     computeDayBalance: computeDayBalance,

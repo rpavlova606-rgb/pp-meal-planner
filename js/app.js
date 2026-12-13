@@ -14,7 +14,18 @@
     customRecipes: 'pp_custom_recipes_v1',
     lockedMeals: 'pp_locks_v1',
     eatenMeals: 'pp_eaten_v1',
-    waterLog: 'pp_water_v1'
+    waterLog: 'pp_water_v1',
+    homeStaples: 'pp_home_staples_v1',
+    theme: 'pp_theme_v1',
+    customPrices: 'pp_prices_v1'
+  };
+
+  var DEFAULT_HOME_STAPLES = {
+    'оливковое масло': true,
+    'соль и специи': true,
+    'корица': true,
+    'ванилин': true,
+    'соевый соус': true
   };
 
   var EXCLUDED_PRESETS = ['Брокколи', 'Грибы', 'Рыба', 'Орехи', 'Мед', 'Лук', 'Сельдерей', 'Творог'];
@@ -56,6 +67,16 @@
     lockedMeals: loadJson(STORAGE_KEYS.lockedMeals, {}),
     eatenMeals: loadJson(STORAGE_KEYS.eatenMeals, {}),
     waterLog: loadJson(STORAGE_KEYS.waterLog, {}),
+    homeStaples: (function () {
+      var saved = loadJson(STORAGE_KEYS.homeStaples, null);
+      return saved && typeof saved === 'object' ? saved : Object.assign({}, DEFAULT_HOME_STAPLES);
+    })(),
+    homeStaplesExpanded: false,
+    theme: loadJson(STORAGE_KEYS.theme, 'auto'),
+    customPrices: loadJson(STORAGE_KEYS.customPrices, {}),
+    timer: { running: false, remainingSec: 0, totalSec: 0, title: '', intervalId: null },
+    wakeLockSentinel: null,
+    wakeLockEnabled: false,
     shopDays: 7,
     swapSourceDayIdx: 0,
     plan: loadJson(STORAGE_KEYS.plan, null),
@@ -214,6 +235,195 @@
   function closeModal(id) {
     var el = document.getElementById(id);
     if (el) el.hidden = true;
+    if (id === 'modal-recipe') {
+      releaseWakeLock();
+    }
+  }
+
+  // ==================== THEME CONTROLLER ====================
+  function getEffectiveTheme() {
+    if (state.theme === 'dark' || state.theme === 'light') return state.theme;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function applyTheme() {
+    var eff = getEffectiveTheme();
+    document.documentElement.setAttribute('data-theme', eff);
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', eff === 'dark' ? '#101714' : '#2E7D5B');
+    }
+    var toggleBtn = document.getElementById('btn-theme-toggle');
+    if (toggleBtn) {
+      toggleBtn.textContent = eff === 'dark' ? '☀️' : '🌙';
+      toggleBtn.title = eff === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
+    }
+    var sel = document.getElementById('setting-theme');
+    if (sel) sel.value = state.theme || 'auto';
+  }
+
+  function setThemeMode(mode) {
+    state.theme = (mode === 'dark' || mode === 'light' || mode === 'auto') ? mode : 'auto';
+    saveJson(STORAGE_KEYS.theme, state.theme);
+    applyTheme();
+  }
+
+  // ==================== COOKING MODE: WAKE LOCK & TIMER ====================
+  function updateWakeLockButton() {
+    var btn = document.getElementById('btn-wake-lock');
+    if (!btn) return;
+    btn.classList.toggle('cook-btn--active', !!state.wakeLockEnabled);
+    btn.textContent = state.wakeLockEnabled ? '☀️ Экран не гаснет' : '☀️ Не гасить экран';
+  }
+
+  function releaseWakeLock() {
+    state.wakeLockEnabled = false;
+    if (state.wakeLockSentinel) {
+      try {
+        state.wakeLockSentinel.release();
+      } catch (e) {
+        // Ignore release errors
+      }
+      state.wakeLockSentinel = null;
+    }
+    updateWakeLockButton();
+  }
+
+  function toggleWakeLock() {
+    if (state.wakeLockEnabled) {
+      releaseWakeLock();
+      showToast('Блокировка экрана включена как обычно');
+      return;
+    }
+    if (!('wakeLock' in navigator)) {
+      showToast('Браузер не поддерживает удержание экрана — увеличьте автоблокировку в настройках');
+      return;
+    }
+    navigator.wakeLock.request('screen').then(function (sentinel) {
+      state.wakeLockSentinel = sentinel;
+      state.wakeLockEnabled = true;
+      sentinel.addEventListener('release', function () {
+        state.wakeLockEnabled = false;
+        state.wakeLockSentinel = null;
+        updateWakeLockButton();
+      });
+      updateWakeLockButton();
+      showToast('Экран не будет гаснуть во время готовки ☀️');
+    }).catch(function () {
+      showToast('Не удалось удержать экран активным');
+    });
+  }
+
+  function formatTimerClock(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    var m = Math.floor(s / 60);
+    var rem = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (rem < 10 ? '0' : '') + rem;
+  }
+
+  function playTimerBeep() {
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      [0, 0.25, 0.5].forEach(function (offset) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.18, ctx.currentTime + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + offset);
+        osc.stop(ctx.currentTime + offset + 0.21);
+      });
+    } catch (e) {
+      // Ignore Web Audio blocks
+    }
+  }
+
+  function updateTimerDisplays() {
+    var modalBtn = document.getElementById('btn-cook-timer');
+    var modalResetBtn = document.getElementById('btn-cook-timer-reset');
+    var barEl = document.getElementById('active-timer-bar');
+    var barTitle = document.getElementById('active-timer-title');
+    var barTime = document.getElementById('active-timer-time');
+    var barToggle = document.getElementById('btn-bar-timer-toggle');
+
+    var hasTimer = state.timer.remainingSec > 0;
+    if (modalBtn) {
+      var defaultMin = Number(modalBtn.getAttribute('data-default-min')) || 10;
+      modalBtn.classList.toggle('cook-btn--active', state.timer.running);
+      modalBtn.textContent = hasTimer
+        ? (state.timer.running ? '⏸ ' + formatTimerClock(state.timer.remainingSec) : '▶ ' + formatTimerClock(state.timer.remainingSec))
+        : '⏱ Таймер ' + defaultMin + ' мин';
+    }
+    if (modalResetBtn) {
+      modalResetBtn.hidden = !hasTimer;
+    }
+    if (barEl) {
+      barEl.hidden = !hasTimer;
+      if (hasTimer) {
+        if (barTitle) barTitle.textContent = '⏱ ' + (state.timer.title || 'Готовка');
+        if (barTime) barTime.textContent = formatTimerClock(state.timer.remainingSec);
+        if (barToggle) barToggle.textContent = state.timer.running ? 'Пауза' : 'Продолжить';
+      }
+    }
+  }
+
+  function stopCookTimer() {
+    if (state.timer.intervalId) {
+      clearInterval(state.timer.intervalId);
+      state.timer.intervalId = null;
+    }
+    state.timer.running = false;
+    state.timer.remainingSec = 0;
+    state.timer.totalSec = 0;
+    state.timer.title = '';
+    updateTimerDisplays();
+  }
+
+  function pauseOrResumeCookTimer() {
+    if (state.timer.remainingSec <= 0) return;
+    if (state.timer.running) {
+      clearInterval(state.timer.intervalId);
+      state.timer.intervalId = null;
+      state.timer.running = false;
+      updateTimerDisplays();
+      return;
+    }
+    state.timer.running = true;
+    state.timer.intervalId = setInterval(function () {
+      state.timer.remainingSec -= 1;
+      if (state.timer.remainingSec <= 0) {
+        var finishedTitle = state.timer.title || 'Блюдо';
+        stopCookTimer();
+        playTimerBeep();
+        showToast('⏰ Таймер вышел: ' + finishedTitle + '!');
+        return;
+      }
+      updateTimerDisplays();
+    }, 1000);
+    updateTimerDisplays();
+  }
+
+  function startOrToggleRecipeTimer(minutes, title) {
+    if (state.timer.remainingSec > 0 && state.timer.title === title) {
+      pauseOrResumeCookTimer();
+      return;
+    }
+    if (state.timer.intervalId) {
+      clearInterval(state.timer.intervalId);
+      state.timer.intervalId = null;
+    }
+    var sec = Math.max(1, Math.round(Number(minutes) || 10)) * 60;
+    state.timer.remainingSec = sec;
+    state.timer.totalSec = sec;
+    state.timer.title = title || 'Готовка';
+    state.timer.running = false;
+    pauseOrResumeCookTimer();
+    showToast('Таймер запущен на ' + Math.round(sec / 60) + ' мин ⏱');
   }
 
   function getActivePerson() {
@@ -575,20 +785,22 @@
     var toggleBtn = document.getElementById('btn-plan-shop-toggle');
     if (!bodyEl) return;
 
-    var peopleList = state.prefs.people || [];
-    var groups = getCurrentShoppingGroups();
-    var total = 0;
-    var remaining = 0;
-    groups.forEach(function (g) {
-      g.items.forEach(function (it) {
-        total += 1;
-        if (!state.shoppingChecked[it.id]) remaining += 1;
-      });
+    var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
+    var budget = Planner.estimateShoppingBudget(split.activeGroups, {
+      excludeKeys: state.homeStaples,
+      checkedMap: state.shoppingChecked,
+      customPrices: state.customPrices
     });
 
-    if (countEl) countEl.textContent = String(remaining);
+    if (countEl) countEl.textContent = String(split.remainingActive);
+    var budgetEl = document.getElementById('plan-shop-budget');
+    if (budgetEl) {
+      budgetEl.textContent = split.checkedActive > 0
+        ? '💰 ~' + budget.remainingRub + ' / ' + budget.totalRub + ' ₽ ✏️'
+        : '💰 ~' + budget.totalRub + ' ₽ ✏️';
+    }
     var scope = getShoppingScope();
-    if (metaEl) metaEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ') · ' + total + ' поз.';
+    if (metaEl) metaEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ') · ' + split.totalActive + ' поз.';
     document.querySelectorAll('#plan-shop-horizon [data-shop-days]').forEach(function (btn) {
       btn.classList.toggle('seg-control__btn--active', Number(btn.getAttribute('data-shop-days')) === state.shopDays);
     });
@@ -597,13 +809,13 @@
 
     if (!state.planShopExpanded) return;
 
-    if (groups.length === 0) {
+    if (split.activeGroups.length === 0 && split.stapleItems.length === 0) {
       bodyEl.innerHTML = '<p style="font-size:13px;color:var(--muted);margin:0">Список покупок пуст.</p>';
       return;
     }
 
     var html = '';
-    groups.forEach(function (grp) {
+    split.activeGroups.forEach(function (grp) {
       var sortedItems = grp.items.slice().sort(function (a, b) {
         var ca = state.shoppingChecked[a.id] ? 1 : 0;
         var cb = state.shoppingChecked[b.id] ? 1 : 0;
@@ -613,18 +825,26 @@
       html += '<div class="plan-shop-group__title">' + grp.emoji + ' ' + escapeHtml(grp.label) + '</div>';
       sortedItems.forEach(function (item) {
         var isChecked = !!state.shoppingChecked[item.id];
+        var itemCost = budget.itemCosts[item.id] || 0;
         html +=
           '<div class="shopping-item' + (isChecked ? ' shopping-item--checked' : '') + '" data-toggle-shop="' + escapeHtml(item.id) + '">' +
             '<div class="shopping-item__left">' +
               '<input type="checkbox" class="shopping-item__check"' + (isChecked ? ' checked' : '') + ' />' +
               '<span class="shopping-item__name">' + escapeHtml(item.name) + '</span>' +
             '</div>' +
-            '<span class="shopping-item__amount">' + escapeHtml(item.amountText) + '</span>' +
+            '<div class="shopping-item__right">' +
+              (itemCost > 0 ? '<span class="shopping-item__cost">~' + itemCost + '₽</span>' : '') +
+              '<span class="shopping-item__amount">' + escapeHtml(item.amountText) + '</span>' +
+              (item.itemKey
+                ? '<button type="button" class="staple-btn" data-toggle-staple="' + escapeHtml(item.itemKey) + '" title="Перенести в «Обычно есть дома»">🏠</button>'
+                : '') +
+            '</div>' +
           '</div>';
       });
       html += '</div>';
     });
 
+    html += renderHomeStaplesBlock(split.stapleItems);
     bodyEl.innerHTML = html;
   }
 
@@ -960,6 +1180,17 @@
     if (recipe.hasHealthyFats) plateBadges += '<span class="plate-pill plate-pill--ok">🫒 Полезные жиры</span>';
     if (recipe.fiber) plateBadges += '<span class="plate-pill plate-pill--ok">🌿 Клетчатка ' + formatNum((recipe.fiber || 0) * mult) + ' г</span>';
 
+    var cookToolbarHtml =
+      '<div class="cook-toolbar">' +
+        '<button type="button" class="cook-btn' + (state.wakeLockEnabled ? ' cook-btn--active' : '') + '" id="btn-wake-lock">' +
+          (state.wakeLockEnabled ? '☀️ Экран не гаснет' : '☀️ Не гасить экран') +
+        '</button>' +
+        '<button type="button" class="cook-btn" id="btn-cook-timer" data-default-min="' + (recipe.timeMin || 10) + '">' +
+          '⏱ Таймер ' + (recipe.timeMin || 10) + ' мин' +
+        '</button>' +
+        '<button type="button" class="cook-btn" id="btn-cook-timer-reset" hidden title="Сбросить таймер">✕</button>' +
+      '</div>';
+
     var body = document.getElementById('modal-recipe-body');
     body.innerHTML =
       '<div class="detail-hero" style="background:linear-gradient(135deg,' + grad[0] + ',' + grad[1] + ')">' +
@@ -973,6 +1204,7 @@
 
       (plateBadges ? '<div class="detail-plates">' + plateBadges + '</div>' : '') +
       prepBannerHtml +
+      cookToolbarHtml +
 
       '<div class="detail-actions">' +
         '<div class="stepper">' +
@@ -1006,6 +1238,9 @@
           '<button type="button" class="btn btn--primary btn--sm" id="btn-assign-meal">Выбрать</button>' +
         '</div>' +
       '</div>';
+
+    updateTimerDisplays();
+    updateWakeLockButton();
   }
 
   // ==================== RENDER: SHOPPING LIST ====================
@@ -1043,18 +1278,90 @@
     );
   }
 
-  function updateShoppingBadge() {
-    var groups = getCurrentShoppingGroups();
-    var remaining = 0;
-    groups.forEach(function (g) {
-      g.items.forEach(function (it) {
-        if (!state.shoppingChecked[it.id]) remaining += 1;
+  function splitShoppingGroupsByStaples(groups) {
+    var activeGroups = [];
+    var stapleItems = [];
+    var totalActive = 0;
+    var checkedActive = 0;
+    var remainingActive = 0;
+
+    (groups || []).forEach(function (grp) {
+      var activeItems = [];
+      (grp.items || []).forEach(function (it) {
+        if (!it.isManual && it.itemKey && state.homeStaples[it.itemKey]) {
+          stapleItems.push(it);
+        } else {
+          activeItems.push(it);
+          totalActive += 1;
+          if (state.shoppingChecked[it.id]) checkedActive += 1;
+          else remainingActive += 1;
+        }
       });
+      if (activeItems.length > 0) {
+        activeGroups.push(Object.assign({}, grp, { items: activeItems }));
+      }
     });
+
+    return {
+      activeGroups: activeGroups,
+      stapleItems: stapleItems,
+      totalActive: totalActive,
+      checkedActive: checkedActive,
+      remainingActive: remainingActive
+    };
+  }
+
+  function renderHomeStaplesBlock(stapleItems) {
+    if (!stapleItems || stapleItems.length === 0) return '';
+    var rows = '';
+    if (state.homeStaplesExpanded) {
+      rows = '<div style="margin-top:8px">' + stapleItems.map(function (item) {
+        return (
+          '<div class="shopping-item">' +
+            '<div class="shopping-item__left">' +
+              '<span class="shopping-item__name">' + escapeHtml(item.name) + '</span>' +
+            '</div>' +
+            '<div class="shopping-item__right">' +
+              '<span class="shopping-item__amount">' + escapeHtml(item.amountText) + '</span>' +
+              '<button type="button" class="staple-btn staple-btn--active" data-toggle-staple="' + escapeHtml(item.itemKey) + '" title="Вернуть в основной список покупок">↩</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('') + '</div>';
+    }
+    return (
+      '<div class="staples-block">' +
+        '<button type="button" class="staples-toggle" data-toggle-staples-box>' +
+          '<span>🏠 Проверить дома (убрано из покупок: ' + stapleItems.length + ')</span>' +
+          '<span>' + (state.homeStaplesExpanded ? '▲' : '▼') + '</span>' +
+        '</button>' +
+        rows +
+      '</div>'
+    );
+  }
+
+  function toggleHomeStaple(itemKey) {
+    var k = String(itemKey || '').trim().toLowerCase();
+    if (!k) return;
+    if (state.homeStaples[k]) {
+      delete state.homeStaples[k];
+      showToast('Возвращено в список покупок 🛒');
+    } else {
+      state.homeStaples[k] = true;
+      showToast('Перенесено в «Проверить дома» 🏠');
+    }
+    saveJson(STORAGE_KEYS.homeStaples, state.homeStaples);
+    renderPlanShopping();
+    if (state.tab === 'shopping') renderShopping();
+    updateShoppingBadge();
+  }
+
+  function updateShoppingBadge() {
+    var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
     var badge = document.getElementById('nav-shopping-badge');
     if (badge) {
-      badge.textContent = String(remaining);
-      badge.hidden = remaining === 0;
+      badge.textContent = String(split.remainingActive);
+      badge.hidden = split.remainingActive === 0;
     }
   }
 
@@ -1069,22 +1376,25 @@
       btn.classList.toggle('seg-control__btn--active', Number(btn.getAttribute('data-shop-days')) === state.shopDays);
     });
 
-    var groups = getCurrentShoppingGroups();
-    var total = 0;
-    var checkedCount = 0;
-    groups.forEach(function (g) {
-      g.items.forEach(function (it) {
-        total += 1;
-        if (state.shoppingChecked[it.id]) checkedCount += 1;
-      });
+    var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
+    var budget = Planner.estimateShoppingBudget(split.activeGroups, {
+      excludeKeys: state.homeStaples,
+      checkedMap: state.shoppingChecked,
+      customPrices: state.customPrices
     });
 
-    document.getElementById('shopping-progress-text').textContent = 'Куплено ' + checkedCount + ' из ' + total;
-    document.getElementById('shopping-progress-bar').style.width = (total > 0 ? Math.round((checkedCount / total) * 100) : 0) + '%';
+    document.getElementById('shopping-progress-text').textContent = 'Куплено ' + split.checkedActive + ' из ' + split.totalActive;
+    document.getElementById('shopping-progress-bar').style.width = (split.totalActive > 0 ? Math.round((split.checkedActive / split.totalActive) * 100) : 0) + '%';
+    var shopBudgetEl = document.getElementById('shopping-budget-pill');
+    if (shopBudgetEl) {
+      shopBudgetEl.textContent = split.checkedActive > 0
+        ? '💰 ~' + budget.remainingRub + ' / ' + budget.totalRub + ' ₽ ✏️'
+        : '💰 ~' + budget.totalRub + ' ₽ ✏️';
+    }
     updateShoppingBadge();
 
     var container = document.getElementById('shopping-groups');
-    if (groups.length === 0) {
+    if (split.activeGroups.length === 0 && split.stapleItems.length === 0) {
       container.innerHTML =
         '<div class="empty-state">' +
           '<div class="empty-state__icon">🛒</div>' +
@@ -1094,7 +1404,7 @@
     }
 
     var html = '';
-    groups.forEach(function (grp) {
+    split.activeGroups.forEach(function (grp) {
       var sortedItems = grp.items.slice().sort(function (a, b) {
         var ca = state.shoppingChecked[a.id] ? 1 : 0;
         var cb = state.shoppingChecked[b.id] ? 1 : 0;
@@ -1104,22 +1414,69 @@
       html += '<h3 class="shopping-group__title"><span>' + grp.emoji + '</span> ' + escapeHtml(grp.label) + '</h3>';
       sortedItems.forEach(function (item) {
         var isChecked = !!state.shoppingChecked[item.id];
+        var itemCost = budget.itemCosts[item.id] || 0;
         html +=
           '<div class="shopping-item' + (isChecked ? ' shopping-item--checked' : '') + '" data-toggle-shop="' + escapeHtml(item.id) + '">' +
             '<div class="shopping-item__left">' +
               '<input type="checkbox" class="shopping-item__check"' + (isChecked ? ' checked' : '') + ' />' +
               '<span class="shopping-item__name">' + escapeHtml(item.name) + '</span>' +
             '</div>' +
-            '<span class="shopping-item__amount">' + escapeHtml(item.amountText) + '</span>' +
-            (item.isManual
-              ? '<button type="button" class="shopping-item__del" data-del-manual="' + escapeHtml(item.manualId) + '" aria-label="Удалить">✕</button>'
-              : '') +
+            '<div class="shopping-item__right">' +
+              (itemCost > 0 ? '<span class="shopping-item__cost">~' + itemCost + '₽</span>' : '') +
+              '<span class="shopping-item__amount">' + escapeHtml(item.amountText) + '</span>' +
+              (item.itemKey
+                ? '<button type="button" class="staple-btn" data-toggle-staple="' + escapeHtml(item.itemKey) + '" title="Перенести в «Обычно есть дома»">🏠</button>'
+                : '') +
+              (item.isManual
+                ? '<button type="button" class="shopping-item__del" data-del-manual="' + escapeHtml(item.manualId) + '" aria-label="Удалить">✕</button>'
+                : '') +
+            '</div>' +
           '</div>';
       });
       html += '</div>';
     });
 
+    html += renderHomeStaplesBlock(split.stapleItems);
     container.innerHTML = html;
+  }
+
+  function openPricesModal() {
+    var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
+    var listEl = document.getElementById('price-editor-list');
+    if (!listEl) return;
+    var rows = [];
+    split.activeGroups.forEach(function (grp) {
+      grp.items.forEach(function (item) {
+        if (item.isManual || !item.rawUnits) return;
+        var units = Object.keys(item.rawUnits);
+        if (units.length === 0) return;
+        var unit = units[0];
+        var uLow = unit.toLowerCase();
+        var unitLabel = uLow === 'г' ? '₽/кг' : uLow === 'мл' ? '₽/л' : '₽/' + unit;
+        var price = Planner.getUnitPriceRub(item.itemKey, unit, item.aisle, state.customPrices);
+        rows.push({
+          itemKey: item.itemKey,
+          name: item.name,
+          unitLabel: unitLabel,
+          price: price
+        });
+      });
+    });
+
+    listEl.innerHTML = rows.length === 0
+      ? '<p style="font-size:13px;color:var(--muted)">Нет продуктов для оценки.</p>'
+      : rows.map(function (r) {
+          return (
+            '<div class="price-editor-row">' +
+              '<span class="price-editor-row__label">' + escapeHtml(r.name) + '</span>' +
+              '<div class="price-editor-row__input-wrap">' +
+                '<input type="number" class="text-input price-editor-row__input" data-price-key="' + escapeHtml(r.itemKey) + '" min="0" max="50000" value="' + r.price + '" />' +
+                '<span>' + escapeHtml(r.unitLabel) + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+    openModal('modal-prices');
   }
 
   // ==================== RENDER: SETTINGS & PHONE URL ====================
@@ -1132,6 +1489,8 @@
     document.getElementById('setting-vegetarian').checked = !!state.prefs.vegetarian;
     document.getElementById('setting-dairy-free').checked = !!state.prefs.dairyFree;
     document.getElementById('setting-quick').checked = !!state.prefs.quickOnly;
+    var themeSel = document.getElementById('setting-theme');
+    if (themeSel) themeSel.value = state.theme || 'auto';
     renderExcludedControls();
     updatePhoneUrlDisplays();
   }
@@ -1230,6 +1589,40 @@
     var el2 = document.getElementById('modal-phone-url');
     if (el1) el1.textContent = urlText;
     if (el2) el2.textContent = urlText;
+  }
+
+  function getShareBaseUrl() {
+    if (state.phoneUrl) return state.phoneUrl.replace(/\/$/, '') + '/';
+    if (location.protocol.startsWith('http')) {
+      return location.origin + location.pathname.replace(/index\.html$/, '');
+    }
+    return 'https://rpavlova606-rgb.github.io/pp-meal-planner/';
+  }
+
+  function tryImportFromUrlHash() {
+    var h = location.hash || '';
+    if (h.indexOf('#sync=') !== 0) return false;
+    var decoded = Planner.decodeSyncPayload(h);
+    if (!decoded) return false;
+    state.prefs = decoded.prefs;
+    state.plan = decoded.plan;
+    state.lockedMeals = decoded.lockedMeals || {};
+    state.eatenMeals = {};
+    state.shoppingChecked = {};
+    saveJson(STORAGE_KEYS.prefs, state.prefs);
+    saveJson(STORAGE_KEYS.plan, state.plan);
+    saveJson(STORAGE_KEYS.lockedMeals, state.lockedMeals);
+    saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
+    saveJson(STORAGE_KEYS.shoppingChecked, state.shoppingChecked);
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) {
+      // Ignore file:// history errors
+    }
+    renderPlan();
+    renderSettings();
+    showToast('Загружено общее меню партнёра! 👥');
+    return true;
   }
 
   function detectPhoneNetworkUrl() {
@@ -1969,7 +2362,16 @@
         renderRecipeModalBody();
         return;
       }
-      if (e.target.id === 'btn-servings-minus' && state.activeServings > 0.5) {
+      if (e.target.id === 'btn-wake-lock') {
+        toggleWakeLock();
+      } else if (e.target.id === 'btn-cook-timer') {
+        var rObj = getRecipeMap()[state.activeRecipeId];
+        var dMin = Number(e.target.getAttribute('data-default-min')) || (rObj && rObj.timeMin) || 10;
+        startOrToggleRecipeTimer(dMin, rObj ? rObj.title : 'Готовка');
+      } else if (e.target.id === 'btn-cook-timer-reset') {
+        stopCookTimer();
+        showToast('Таймер остановлен');
+      } else if (e.target.id === 'btn-servings-minus' && state.activeServings > 0.5) {
         state.activeServings = Math.max(0.5, Math.round((state.activeServings - 0.5) * 20) / 20);
         renderRecipeModalBody();
       } else if (e.target.id === 'btn-servings-plus' && state.activeServings < 24) {
@@ -1992,6 +2394,18 @@
     });
 
     document.getElementById('shopping-groups').addEventListener('click', function (e) {
+      var boxToggle = e.target.closest('[data-toggle-staples-box]');
+      if (boxToggle) {
+        state.homeStaplesExpanded = !state.homeStaplesExpanded;
+        renderShopping();
+        return;
+      }
+      var stapleBtn = e.target.closest('[data-toggle-staple]');
+      if (stapleBtn) {
+        e.stopPropagation();
+        toggleHomeStaple(stapleBtn.getAttribute('data-toggle-staple'));
+        return;
+      }
       var delBtn = e.target.closest('[data-del-manual]');
       if (delBtn) {
         e.stopPropagation();
@@ -2033,8 +2447,9 @@
 
     document.getElementById('btn-copy-shopping').addEventListener('click', function () {
       var scope = getShoppingScope();
+      var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
       var text = Planner.formatShoppingListAsText(
-        getCurrentShoppingGroups(),
+        split.activeGroups,
         state.shoppingChecked,
         state.prefs.people,
         state.prefs,
@@ -2049,8 +2464,9 @@
 
     document.getElementById('btn-share-shopping').addEventListener('click', function () {
       var scope = getShoppingScope();
+      var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
       var text = Planner.formatShoppingListAsText(
-        getCurrentShoppingGroups(),
+        split.activeGroups,
         state.shoppingChecked,
         state.prefs.people,
         state.prefs,
@@ -2153,7 +2569,11 @@
       state.lockedMeals = {};
       state.eatenMeals = {};
       state.waterLog = {};
+      state.homeStaples = Object.assign({}, DEFAULT_HOME_STAPLES);
+      state.customPrices = {};
+      state.theme = 'auto';
       state.shopDays = 7;
+      applyTheme();
       state.plan = Planner.generateWeeklyPlan(getAllRecipes(), state.prefs);
       saveJson(STORAGE_KEYS.plan, state.plan);
       renderSettings();
@@ -2262,8 +2682,9 @@
 
     document.getElementById('btn-plan-shop-copy').addEventListener('click', function () {
       var scope = getShoppingScope();
+      var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
       var text = Planner.formatShoppingListAsText(
-        getCurrentShoppingGroups(),
+        split.activeGroups,
         state.shoppingChecked,
         state.prefs.people,
         state.prefs,
@@ -2278,8 +2699,9 @@
 
     document.getElementById('btn-plan-shop-share').addEventListener('click', function () {
       var scope = getShoppingScope();
+      var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
       var text = Planner.formatShoppingListAsText(
-        getCurrentShoppingGroups(),
+        split.activeGroups,
         state.shoppingChecked,
         state.prefs.people,
         state.prefs,
@@ -2293,6 +2715,18 @@
     });
 
     document.getElementById('plan-shopping-body').addEventListener('click', function (e) {
+      var boxToggle = e.target.closest('[data-toggle-staples-box]');
+      if (boxToggle) {
+        state.homeStaplesExpanded = !state.homeStaplesExpanded;
+        renderPlanShopping();
+        return;
+      }
+      var stapleBtn = e.target.closest('[data-toggle-staple]');
+      if (stapleBtn) {
+        e.stopPropagation();
+        toggleHomeStaple(stapleBtn.getAttribute('data-toggle-staple'));
+        return;
+      }
       var row = e.target.closest('[data-toggle-shop]');
       if (!row) return;
       var itemId = row.getAttribute('data-toggle-shop');
@@ -2328,16 +2762,169 @@
     document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
       backdrop.addEventListener('click', function (e) {
         if (e.target === backdrop) {
-          backdrop.hidden = true;
+          closeModal(backdrop.id);
         }
       });
+    });
+
+    // v15: Theme, Partner Sync, Timer Bar, Budget Prices, Backup Export/Import
+    document.getElementById('btn-theme-toggle').addEventListener('click', function () {
+      var next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+      setThemeMode(next);
+    });
+
+    document.getElementById('setting-theme').addEventListener('change', function (e) {
+      setThemeMode(e.target.value);
+    });
+
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq.addEventListener) {
+        mq.addEventListener('change', function () {
+          if (state.theme === 'auto') applyTheme();
+        });
+      }
+    }
+
+    document.getElementById('btn-sync-partner').addEventListener('click', function () {
+      var code = Planner.encodeSyncPayload(state.plan, state.prefs, state.lockedMeals);
+      if (!code) return;
+      var syncUrl = getShareBaseUrl() + '#sync=' + code;
+      var shareText = 'Наше сбалансированное меню и список покупок на неделю:\n' + syncUrl;
+      shareOrCopy('Общее меню на двоих — Баланс Меню', shareText, 'Ссылка на общее меню скопирована! Отправьте партнёру.');
+    });
+
+    document.getElementById('btn-bar-timer-toggle').addEventListener('click', pauseOrResumeCookTimer);
+    document.getElementById('btn-bar-timer-stop').addEventListener('click', function () {
+      stopCookTimer();
+      showToast('Таймер остановлен');
+    });
+
+    document.getElementById('plan-shop-budget').addEventListener('click', openPricesModal);
+    document.getElementById('shopping-budget-pill').addEventListener('click', openPricesModal);
+
+    document.getElementById('btn-save-prices').addEventListener('click', function () {
+      var nextPrices = Object.assign({}, state.customPrices);
+      document.querySelectorAll('#price-editor-list [data-price-key]').forEach(function (inp) {
+        var key = inp.getAttribute('data-price-key');
+        var val = Number(inp.value);
+        if (key && !isNaN(val) && val >= 0) {
+          nextPrices[key] = Math.round(val);
+        }
+      });
+      state.customPrices = nextPrices;
+      saveJson(STORAGE_KEYS.customPrices, state.customPrices);
+      closeModal('modal-prices');
+      renderPlanShopping();
+      if (state.tab === 'shopping') renderShopping();
+      showToast('Цены обновлены и бюджет пересчитан 💰');
+    });
+
+    document.getElementById('btn-reset-prices').addEventListener('click', function () {
+      state.customPrices = {};
+      saveJson(STORAGE_KEYS.customPrices, state.customPrices);
+      openPricesModal();
+      renderPlanShopping();
+      if (state.tab === 'shopping') renderShopping();
+      showToast('Цены сброшены к средним');
+    });
+
+    document.getElementById('btn-export-backup').addEventListener('click', function () {
+      var backup = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        prefs: state.prefs,
+        plan: state.plan,
+        customRecipes: state.customRecipes,
+        favorites: state.favorites,
+        lockedMeals: state.lockedMeals,
+        homeStaples: state.homeStaples,
+        customPrices: state.customPrices,
+        shoppingManual: state.shoppingManual,
+        theme: state.theme
+      };
+      var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'balans-menu-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast('Резервная копия скачана 💾');
+    });
+
+    document.getElementById('btn-import-backup').addEventListener('click', function () {
+      document.getElementById('input-import-backup').click();
+    });
+
+    document.getElementById('input-import-backup').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var data = JSON.parse(String(reader.result || ''));
+          if (!data || (!data.prefs && !data.plan)) {
+            showToast('Неверный формат файла копии');
+            return;
+          }
+          if (data.prefs) {
+            state.prefs = Planner.normalizePrefs(data.prefs);
+            saveJson(STORAGE_KEYS.prefs, state.prefs);
+          }
+          if (data.plan && Array.isArray(data.plan.days) && data.plan.days.length === 7) {
+            state.plan = data.plan;
+            saveJson(STORAGE_KEYS.plan, state.plan);
+          }
+          if (Array.isArray(data.customRecipes)) {
+            state.customRecipes = data.customRecipes;
+            saveJson(STORAGE_KEYS.customRecipes, state.customRecipes);
+          }
+          if (data.favorites && typeof data.favorites === 'object') {
+            state.favorites = data.favorites;
+            saveJson(STORAGE_KEYS.favorites, state.favorites);
+          }
+          if (data.lockedMeals && typeof data.lockedMeals === 'object') {
+            state.lockedMeals = data.lockedMeals;
+            saveJson(STORAGE_KEYS.lockedMeals, state.lockedMeals);
+          }
+          if (data.homeStaples && typeof data.homeStaples === 'object') {
+            state.homeStaples = data.homeStaples;
+            saveJson(STORAGE_KEYS.homeStaples, state.homeStaples);
+          }
+          if (data.customPrices && typeof data.customPrices === 'object') {
+            state.customPrices = data.customPrices;
+            saveJson(STORAGE_KEYS.customPrices, state.customPrices);
+          }
+          if (Array.isArray(data.shoppingManual)) {
+            state.shoppingManual = data.shoppingManual;
+            saveJson(STORAGE_KEYS.shoppingManual, state.shoppingManual);
+          }
+          if (data.theme) {
+            setThemeMode(data.theme);
+          }
+          renderPlan();
+          renderRecipes();
+          renderSettings();
+          showToast('Данные восстановлены из копии! 📂');
+        } catch (err) {
+          showToast('Не удалось прочитать файл копии');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
     });
   }
 
   // ==================== INIT ====================
   function init() {
+    applyTheme();
     ensurePlan();
     bindEvents();
+    tryImportFromUrlHash();
+    window.addEventListener('hashchange', tryImportFromUrlHash);
     renderPlan();
     renderRecipes();
     detectPhoneNetworkUrl();

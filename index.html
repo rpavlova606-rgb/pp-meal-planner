@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <div class="app-shell">
@@ -26,6 +26,9 @@
         </div>
       </div>
       <div class="top-bar__actions">
+        <button type="button" class="chip-btn chip-btn--icon" id="btn-theme-toggle" title="Переключить тему" aria-label="Переключить тему">
+          🌙
+        </button>
         <button type="button" class="chip-btn chip-btn--install" id="btn-pwa-install" hidden>
           📲 Установить
         </button>
@@ -73,7 +76,10 @@
           <div class="prep-bar" aria-label="Профили людей и готовка впрок">
             <div class="prep-bar__group">
               <span class="prep-bar__label" id="plan-people-label">👥 Рацион сразу на двоих</span>
-              <button type="button" class="text-btn" id="btn-edit-people">✏️ Параметры</button>
+              <div class="prep-bar__btns">
+                <button type="button" class="text-btn" id="btn-sync-partner" title="Передать общее меню партнёру по ссылке">🔗 Партнёру</button>
+                <button type="button" class="text-btn" id="btn-edit-people">✏️ Параметры</button>
+              </div>
             </div>
             <div class="people-tabs" id="plan-people-tabs" aria-label="Профили людей"></div>
             <div class="prep-bar__group prep-bar__group--prep">
@@ -137,7 +143,10 @@
           <div class="plan-shopping-card__head">
             <div>
               <span class="eyebrow" id="plan-shop-meta">На 7 дней · 1 чел.</span>
-              <h3 class="plan-shopping-card__title">🛒 Список покупок <span class="count-pill" id="plan-shop-count">0</span></h3>
+              <h3 class="plan-shopping-card__title">
+                🛒 Список покупок <span class="count-pill" id="plan-shop-count">0</span>
+                <button type="button" class="budget-pill" id="plan-shop-budget" title="Настроить цены">💰 ~0 ₽ ✏️</button>
+              </h3>
             </div>
             <div class="header-btn-group">
               <button type="button" class="btn btn--soft btn--sm" id="btn-plan-shop-copy" title="Копировать список">📋</button>
@@ -231,7 +240,8 @@
         <div class="shopping-progress-card">
           <div class="shopping-progress-card__row">
             <span id="shopping-progress-text">Куплено 0 из 0</span>
-            <button type="button" class="text-btn" id="btn-reset-shopping">Сбросить отметки</button>
+            <button type="button" class="budget-pill" id="shopping-budget-pill" title="Настроить цены">💰 ~0 ₽ ✏️</button>
+            <button type="button" class="text-btn" id="btn-reset-shopping">Сбросить</button>
           </div>
           <div class="progress-track">
             <div class="progress-fill" id="shopping-progress-bar"></div>
@@ -364,10 +374,23 @@
         </div>
 
         <div class="card">
-          <h3 class="card__title">🗂 Данные приложения</h3>
+          <h3 class="card__title">🎨 Оформление и данные</h3>
+          <div class="form-group">
+            <label class="form-label" for="setting-theme">Тема приложения</label>
+            <select id="setting-theme" class="text-input">
+              <option value="auto">🌓 Как на телефоне (Авто)</option>
+              <option value="light">☀️ Светлая тема</option>
+              <option value="dark">🌙 Тёмная тема</option>
+            </select>
+          </div>
           <p class="card__desc">
-            Ваш план, избранное, список покупок и свои рецепты сохраняются прямо в памяти телефона.
+            План, избранное, свои рецепты, цены и запасы сохраняются в памяти телефона. Можно скачать резервную копию в файл.
           </p>
+          <div class="backup-actions">
+            <button type="button" class="btn btn--soft btn--sm" id="btn-export-backup">💾 Скачать копию</button>
+            <button type="button" class="btn btn--soft btn--sm" id="btn-import-backup">📂 Восстановить</button>
+            <input type="file" id="input-import-backup" accept="application/json,.json" hidden />
+          </div>
           <button type="button" class="btn btn--danger-soft btn--full" id="btn-reset-all">
             Сбросить все настройки и план
           </button>
@@ -673,12 +696,39 @@
     </div>
   </div>
 
+  <!-- Floating Active Cooking Timer -->
+  <div id="active-timer-bar" class="active-timer-bar" hidden>
+    <div class="active-timer-bar__info">
+      <span id="active-timer-title">⏱ Таймер</span>
+      <strong id="active-timer-time">00:00</strong>
+    </div>
+    <div class="active-timer-bar__btns">
+      <button type="button" class="btn btn--soft btn--sm" id="btn-bar-timer-toggle">Пауза</button>
+      <button type="button" class="btn btn--danger-soft btn--sm" id="btn-bar-timer-stop">✕</button>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT GROCERY PRICES -->
+  <div class="modal-backdrop" id="modal-prices" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-prices-title">
+      <div class="modal-sheet__handle" aria-hidden="true"></div>
+      <button type="button" class="modal-close" data-close-modal="modal-prices" aria-label="Закрыть">✕</button>
+      <h2 id="modal-prices-title" class="modal-title">💰 Цены продуктов (₽)</h2>
+      <p class="modal-subtitle">Ориентировочная цена за 1 кг, 1 л или 1 шт (для яиц). Свои цены сохраняются автоматически.</p>
+      <div id="price-editor-list" class="price-editor-list"></div>
+      <div class="backup-actions" style="margin-top:12px">
+        <button type="button" class="btn btn--soft" id="btn-reset-prices">Сбросить цены</button>
+        <button type="button" class="btn btn--primary" id="btn-save-prices">💾 Сохранить</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/recipes.js?v=14"></script>
-  <script src="js/planner.js?v=14"></script>
-  <script src="js/recipe-generator.js?v=14"></script>
-  <script src="js/app.js?v=14"></script>
+  <script src="js/recipes.js?v=15"></script>
+  <script src="js/planner.js?v=15"></script>
+  <script src="js/recipe-generator.js?v=15"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>
