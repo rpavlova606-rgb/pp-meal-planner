@@ -35,7 +35,6 @@
     { key: 'rice_flour', name: 'Рисовая мука', aliases: ['рисовая мука', 'мука'], role: 'carb', subType: 'sweet_grain', isComplex: false, per100: { kcal: 366, p: 6, f: 1.4, c: 80, fiber: 2.4 }, defaultAmount: 25, unit: 'г', aisle: 'grains', cookGroup: 'grain' },
 
     // --- Veggies & Greens ---
-    { key: 'broccoli', name: 'Брокколи', aliases: ['брокколи'], role: 'veggie', per100: { kcal: 34, p: 2.8, f: 0.4, c: 6.6, fiber: 2.6 }, defaultAmount: 120, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
     { key: 'cauliflower', name: 'Цветная капуста', aliases: ['цветная капуста'], role: 'veggie', per100: { kcal: 25, p: 1.9, f: 0.3, c: 5.0, fiber: 2.0 }, defaultAmount: 130, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
     { key: 'zucchini', name: 'Кабачок', aliases: ['кабачок', 'кабачки', 'цукини'], role: 'veggie', per100: { kcal: 24, p: 0.6, f: 0.3, c: 4.6, fiber: 1.0 }, defaultAmount: 140, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
     { key: 'eggplant', name: 'Баклажан', aliases: ['баклажан', 'баклажаны'], role: 'veggie', per100: { kcal: 25, p: 1.0, f: 0.2, c: 5.9, fiber: 3.0 }, defaultAmount: 130, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
@@ -83,7 +82,7 @@
     },
     {
       group: 'Овощи и фрукты',
-      items: ['Брокколи', 'Кабачок', 'Огурец', 'Томаты', 'Болгарский перец', 'Шпинат', 'Шампиньоны', 'Ягоды', 'Банан', 'Яблоко', 'Груша']
+      items: ['Стручковая фасоль', 'Кабачок', 'Огурец', 'Томаты', 'Болгарский перец', 'Шпинат', 'Шампиньоны', 'Ягоды', 'Банан', 'Яблоко', 'Груша']
     },
     {
       group: 'Полезные жиры и молочка',
@@ -928,7 +927,6 @@
       nom: 'рисовая мука', gen: 'рисовой муки', acc: 'рисовую муку', ins: 'рисовой мукой',
       phrases: [['рисовой мукой', 'ins'], ['рисовой муке', 'ins'], ['рисовой муки', 'gen'], ['рисовую муку', 'acc'], ['рисовая мука', 'nom']]
     },
-    broccoli: { nom: 'брокколи', gen: 'брокколи', acc: 'брокколи', ins: 'брокколи', phrases: [['овощная смесь или брокколи', 'nomacc'], ['брокколи', 'nomacc']] },
     cauliflower: { nom: 'цветная капуста', gen: 'цветной капусты', acc: 'цветную капусту', ins: 'цветной капустой', phrases: [['цветной капустой', 'ins'], ['цветной капусты', 'gen'], ['цветную капусту', 'acc'], ['цветная капуста', 'nom']] },
     zucchini: { nom: 'кабачок', gen: 'кабачка', acc: 'кабачок', ins: 'кабачком', phrases: [['кабачками', 'ins'], ['кабачком', 'ins'], ['кабачков', 'gen'], ['кабачка', 'gen'], ['кабачки', 'nomacc'], ['кабачок', 'nomacc']] },
     eggplant: { nom: 'баклажан', gen: 'баклажана', acc: 'баклажан', ins: 'баклажаном', phrases: [['баклажанами', 'ins'], ['баклажаном', 'ins'], ['баклажанов', 'gen'], ['баклажана', 'gen'], ['баклажаны', 'nomacc'], ['баклажан', 'nomacc']] },
@@ -987,22 +985,21 @@
     rice_flour: ['oats'],
     bread: ['oats', 'buckwheat'],
 
-    broccoli: ['cauliflower', 'zucchini', 'green_beans', 'spinach', 'bell_pepper'],
-    cauliflower: ['broccoli', 'zucchini', 'green_beans', 'pumpkin'],
-    zucchini: ['eggplant', 'broccoli', 'cauliflower', 'bell_pepper', 'pumpkin'],
-    eggplant: ['zucchini', 'bell_pepper', 'mushrooms', 'broccoli'],
-    green_beans: ['broccoli', 'zucchini', 'cauliflower', 'spinach'],
-    spinach: ['broccoli', 'lettuce', 'zucchini', 'mushrooms'],
-    mushrooms: ['zucchini', 'eggplant', 'broccoli', 'bell_pepper'],
+    cauliflower: ['green_beans', 'zucchini', 'pumpkin', 'spinach'],
+    zucchini: ['eggplant', 'green_beans', 'cauliflower', 'bell_pepper', 'pumpkin'],
+    eggplant: ['zucchini', 'bell_pepper', 'mushrooms', 'green_beans'],
+    green_beans: ['cauliflower', 'zucchini', 'spinach', 'bell_pepper'],
+    spinach: ['green_beans', 'lettuce', 'zucchini', 'mushrooms'],
+    mushrooms: ['zucchini', 'eggplant', 'green_beans', 'bell_pepper'],
     pumpkin: ['sweet_potato', 'zucchini', 'carrot', 'cauliflower'],
     beet: ['carrot', 'pumpkin', 'cabbage', 'zucchini'],
     carrot: ['bell_pepper', 'pumpkin', 'zucchini', 'tomato'],
     onion: ['bell_pepper', 'carrot', 'zucchini'],
     cucumber: ['bell_pepper', 'tomato', 'cabbage', 'lettuce'],
     tomato: ['bell_pepper', 'cucumber', 'lettuce'],
-    bell_pepper: ['tomato', 'cucumber', 'zucchini', 'broccoli'],
+    bell_pepper: ['tomato', 'cucumber', 'zucchini', 'green_beans'],
     lettuce: ['spinach', 'cabbage', 'cucumber'],
-    cabbage: ['lettuce', 'cucumber', 'bell_pepper', 'broccoli'],
+    cabbage: ['lettuce', 'cucumber', 'bell_pepper', 'zucchini'],
 
     berries: ['banana', 'apple', 'pear', 'kiwi'],
     banana: ['apple', 'pear', 'berries', 'kiwi'],

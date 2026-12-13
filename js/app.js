@@ -6,7 +6,7 @@
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v8',
+    plan: 'pp_plan_v9',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -27,7 +27,7 @@
     'соевый соус': true
   };
 
-  var EXCLUDED_PRESETS = ['Брокколи', 'Грибы', 'Рыба', 'Орехи', 'Мед', 'Лук', 'Сельдерей', 'Творог'];
+  var EXCLUDED_PRESETS = ['Цветная капуста', 'Грибы', 'Рыба', 'Орехи', 'Мед', 'Лук', 'Сельдерей', 'Творог'];
 
   function getTodayDayIdx() {
     return (new Date().getDay() + 6) % 7;
