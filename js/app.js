@@ -6,7 +6,7 @@
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v7',
+    plan: 'pp_plan_v8',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -969,6 +969,7 @@
         '</div>' +
         '<div class="week-variety-row">' +
           '<span class="variety-chip' + (pc.fish >= 2 ? ' variety-chip--ok' : '') + '">🐟 Рыба (Омега-3): ' + pc.fish + '/2+</span>' +
+          '<span class="variety-chip' + (refWeek.soupDays >= 1 ? ' variety-chip--ok' : '') + '">🍲 Супы: ' + (refWeek.soupDays || 0) + ' дн.</span>' +
           '<span class="variety-chip">🧀 Творог/сырники: ' + tvorogCount + '</span>' +
           '<span class="variety-chip">🍗 Птица: ' + pc.poultry + '</span>' +
           '<span class="variety-chip">🥩 Мясо: ' + pc.meat + '</span>' +

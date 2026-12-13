@@ -473,12 +473,14 @@
         avgCarbsPct: 0,
         avgScore: 0,
         proteinCounts: emptyCounts,
-        fishMeals: 0
+        fishMeals: 0,
+        soupDays: 0
       };
     }
 
     var sumCal = 0, sumP = 0, sumF = 0, sumC = 0, sumFib = 0, sumScore = 0;
     var counts = { fish: 0, poultry: 0, meat: 0, dairy_egg: 0, plant: 0 };
+    var soupDays = 0;
 
     plan.days.forEach(function (day) {
       var b = computeDayBalance(day, recipeMap, prefs, person);
@@ -489,12 +491,17 @@
       sumFib += b.fiber;
       sumScore += b.balanceScore;
 
+      var dayHasSoup = false;
       Object.keys(day.meals).forEach(function (slot) {
         var r = recipeMap[day.meals[slot]];
         if (r && r.proteinType && counts.hasOwnProperty(r.proteinType)) {
           counts[r.proteinType] += 1;
         }
+        if ((slot === 'lunch' || slot === 'dinner') && r && Array.isArray(r.tags) && r.tags.indexOf('soup') !== -1) {
+          dayHasSoup = true;
+        }
       });
+      if (dayHasSoup) soupDays += 1;
     });
 
     var n = plan.days.length;
@@ -517,7 +524,8 @@
       avgCarbsPct: avgCarbsPct,
       avgScore: Math.round(sumScore / n),
       proteinCounts: counts,
-      fishMeals: counts.fish
+      fishMeals: counts.fish,
+      soupDays: soupDays
     };
   }
 
@@ -593,6 +601,11 @@
         relaxedCategories.push('lunch');
       }
     }
+
+    var soupPool = p.sameLunchDinner ? (categoryPools.lunch_dinner || []) : (categoryPools.lunch || []);
+    var hasSoupsAvailable = soupPool.some(function (r) {
+      return Array.isArray(r.tags) && r.tags.indexOf('soup') !== -1;
+    });
 
     var daysDef = PPApp.DAYS || [
       { id: 'mon' }, { id: 'tue' }, { id: 'wed' }, { id: 'thu' }, { id: 'fri' }, { id: 'sat' }, { id: 'sun' }
@@ -704,6 +717,18 @@
         return weekStats.proteinCounts[k] > 0;
       }).length;
       fitness += activeProteinKinds * 6;
+
+      if (hasSoupsAvailable) {
+        if (weekStats.soupDays >= 2 && weekStats.soupDays <= 4) {
+          fitness += 28;
+        } else if (weekStats.soupDays === 1) {
+          fitness += 12;
+        } else if (weekStats.soupDays === 0) {
+          fitness -= 30;
+        } else {
+          fitness -= 10;
+        }
+      }
 
       if (fitness > bestFitness) {
         bestFitness = fitness;

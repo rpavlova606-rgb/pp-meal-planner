@@ -65,6 +65,7 @@
 
   PPApp.TAG_LABELS = {
     quick: 'До 15 мин',
+    soup: 'Суп',
     'high-protein': 'Много белка',
     vegetarian: 'Без мяса',
     'dairy-free': 'Без молочки',
@@ -75,7 +76,7 @@
   };
 
   PPApp.DEFAULT_RECIPES = [
-    // ==================== ЗАВТРАКИ (23) ====================
+    // ==================== ЗАВТРАКИ (24) ====================
     {
       id: 'b1',
       title: 'Классический овсяноблин с сыром',
@@ -846,8 +847,41 @@
         'Выложите оставшиеся кружочки банана и посыпьте рублеными орехами.'
       ]
     },
+    {
+      id: 'b24',
+      title: 'Ленивые творожные вареники с йогуртом и ягодами',
+      category: 'breakfast',
+      emoji: '🥟',
+      gradient: ['#E9D5FF', '#9333EA'],
+      timeMin: 15,
+      servings: 1,
+      calories: 385,
+      protein: 31,
+      fat: 9,
+      carbs: 44,
+      fiber: 5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Сытный белковый завтрак за 15 минут: нежные ленивые вареники на рисовой муке с греческим йогуртом и ягодами.',
+      tags: ['vegetarian', 'quick', 'high-protein'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 180, unit: 'г', aisle: 'dairy' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Рисовая мука', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Йогурт греческий', amount: 50, unit: 'г', aisle: 'dairy' },
+        { name: 'Ягоды', amount: 70, unit: 'г', aisle: 'fruits' },
+        { name: 'Мед', amount: 5, unit: 'г', aisle: 'pantry' }
+      ],
+      steps: [
+        'Разомните творог, смешайте с яйцом, щепоткой соли и рисовой мукой до мягкого теста.',
+        'Скатайте колбаску, нарежьте небольшими кусочками и отварите в кипящей воде 2–3 минуты после всплытия.',
+        'Подавайте теплыми с греческим йогуртом, ягодами и каплей меда.'
+      ]
+    },
 
-    // ==================== ОБЕДЫ (12) ====================
+    // ==================== ОБЕДЫ (18) ====================
     {
       id: 'l1',
       title: 'Гречка с индейкой и тушеными овощами',
@@ -901,7 +935,7 @@
       hasComplexCarbs: true,
       hasHealthyFats: true,
       description: 'Согревающий сбалансированный суп с куриным филе, гречкой и свежей зеленью.',
-      tags: ['dairy-free', 'high-protein', 'complex-carbs'],
+      tags: ['soup', 'dairy-free', 'high-protein', 'complex-carbs'],
       ingredients: [
         { name: 'Куриное филе', amount: 100, unit: 'г', aisle: 'meat' },
         { name: 'Гречка', amount: 25, unit: 'г', aisle: 'grains' },
@@ -1008,7 +1042,7 @@
       hasComplexCarbs: true,
       hasHealthyFats: true,
       description: 'Сочетание растительного и животного белка плюс высокая порция клетчатки из чечевицы.',
-      tags: ['dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
+      tags: ['soup', 'dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
       ingredients: [
         { name: 'Чечевица красная', amount: 45, unit: 'г', aisle: 'grains' },
         { name: 'Куриное филе', amount: 100, unit: 'г', aisle: 'meat' },
@@ -1114,7 +1148,7 @@
       hasComplexCarbs: true,
       hasHealthyFats: true,
       description: 'Легкий витаминный крем-суп, обогащенный растительным белком нута и оливковым маслом.',
-      tags: ['vegetarian', 'dairy-free', 'quick', 'complex-carbs', 'high-fiber'],
+      tags: ['soup', 'vegetarian', 'dairy-free', 'quick', 'complex-carbs', 'high-fiber'],
       ingredients: [
         { name: 'Брокколи', amount: 130, unit: 'г', aisle: 'produce' },
         { name: 'Кабачок', amount: 120, unit: 'г', aisle: 'produce' },
@@ -1237,35 +1271,252 @@
     },
     {
       id: 'l12',
-      title: 'Ленивые творожные вареники с йогуртом и ягодами',
+      title: 'Суп с фрикадельками из индейки, булгуром и овощами',
       category: 'lunch',
-      emoji: '🥟',
-      gradient: ['#E9D5FF', '#9333EA'],
-      timeMin: 15,
+      emoji: '🍲',
+      gradient: ['#A7F3D0', '#059669'],
+      timeMin: 25,
       servings: 1,
-      calories: 385,
-      protein: 31,
-      fat: 9,
-      carbs: 44,
-      fiber: 5,
-      proteinType: 'dairy_egg',
+      calories: 365,
+      protein: 32,
+      fat: 8.5,
+      carbs: 40,
+      fiber: 6.5,
+      proteinType: 'poultry',
       hasVeggies: true,
-      hasComplexCarbs: false,
-      hasHealthyFats: false,
-      description: 'Сытное творожное блюдо за 15 минут: нежные ленивые вареники на рисовой муке с греческим йогуртом и ягодами.',
-      tags: ['vegetarian', 'quick', 'high-protein'],
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Легкий домашний суп с нежными фрикадельками из индейки, сытным булгуром и овощами.',
+      tags: ['soup', 'dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
       ingredients: [
-        { name: 'Творог 5%', amount: 180, unit: 'г', aisle: 'dairy' },
-        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
-        { name: 'Рисовая мука', amount: 40, unit: 'г', aisle: 'grains' },
-        { name: 'Йогурт греческий', amount: 50, unit: 'г', aisle: 'dairy' },
-        { name: 'Ягоды', amount: 70, unit: 'г', aisle: 'fruits' },
-        { name: 'Мед', amount: 5, unit: 'г', aisle: 'pantry' }
+        { name: 'Филе индейки', amount: 130, unit: 'г', aisle: 'meat' },
+        { name: 'Булгур', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Картофель', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и лавровый лист', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
       ],
       steps: [
-        'Разомните творог, смешайте с яйцом, щепоткой соли и рисовой мукой до мягкого теста.',
-        'Скатайте колбаску, нарежьте небольшими кусочками и отварите в кипящей воде 2–3 минуты после всплытия.',
-        'Подавайте теплыми с греческим йогуртом, ягодами и каплей меда.'
+        'Измельчите филе индейки в фарш с половиной лука, посолите и сформируйте небольшие фрикадельки.',
+        'Доведите 450 мл воды до кипения, всыпьте нарезанный кубиками картофель и промытый булгур, варите 10 минут.',
+        'Опустите фрикадельки, морковь и оставшийся лук с оливковым маслом в суп, добавьте лавровый лист и варите еще 12–15 минут. Посыпьте зеленью.'
+      ]
+    },
+    {
+      id: 'l13',
+      title: 'Легкий борщ с нежирной говядиной и фасолью',
+      category: 'lunch',
+      emoji: '🥣',
+      gradient: ['#FECACA', '#DC2626'],
+      timeMin: 35,
+      servings: 1,
+      calories: 375,
+      protein: 29,
+      fat: 9.5,
+      carbs: 42,
+      fiber: 8.5,
+      proteinType: 'meat',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Сытный сбалансированный борщ без зажарки в лишнем масле: нежирная говядина, свекла, фасоль и овощи.',
+      tags: ['soup', 'dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Говядина нежирная', amount: 110, unit: 'г', aisle: 'meat' },
+        { name: 'Свекла', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Капуста свежая', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Картофель', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Фасоль отварная', amount: 50, unit: 'г', aisle: 'grains' },
+        { name: 'Морковь', amount: 35, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Томатная паста', amount: 15, unit: 'г', aisle: 'pantry' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и лавровый лист', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте говядину небольшими кусочками, залейте 500 мл воды, снимите пену и варите 20 минут.',
+        'Натрите свеклу и морковь, нарежьте лук и припустите на оливковом масле с томатной пастой 5 минут.',
+        'В бульон добавьте нарезанный картофель и нашинкованную капусту, через 10 минут выложите свекольную заправку и отварную фасоль.',
+        'Посолите, добавьте лавровый лист и варите еще 7–10 минут. Подавайте со свежей зеленью.'
+      ]
+    },
+    {
+      id: 'l14',
+      title: 'Финская легкая уха из горбуши с картофелем и овощами',
+      category: 'lunch',
+      emoji: '🐟',
+      gradient: ['#BAE6FD', '#0284C7'],
+      timeMin: 25,
+      servings: 1,
+      calories: 365,
+      protein: 32,
+      fat: 11,
+      carbs: 34,
+      fiber: 4.5,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Нежный сливочный рыбный суп с филе горбуши (Омега-3), картофелем, овощами и зеленью.',
+      tags: ['soup', 'omega-3', 'high-protein', 'healthy-fats'],
+      ingredients: [
+        { name: 'Филе горбуши', amount: 140, unit: 'г', aisle: 'meat' },
+        { name: 'Картофель', amount: 130, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 45, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 35, unit: 'г', aisle: 'produce' },
+        { name: 'Молоко', amount: 60, unit: 'мл', aisle: 'dairy' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и лавровый лист', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'В 400 мл кипящей воды отварите нарезанный кубиками картофель, кружочки моркови и измельченный лук с лавровым листом (12–14 минут).',
+        'Добавьте нарезанное крупными кубиками филе горбуши, оливковое масло и варите на тихом огне 5–6 минут.',
+        'Влейте теплое молоко, посолите, прогрейте 2 минуты без сильного кипения и посыпьте зеленью.'
+      ]
+    },
+    {
+      id: 'l15',
+      title: 'Куриный суп с цельнозерновой пастой, брокколи и морковью',
+      category: 'lunch',
+      emoji: '🍜',
+      gradient: ['#FDE68A', '#D97706'],
+      timeMin: 20,
+      servings: 1,
+      calories: 360,
+      protein: 34,
+      fat: 6.5,
+      carbs: 41,
+      fiber: 6,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Быстрый сытный суп за 20 минут с нежным куриным филе, цельнозерновой пастой и брокколи.',
+      tags: ['soup', 'dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 130, unit: 'г', aisle: 'meat' },
+        { name: 'Паста цельнозерновая', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Брокколи', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте куриное филе кубиками, залейте 450 мл воды, снимите пену и варите 10 минут.',
+        'Добавьте морковь, лук, оливковое масло и цельнозерновую пасту, варите еще 6 минут.',
+        'Всыпьте небольшие соцветия брокколи, посолите, приправьте специями и готовьте 4 минуты. Подавайте с зеленью.'
+      ]
+    },
+    {
+      id: 'l16',
+      title: 'Рыбный суп с минтаем, бурым рисом и томатами',
+      category: 'lunch',
+      emoji: '🍲',
+      gradient: ['#FED7AA', '#EA580C'],
+      timeMin: 25,
+      servings: 1,
+      calories: 340,
+      protein: 31,
+      fat: 7.5,
+      carbs: 37,
+      fiber: 5.5,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Легкий томатный рыбный суп с нежным минтаем, рассыпчатым бурым рисом и болгарским перцем.',
+      tags: ['soup', 'dairy-free', 'high-protein', 'complex-carbs', 'healthy-fats'],
+      ingredients: [
+        { name: 'Филе минтая или хека', amount: 160, unit: 'г', aisle: 'meat' },
+        { name: 'Бурый рис', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Томаты в собственном соку', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 35, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 10, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'В 450 мл воды отварите промытый бурый рис до полуготовности (около 12 минут).',
+        'Припустите лук, морковь и болгарский перец на оливковом масле 3 минуты и переложите в кастрюлю вместе с томатами в собственном соку.',
+        'Добавьте кусочки филе минтая, посолите и варите на слабом огне еще 7–8 минут. Посыпьте зеленью.'
+      ]
+    },
+    {
+      id: 'l17',
+      title: 'Грибной суп с индейкой, гречкой и шпинатом',
+      category: 'lunch',
+      emoji: '🍄',
+      gradient: ['#D9F99D', '#16A34A'],
+      timeMin: 25,
+      servings: 1,
+      calories: 355,
+      protein: 33,
+      fat: 7.5,
+      carbs: 38,
+      fiber: 7,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Ароматный суп с индейкой, шампиньонами, гречкой и свежим шпинатом — много белка и железа.',
+      tags: ['soup', 'dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Филе индейки', amount: 120, unit: 'г', aisle: 'meat' },
+        { name: 'Шампиньоны', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Гречка', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Морковь', amount: 35, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Шпинат', amount: 35, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте индейку кубиками, залейте 450 мл воды и варите после закипания 10 минут.',
+        'Шампиньоны нарежьте пластинками и слегка обжарьте с луком и морковью на оливковом масле 4 минуты.',
+        'Добавьте овощи с грибами и промытую гречку в бульон, варите еще 12 минут. За минуту до конца вмешайте шпинат, посолите и поперчите.'
+      ]
+    },
+    {
+      id: 'l18',
+      title: 'Тыквенный крем-суп с красной чечевицей и греческим йогуртом',
+      category: 'lunch',
+      emoji: '🎃',
+      gradient: ['#FDE68A', '#EA580C'],
+      timeMin: 25,
+      servings: 1,
+      calories: 335,
+      protein: 19,
+      fat: 9.5,
+      carbs: 43,
+      fiber: 9.5,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Бархатный пряный суп-пюре из тыквы с растительным белком чечевицы, греческим йогуртом и орехами.',
+      tags: ['soup', 'vegetarian', 'complex-carbs', 'healthy-fats', 'high-fiber'],
+      ingredients: [
+        { name: 'Тыква', amount: 180, unit: 'г', aisle: 'produce' },
+        { name: 'Чечевица красная', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Морковь', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Йогурт греческий', amount: 40, unit: 'г', aisle: 'dairy' },
+        { name: 'Грецкие орехи или миндаль', amount: 10, unit: 'г', aisle: 'pantry' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Куркума, паприка и соль', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте тыкву, морковь и лук кубиками, залейте 350 мл воды, всыпьте промытую красную чечевицу и варите 18–20 минут до мягкости.',
+        'Добавьте куркуму, паприку, соль и оливковое масло, пробейте блендером до нежного крема.',
+        'При подаче выложите ложку греческого йогурта и посыпьте рублеными орехами.'
       ]
     },
 

@@ -50,6 +50,7 @@
     { key: 'mushrooms', name: 'Шампиньоны', aliases: ['шампиньоны', 'грибы'], role: 'veggie', per100: { kcal: 27, p: 4.3, f: 1.0, c: 1.0, fiber: 1.0 }, defaultAmount: 110, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
     { key: 'green_beans', name: 'Стручковая фасоль', aliases: ['стручковая фасоль', 'зеленая фасоль'], role: 'veggie', per100: { kcal: 31, p: 2.0, f: 0.2, c: 5.0, fiber: 2.7 }, defaultAmount: 120, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
     { key: 'pumpkin', name: 'Тыква', aliases: ['тыква'], role: 'veggie', per100: { kcal: 26, p: 1.0, f: 0.1, c: 6.5, fiber: 2.0 }, defaultAmount: 130, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
+    { key: 'beet', name: 'Свекла', aliases: ['свекла', 'свёкла'], role: 'veggie', per100: { kcal: 43, p: 1.6, f: 0.2, c: 9.6, fiber: 2.8 }, defaultAmount: 100, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
 
     // --- Fruits & Berries ---
     { key: 'berries', name: 'Ягоды', aliases: ['ягоды', 'малина', 'клубника', 'черника', 'голубика', 'смородина'], role: 'fruit', per100: { kcal: 45, p: 1.0, f: 0.4, c: 9.0, fiber: 3.5 }, defaultAmount: 60, unit: 'г', aisle: 'fruits', cookGroup: 'fruit' },
@@ -942,6 +943,7 @@
     mushrooms: { nom: 'шампиньоны', gen: 'шампиньонов', acc: 'шампиньоны', ins: 'шампиньонами', phrases: [['шампиньонами', 'ins'], ['шампиньонов', 'gen'], ['шампиньоны', 'nomacc']] },
     green_beans: { nom: 'стручковая фасоль', gen: 'стручковой фасоли', acc: 'стручковую фасоль', ins: 'стручковой фасолью', phrases: [['стручковой фасолью', 'ins'], ['стручковой фасоли', 'gen'], ['стручковую фасоль', 'acc'], ['стручковая фасоль', 'nom']] },
     pumpkin: { nom: 'тыква', gen: 'тыквы', acc: 'тыкву', ins: 'тыквой', phrases: [['тыквой', 'ins'], ['тыквы', 'gen'], ['тыкву', 'acc'], ['тыква', 'nom']] },
+    beet: { nom: 'свекла', gen: 'свеклы', acc: 'свеклу', ins: 'свеклой', phrases: [['свеклой', 'ins'], ['свеклы', 'gen'], ['свеклу', 'acc'], ['свекла', 'nom']] },
     berries: { nom: 'ягоды', gen: 'ягод', acc: 'ягоды', ins: 'ягодами', phrases: [['свежими ягодами', 'ins'], ['ягодами', 'ins'], ['ягод', 'gen'], ['ягоды', 'nomacc']] },
     banana: { nom: 'банан', gen: 'банана', acc: 'банан', ins: 'бананом', phrases: [['бананом', 'ins'], ['банана', 'gen'], ['бананы', 'nomacc'], ['банан', 'nomacc']] },
     apple: { nom: 'яблоко', gen: 'яблока', acc: 'яблоко', ins: 'яблоком', phrases: [['яблоками', 'ins'], ['яблоком', 'ins'], ['яблока', 'gen'], ['яблоки', 'nomacc'], ['яблоко', 'nomacc']] },
@@ -993,6 +995,7 @@
     spinach: ['broccoli', 'lettuce', 'zucchini', 'mushrooms'],
     mushrooms: ['zucchini', 'eggplant', 'broccoli', 'bell_pepper'],
     pumpkin: ['sweet_potato', 'zucchini', 'carrot', 'cauliflower'],
+    beet: ['carrot', 'pumpkin', 'cabbage', 'zucchini'],
     carrot: ['bell_pepper', 'pumpkin', 'zucchini', 'tomato'],
     onion: ['bell_pepper', 'carrot', 'zucchini'],
     cucumber: ['bell_pepper', 'tomato', 'cabbage', 'lettuce'],
