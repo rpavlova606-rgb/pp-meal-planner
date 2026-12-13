@@ -7,12 +7,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Баланс Меню" />
-  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 47 рецептов и фруктовых наборов, генератор меню и список покупок." />
+  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 49 рецептов и сезонных фруктов, генератор меню и список покупок." />
   <title>Баланс Меню — Сбалансированное питание на неделю</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <div class="app-shell">
@@ -145,7 +145,6 @@
               <span class="eyebrow" id="plan-shop-meta">На 7 дней · 1 чел.</span>
               <h3 class="plan-shopping-card__title">
                 🛒 Список покупок <span class="count-pill" id="plan-shop-count">0</span>
-                <button type="button" class="budget-pill" id="plan-shop-budget" title="Настроить цены">💰 ~0 ₽ ✏️</button>
               </h3>
             </div>
             <div class="header-btn-group">
@@ -155,9 +154,10 @@
             </div>
           </div>
           <div class="seg-control seg-control--compact" id="plan-shop-horizon" role="group" aria-label="Период списка покупок">
-            <button type="button" class="seg-control__btn seg-control__btn--active" data-shop-days="7">На неделю</button>
-            <button type="button" class="seg-control__btn" data-shop-days="2">На 2 дня</button>
-            <button type="button" class="seg-control__btn" data-shop-days="3">На 3 дня</button>
+            <button type="button" class="seg-control__btn" data-shop-days="2">2 дня</button>
+            <button type="button" class="seg-control__btn" data-shop-days="3">3 дня</button>
+            <button type="button" class="seg-control__btn seg-control__btn--active" data-shop-days="7">Неделя</button>
+            <button type="button" class="seg-control__btn" data-shop-days="14">2 недели</button>
           </div>
           <div id="plan-shopping-body" class="plan-shopping-body"></div>
         </section>
@@ -168,7 +168,7 @@
         <div class="section-header-row">
           <div>
             <span class="eyebrow">Сбалансированные блюда</span>
-            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">47</span></h2>
+            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">49</span></h2>
           </div>
           <div class="header-btn-group">
             <button type="button" class="btn btn--primary btn--sm" id="btn-open-fridge-recipes">
@@ -232,15 +232,15 @@
         </div>
 
         <div class="seg-control" id="shopping-horizon-bar" style="margin-bottom:12px" role="group" aria-label="Период списка покупок">
-          <button type="button" class="seg-control__btn seg-control__btn--active" data-shop-days="7">На неделю</button>
-          <button type="button" class="seg-control__btn" data-shop-days="2">На 2 дня</button>
-          <button type="button" class="seg-control__btn" data-shop-days="3">На 3 дня</button>
+          <button type="button" class="seg-control__btn" data-shop-days="2">2 дня</button>
+          <button type="button" class="seg-control__btn" data-shop-days="3">3 дня</button>
+          <button type="button" class="seg-control__btn seg-control__btn--active" data-shop-days="7">Неделя</button>
+          <button type="button" class="seg-control__btn" data-shop-days="14">2 недели</button>
         </div>
 
         <div class="shopping-progress-card">
           <div class="shopping-progress-card__row">
             <span id="shopping-progress-text">Куплено 0 из 0</span>
-            <button type="button" class="budget-pill" id="shopping-budget-pill" title="Настроить цены">💰 ~0 ₽ ✏️</button>
             <button type="button" class="text-btn" id="btn-reset-shopping">Сбросить</button>
           </div>
           <div class="progress-track">
@@ -293,6 +293,17 @@
               <option value="1">Каждый день свежее</option>
               <option value="2">На 2 дня вперед</option>
               <option value="3">На 3 дня вперед</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="setting-season">Сезон фруктов</label>
+            <select id="setting-season" class="text-input">
+              <option value="auto">🌍 Авто (по текущему месяцу)</option>
+              <option value="winter">❄️ Зима (мандарины, хурма, апельсины, киви)</option>
+              <option value="spring">🌱 Весна (яблоки, груши, киви, цитрусы)</option>
+              <option value="summer">☀️ Лето (персики, ягоды, сливы, яблоки)</option>
+              <option value="autumn">🍂 Осень (сливы, груши, хурма, ягоды)</option>
             </select>
           </div>
 
@@ -384,7 +395,7 @@
             </select>
           </div>
           <p class="card__desc">
-            План, избранное, свои рецепты, цены и запасы сохраняются в памяти телефона. Можно скачать резервную копию в файл.
+            План, избранное, свои рецепты, запасы и настройки сохраняются в памяти телефона. Можно скачать резервную копию в файл.
           </p>
           <div class="backup-actions">
             <button type="button" class="btn btn--soft btn--sm" id="btn-export-backup">💾 Скачать копию</button>
@@ -460,6 +471,17 @@
           <option value="1">На 1 день</option>
           <option value="2">На 2 дня вперед</option>
           <option value="3">На 3 дня вперед</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="modal-season-select">Сезон фруктов</label>
+        <select id="modal-season-select" class="text-input">
+          <option value="auto">🌍 Авто (по текущему месяцу)</option>
+          <option value="winter">❄️ Зима</option>
+          <option value="spring">🌱 Весна</option>
+          <option value="summer">☀️ Лето</option>
+          <option value="autumn">🍂 Осень</option>
         </select>
       </div>
 
@@ -708,27 +730,12 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT GROCERY PRICES -->
-  <div class="modal-backdrop" id="modal-prices" hidden>
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-prices-title">
-      <div class="modal-sheet__handle" aria-hidden="true"></div>
-      <button type="button" class="modal-close" data-close-modal="modal-prices" aria-label="Закрыть">✕</button>
-      <h2 id="modal-prices-title" class="modal-title">💰 Цены продуктов (₽)</h2>
-      <p class="modal-subtitle">Ориентировочная цена за 1 кг, 1 л или 1 шт (для яиц). Свои цены сохраняются автоматически.</p>
-      <div id="price-editor-list" class="price-editor-list"></div>
-      <div class="backup-actions" style="margin-top:12px">
-        <button type="button" class="btn btn--soft" id="btn-reset-prices">Сбросить цены</button>
-        <button type="button" class="btn btn--primary" id="btn-save-prices">💾 Сохранить</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/recipes.js?v=17"></script>
-  <script src="js/planner.js?v=17"></script>
-  <script src="js/recipe-generator.js?v=17"></script>
-  <script src="js/app.js?v=17"></script>
+  <script src="js/recipes.js?v=18"></script>
+  <script src="js/planner.js?v=18"></script>
+  <script src="js/recipe-generator.js?v=18"></script>
+  <script src="js/app.js?v=18"></script>
 </body>
 </html>

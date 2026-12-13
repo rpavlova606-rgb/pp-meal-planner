@@ -1341,7 +1341,7 @@
       ]
     },
 
-    // ==================== ФРУКТЫ (10) ====================
+    // ==================== ФРУКТЫ (12) ====================
     {
       id: 'f1',
       title: 'Яблоко и банан',
@@ -1356,6 +1356,7 @@
       carbs: 37,
       fiber: 5.5,
       proteinType: 'plant',
+      seasons: ['winter', 'spring', 'summer', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -1384,6 +1385,7 @@
       carbs: 36,
       fiber: 7.5,
       proteinType: 'plant',
+      seasons: ['winter', 'spring', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -1412,6 +1414,7 @@
       carbs: 33,
       fiber: 6.5,
       proteinType: 'plant',
+      seasons: ['winter', 'spring', 'summer', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -1440,6 +1443,7 @@
       carbs: 34,
       fiber: 6,
       proteinType: 'plant',
+      seasons: ['summer', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -1468,6 +1472,7 @@
       carbs: 34,
       fiber: 6.5,
       proteinType: 'plant',
+      seasons: ['winter', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -1496,6 +1501,7 @@
       carbs: 32,
       fiber: 7,
       proteinType: 'plant',
+      seasons: ['winter', 'spring', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -1524,6 +1530,7 @@
       carbs: 33,
       fiber: 6,
       proteinType: 'plant',
+      seasons: ['winter', 'spring', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -1552,6 +1559,7 @@
       carbs: 34,
       fiber: 7,
       proteinType: 'plant',
+      seasons: ['summer', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -1581,6 +1589,7 @@
       carbs: 34,
       fiber: 5,
       proteinType: 'plant',
+      seasons: ['summer', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -1609,6 +1618,7 @@
       carbs: 30,
       fiber: 6,
       proteinType: 'plant',
+      seasons: ['summer'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -1621,6 +1631,64 @@
       steps: [
         'Промойте персик (или нектарин) и ягоды.',
         'Нарежьте персик дольками, удалите косточку и выложите в пиалу с ягодами.'
+      ]
+    },
+    {
+      id: 'f11',
+      title: 'Банан и апельсин',
+      category: 'fruit',
+      emoji: '🍌',
+      gradient: ['#FEF08A', '#FB923C'],
+      timeMin: 2,
+      servings: 1,
+      calories: 155,
+      protein: 2.5,
+      fat: 0.6,
+      carbs: 36,
+      fiber: 6,
+      proteinType: 'plant',
+      seasons: ['winter', 'spring', 'summer', 'autumn'],
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Доступная круглый год пара: калий из банана и яркий цитрусовый витамин C.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Банан', amount: 100, unit: 'г', aisle: 'fruits' },
+        { name: 'Апельсин', amount: 160, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Очистите банан и апельсин от кожуры.',
+        'Разделите апельсин на дольки и подавайте вместе с бананом.'
+      ]
+    },
+    {
+      id: 'f12',
+      title: 'Хурма и яблоко',
+      category: 'fruit',
+      emoji: '🍊',
+      gradient: ['#FED7AA', '#DC2626'],
+      timeMin: 2,
+      servings: 1,
+      calories: 150,
+      protein: 1.5,
+      fat: 0.5,
+      carbs: 36,
+      fiber: 6.5,
+      proteinType: 'plant',
+      seasons: ['winter', 'autumn'],
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Осенне-зимнее сочетание: медовая хурма с бета-каротином и хрустящее яблоко.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Хурма', amount: 140, unit: 'г', aisle: 'fruits' },
+        { name: 'Яблоко', amount: 120, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Промойте спелую хурму и яблоко.',
+        'Нарежьте дольками, удалив плодоножку и сердцевину, и подавайте свежими.'
       ]
     }
   ];

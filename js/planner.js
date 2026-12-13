@@ -27,8 +27,25 @@
     dairyFree: false,
     quickOnly: false,
     includeFruits: true,
+    season: 'auto',
     excludedIngredients: []
   };
+
+  var SEASONS = {
+    winter: { id: 'winter', label: 'Зима', emoji: '❄️' },
+    spring: { id: 'spring', label: 'Весна', emoji: '🌱' },
+    summer: { id: 'summer', label: 'Лето', emoji: '☀️' },
+    autumn: { id: 'autumn', label: 'Осень', emoji: '🍂' }
+  };
+
+  function getActiveSeason(seasonPref) {
+    if (seasonPref && SEASONS[seasonPref]) return seasonPref;
+    var month = new Date().getMonth(); // 0=Jan..11=Dec
+    if (month === 11 || month === 0 || month === 1) return 'winter';
+    if (month >= 2 && month <= 4) return 'spring';
+    if (month >= 5 && month <= 7) return 'summer';
+    return 'autumn';
+  }
 
   function getGoalProfile(balanceGoal) {
     var goals = PPApp.BALANCE_GOALS || {
@@ -96,6 +113,7 @@
     merged.dairyFree = !!merged.dairyFree;
     merged.quickOnly = !!merged.quickOnly;
     merged.includeFruits = merged.includeFruits !== false;
+    merged.season = SEASONS[merged.season] ? merged.season : 'auto';
 
     var rawExcl = Array.isArray(merged.excludedIngredients) ? merged.excludedIngredients : [];
     var exclSeen = {};
@@ -202,11 +220,13 @@
 
   function filterRecipes(recipes, prefs) {
     var p = normalizePrefs(prefs);
+    var activeSeason = getActiveSeason(p.season);
     return (recipes || []).filter(function (recipe) {
       var tags = recipe.tags || [];
       if (p.vegetarian && tags.indexOf('vegetarian') === -1) return false;
       if (p.dairyFree && tags.indexOf('dairy-free') === -1) return false;
       if (p.quickOnly && recipe.timeMin > 15) return false;
+      if (Array.isArray(recipe.seasons) && recipe.seasons.length > 0 && recipe.seasons.indexOf(activeSeason) === -1) return false;
       if (isRecipeExcluded(recipe, p.excludedIngredients)) return false;
       return true;
     });
@@ -874,6 +894,7 @@
     var p = normalizePrefs(prefs);
     var opts = options || {};
     var smartRounding = opts.smartRounding !== false;
+    var listMult = Math.max(1, Number(opts.multiplier) || 1);
     var peopleList = Array.isArray(peopleOrCount) && peopleOrCount.length > 0 ? peopleOrCount : null;
     var fixedCount = peopleList ? 1 : Math.max(1, Math.round(Number(peopleOrCount || (plan && plan.peopleCount) || 1)));
     var byKey = {};
@@ -936,7 +957,7 @@
             if (isToTaste) {
               byKey[key].toTaste = true;
             } else {
-              byKey[key].units[unit] = (byKey[key].units[unit] || 0) + amount * dayMultiplier;
+              byKey[key].units[unit] = (byKey[key].units[unit] || 0) + amount * dayMultiplier * listMult;
             }
           });
         });
@@ -1155,6 +1176,7 @@
       veg: p.vegetarian ? 1 : 0,
       df: p.dairyFree ? 1 : 0,
       q: p.quickOnly ? 1 : 0,
+      s: p.season || 'auto',
       ex: p.excludedIngredients || [],
       ppl: p.people.map(function (per) {
         return [per.name, per.gender === 'female' ? 'f' : 'm', per.heightCm, per.weightKg, per.age, per.activity];
@@ -1200,6 +1222,7 @@
         vegetarian: !!raw.veg,
         dairyFree: !!raw.df,
         quickOnly: !!raw.q,
+        season: raw.s || 'auto',
         excludedIngredients: Array.isArray(raw.ex) ? raw.ex : [],
         people: people
       });
@@ -1251,150 +1274,12 @@
     }
   }
 
-  // ==================== GROCERY BUDGET ESTIMATOR ====================
-  var DEFAULT_PRICES_RUB = {
-    'стейк лосося': 1600,
-    'филе индейки': 520,
-    'куриное филе': 390,
-    'говядина нежирная': 820,
-    'филе минтая или хека': 360,
-    'филе горбуши': 540,
-    'филе скумбрии': 460,
-    'тунец в собственном соку': 920,
-    'творог 5%': 420,
-    'мягкий творог 0-5%': 480,
-    'йогурт греческий': 460,
-    'сыр легкий': 880,
-    'сыр фета': 980,
-    'молоко': 105,
-    'тофу': 560,
-    'гречка': 120,
-    'овсяные хлопья': 110,
-    'киноа': 420,
-    'булгур': 160,
-    'бурый рис отварной': 170,
-    'паста цельнозерновая': 240,
-    'хлеб цельнозерновой': 210,
-    'рисовая мука': 180,
-    'чечевица красная': 240,
-    'нут отварной': 220,
-    'батат': 240,
-    'картофель': 65,
-    'брокколи': 320,
-    'овощная смесь или брокколи': 280,
-    'кабачок': 160,
-    'огурец': 180,
-    'томаты': 220,
-    'томаты черри': 380,
-    'томаты в собственном соку': 260,
-    'перец болгарский': 290,
-    'морковь': 65,
-    'лук репчатый': 55,
-    'капуста свежая': 55,
-    'салат листовой': 480,
-    'шпинат': 620,
-    'зелень свежая': 650,
-    'шампиньоны': 340,
-    'яблоко': 150,
-    'банан': 160,
-    'груша': 240,
-    'апельсин': 190,
-    'мандарины': 220,
-    'киви': 340,
-    'грейпфрут': 210,
-    'сливы': 240,
-    'персик или нектарин': 280,
-    'ягоды': 520,
-    'грецкие орехи или миндаль': 1150,
-    'семена чиа': 950,
-    'хумус': 620,
-    'оливковое масло': 1100,
-    'мед': 650,
-    'какао-порошок': 900,
-    'томатная паста': 340,
-    'лимонный сок': 420,
-    'маслины': 780,
-    'соевый соус': 380
-  };
-
-  var AISLE_FALLBACK_PRICE = {
-    produce: 200,
-    fruits: 240,
-    meat: 460,
-    dairy: 420,
-    grains: 170,
-    pantry: 450,
-    custom: 250
-  };
-
-  function getUnitPriceRub(itemKey, unit, aisle, customPrices) {
-    var key = String(itemKey || '').trim().toLowerCase();
-    var uLow = String(unit || 'г').trim().toLowerCase();
-    if (customPrices && typeof customPrices[key] === 'number' && customPrices[key] >= 0) {
-      return customPrices[key];
-    }
-    if (uLow === 'шт') {
-      return key.indexOf('яйц') !== -1 ? 13 : 35;
-    }
-    if (uLow === 'зубч') return 5;
-    if (DEFAULT_PRICES_RUB.hasOwnProperty(key)) {
-      return DEFAULT_PRICES_RUB[key];
-    }
-    return AISLE_FALLBACK_PRICE[aisle] || 250;
-  }
-
-  function estimateItemCostRub(itemKey, rawUnits, aisle, customPrices) {
-    if (!rawUnits || typeof rawUnits !== 'object') return 0;
-    var total = 0;
-    Object.keys(rawUnits).forEach(function (unit) {
-      var amt = Number(rawUnits[unit]) || 0;
-      if (amt <= 0) return;
-      var uLow = unit.trim().toLowerCase();
-      if (uLow === 'по вкусу') return;
-      var unitPrice = getUnitPriceRub(itemKey, unit, aisle, customPrices);
-      if (uLow === 'г' || uLow === 'мл') {
-        total += (amt / 1000) * unitPrice;
-      } else {
-        total += amt * unitPrice;
-      }
-    });
-    return Math.round(total);
-  }
-
-  function estimateShoppingBudget(groups, options) {
-    var opts = options || {};
-    var excludeKeys = opts.excludeKeys || {};
-    var checkedMap = opts.checkedMap || {};
-    var customPrices = opts.customPrices || {};
-    var totalRub = 0;
-    var remainingRub = 0;
-    var itemCosts = {};
-
-    (groups || []).forEach(function (grp) {
-      (grp.items || []).forEach(function (item) {
-        if (item.isManual || !item.rawUnits) return;
-        if (item.itemKey && excludeKeys[item.itemKey]) return;
-        var cost = estimateItemCostRub(item.itemKey || item.name, item.rawUnits, item.aisle, customPrices);
-        itemCosts[item.id] = cost;
-        totalRub += cost;
-        if (!checkedMap[item.id]) {
-          remainingRub += cost;
-        }
-      });
-    });
-
-    return {
-      totalRub: Math.round(totalRub),
-      remainingRub: Math.round(remainingRub),
-      itemCosts: itemCosts
-    };
-  }
-
   var Planner = {
     ACTIVITY_LEVELS: ACTIVITY_LEVELS,
     DEFAULT_PEOPLE: DEFAULT_PEOPLE,
     DEFAULT_PREFS: DEFAULT_PREFS,
-    DEFAULT_PRICES_RUB: DEFAULT_PRICES_RUB,
+    SEASONS: SEASONS,
+    getActiveSeason: getActiveSeason,
     getGoalProfile: getGoalProfile,
     normalizePerson: normalizePerson,
     normalizePrefs: normalizePrefs,
@@ -1412,9 +1297,6 @@
     formatShopAmount: formatShopAmount,
     encodeSyncPayload: encodeSyncPayload,
     decodeSyncPayload: decodeSyncPayload,
-    getUnitPriceRub: getUnitPriceRub,
-    estimateItemCostRub: estimateItemCostRub,
-    estimateShoppingBudget: estimateShoppingBudget,
     buildRecipeMap: buildRecipeMap,
     computeDayTotals: computeDayTotals,
     computeDayBalance: computeDayBalance,

@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Баланс Меню" />
-  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 47 рецептов и фруктовых наборов, генератор меню и список покупок." />
+  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 49 рецептов и сезонных фруктов, генератор меню и список покупок." />
   <title>Баланс Меню — Сбалансированное питание на неделю</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -179,6 +179,11 @@ body {
     flex: 1 1 0;
     min-width: 0;
     padding: 0 8px;
+  }
+
+  .seg-control__btn {
+    padding: 4px 4px;
+    font-size: 11px;
   }
 }
 
@@ -2616,22 +2621,6 @@ body {
   gap: 8px;
 }
 
-.budget-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--primary-tint);
-  color: var(--primary-dark);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
 .cook-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -2715,13 +2704,6 @@ body {
   flex-shrink: 0;
 }
 
-.shopping-item__cost {
-  font-size: 11px;
-  color: var(--muted);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
 .staple-btn {
   width: 28px;
   height: 28px;
@@ -2760,50 +2742,6 @@ body {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-}
-
-.price-editor-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 50dvh;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.price-editor-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 8px;
-  border-radius: 10px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-}
-
-.price-editor-row__label {
-  font-size: 13px;
-  font-weight: 600;
-  min-width: 0;
-  flex: 1;
-}
-
-.price-editor-row__input-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.price-editor-row__input {
-  width: 78px;
-  min-height: 34px;
-  padding: 4px 8px;
-  text-align: right;
-  font-weight: 700;
 }
 
 .backup-actions {
@@ -3089,7 +3027,6 @@ html[data-theme="dark"] body {
               <span class="eyebrow" id="plan-shop-meta">На 7 дней · 1 чел.</span>
               <h3 class="plan-shopping-card__title">
                 🛒 Список покупок <span class="count-pill" id="plan-shop-count">0</span>
-                <button type="button" class="budget-pill" id="plan-shop-budget" title="Настроить цены">💰 ~0 ₽ ✏️</button>
               </h3>
             </div>
             <div class="header-btn-group">
@@ -3099,9 +3036,10 @@ html[data-theme="dark"] body {
             </div>
           </div>
           <div class="seg-control seg-control--compact" id="plan-shop-horizon" role="group" aria-label="Период списка покупок">
-            <button type="button" class="seg-control__btn seg-control__btn--active" data-shop-days="7">На неделю</button>
-            <button type="button" class="seg-control__btn" data-shop-days="2">На 2 дня</button>
-            <button type="button" class="seg-control__btn" data-shop-days="3">На 3 дня</button>
+            <button type="button" class="seg-control__btn" data-shop-days="2">2 дня</button>
+            <button type="button" class="seg-control__btn" data-shop-days="3">3 дня</button>
+            <button type="button" class="seg-control__btn seg-control__btn--active" data-shop-days="7">Неделя</button>
+            <button type="button" class="seg-control__btn" data-shop-days="14">2 недели</button>
           </div>
           <div id="plan-shopping-body" class="plan-shopping-body"></div>
         </section>
@@ -3112,7 +3050,7 @@ html[data-theme="dark"] body {
         <div class="section-header-row">
           <div>
             <span class="eyebrow">Сбалансированные блюда</span>
-            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">47</span></h2>
+            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">49</span></h2>
           </div>
           <div class="header-btn-group">
             <button type="button" class="btn btn--primary btn--sm" id="btn-open-fridge-recipes">
@@ -3176,15 +3114,15 @@ html[data-theme="dark"] body {
         </div>
 
         <div class="seg-control" id="shopping-horizon-bar" style="margin-bottom:12px" role="group" aria-label="Период списка покупок">
-          <button type="button" class="seg-control__btn seg-control__btn--active" data-shop-days="7">На неделю</button>
-          <button type="button" class="seg-control__btn" data-shop-days="2">На 2 дня</button>
-          <button type="button" class="seg-control__btn" data-shop-days="3">На 3 дня</button>
+          <button type="button" class="seg-control__btn" data-shop-days="2">2 дня</button>
+          <button type="button" class="seg-control__btn" data-shop-days="3">3 дня</button>
+          <button type="button" class="seg-control__btn seg-control__btn--active" data-shop-days="7">Неделя</button>
+          <button type="button" class="seg-control__btn" data-shop-days="14">2 недели</button>
         </div>
 
         <div class="shopping-progress-card">
           <div class="shopping-progress-card__row">
             <span id="shopping-progress-text">Куплено 0 из 0</span>
-            <button type="button" class="budget-pill" id="shopping-budget-pill" title="Настроить цены">💰 ~0 ₽ ✏️</button>
             <button type="button" class="text-btn" id="btn-reset-shopping">Сбросить</button>
           </div>
           <div class="progress-track">
@@ -3237,6 +3175,17 @@ html[data-theme="dark"] body {
               <option value="1">Каждый день свежее</option>
               <option value="2">На 2 дня вперед</option>
               <option value="3">На 3 дня вперед</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="setting-season">Сезон фруктов</label>
+            <select id="setting-season" class="text-input">
+              <option value="auto">🌍 Авто (по текущему месяцу)</option>
+              <option value="winter">❄️ Зима (мандарины, хурма, апельсины, киви)</option>
+              <option value="spring">🌱 Весна (яблоки, груши, киви, цитрусы)</option>
+              <option value="summer">☀️ Лето (персики, ягоды, сливы, яблоки)</option>
+              <option value="autumn">🍂 Осень (сливы, груши, хурма, ягоды)</option>
             </select>
           </div>
 
@@ -3328,7 +3277,7 @@ html[data-theme="dark"] body {
             </select>
           </div>
           <p class="card__desc">
-            План, избранное, свои рецепты, цены и запасы сохраняются в памяти телефона. Можно скачать резервную копию в файл.
+            План, избранное, свои рецепты, запасы и настройки сохраняются в памяти телефона. Можно скачать резервную копию в файл.
           </p>
           <div class="backup-actions">
             <button type="button" class="btn btn--soft btn--sm" id="btn-export-backup">💾 Скачать копию</button>
@@ -3404,6 +3353,17 @@ html[data-theme="dark"] body {
           <option value="1">На 1 день</option>
           <option value="2">На 2 дня вперед</option>
           <option value="3">На 3 дня вперед</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="modal-season-select">Сезон фруктов</label>
+        <select id="modal-season-select" class="text-input">
+          <option value="auto">🌍 Авто (по текущему месяцу)</option>
+          <option value="winter">❄️ Зима</option>
+          <option value="spring">🌱 Весна</option>
+          <option value="summer">☀️ Лето</option>
+          <option value="autumn">🍂 Осень</option>
         </select>
       </div>
 
@@ -3649,21 +3609,6 @@ html[data-theme="dark"] body {
     <div class="active-timer-bar__btns">
       <button type="button" class="btn btn--soft btn--sm" id="btn-bar-timer-toggle">Пауза</button>
       <button type="button" class="btn btn--danger-soft btn--sm" id="btn-bar-timer-stop">✕</button>
-    </div>
-  </div>
-
-  <!-- MODAL: EDIT GROCERY PRICES -->
-  <div class="modal-backdrop" id="modal-prices" hidden>
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-prices-title">
-      <div class="modal-sheet__handle" aria-hidden="true"></div>
-      <button type="button" class="modal-close" data-close-modal="modal-prices" aria-label="Закрыть">✕</button>
-      <h2 id="modal-prices-title" class="modal-title">💰 Цены продуктов (₽)</h2>
-      <p class="modal-subtitle">Ориентировочная цена за 1 кг, 1 л или 1 шт (для яиц). Свои цены сохраняются автоматически.</p>
-      <div id="price-editor-list" class="price-editor-list"></div>
-      <div class="backup-actions" style="margin-top:12px">
-        <button type="button" class="btn btn--soft" id="btn-reset-prices">Сбросить цены</button>
-        <button type="button" class="btn btn--primary" id="btn-save-prices">💾 Сохранить</button>
-      </div>
     </div>
   </div>
 
@@ -5014,7 +4959,7 @@ html[data-theme="dark"] body {
       ]
     },
 
-    // ==================== ФРУКТЫ (10) ====================
+    // ==================== ФРУКТЫ (12) ====================
     {
       id: 'f1',
       title: 'Яблоко и банан',
@@ -5029,6 +4974,7 @@ html[data-theme="dark"] body {
       carbs: 37,
       fiber: 5.5,
       proteinType: 'plant',
+      seasons: ['winter', 'spring', 'summer', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -5057,6 +5003,7 @@ html[data-theme="dark"] body {
       carbs: 36,
       fiber: 7.5,
       proteinType: 'plant',
+      seasons: ['winter', 'spring', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -5085,6 +5032,7 @@ html[data-theme="dark"] body {
       carbs: 33,
       fiber: 6.5,
       proteinType: 'plant',
+      seasons: ['winter', 'spring', 'summer', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -5113,6 +5061,7 @@ html[data-theme="dark"] body {
       carbs: 34,
       fiber: 6,
       proteinType: 'plant',
+      seasons: ['summer', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -5141,6 +5090,7 @@ html[data-theme="dark"] body {
       carbs: 34,
       fiber: 6.5,
       proteinType: 'plant',
+      seasons: ['winter', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -5169,6 +5119,7 @@ html[data-theme="dark"] body {
       carbs: 32,
       fiber: 7,
       proteinType: 'plant',
+      seasons: ['winter', 'spring', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -5197,6 +5148,7 @@ html[data-theme="dark"] body {
       carbs: 33,
       fiber: 6,
       proteinType: 'plant',
+      seasons: ['winter', 'spring', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -5225,6 +5177,7 @@ html[data-theme="dark"] body {
       carbs: 34,
       fiber: 7,
       proteinType: 'plant',
+      seasons: ['summer', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -5254,6 +5207,7 @@ html[data-theme="dark"] body {
       carbs: 34,
       fiber: 5,
       proteinType: 'plant',
+      seasons: ['summer', 'autumn'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -5282,6 +5236,7 @@ html[data-theme="dark"] body {
       carbs: 30,
       fiber: 6,
       proteinType: 'plant',
+      seasons: ['summer'],
       hasVeggies: true,
       hasComplexCarbs: false,
       hasHealthyFats: false,
@@ -5294,6 +5249,64 @@ html[data-theme="dark"] body {
       steps: [
         'Промойте персик (или нектарин) и ягоды.',
         'Нарежьте персик дольками, удалите косточку и выложите в пиалу с ягодами.'
+      ]
+    },
+    {
+      id: 'f11',
+      title: 'Банан и апельсин',
+      category: 'fruit',
+      emoji: '🍌',
+      gradient: ['#FEF08A', '#FB923C'],
+      timeMin: 2,
+      servings: 1,
+      calories: 155,
+      protein: 2.5,
+      fat: 0.6,
+      carbs: 36,
+      fiber: 6,
+      proteinType: 'plant',
+      seasons: ['winter', 'spring', 'summer', 'autumn'],
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Доступная круглый год пара: калий из банана и яркий цитрусовый витамин C.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Банан', amount: 100, unit: 'г', aisle: 'fruits' },
+        { name: 'Апельсин', amount: 160, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Очистите банан и апельсин от кожуры.',
+        'Разделите апельсин на дольки и подавайте вместе с бананом.'
+      ]
+    },
+    {
+      id: 'f12',
+      title: 'Хурма и яблоко',
+      category: 'fruit',
+      emoji: '🍊',
+      gradient: ['#FED7AA', '#DC2626'],
+      timeMin: 2,
+      servings: 1,
+      calories: 150,
+      protein: 1.5,
+      fat: 0.5,
+      carbs: 36,
+      fiber: 6.5,
+      proteinType: 'plant',
+      seasons: ['winter', 'autumn'],
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Осенне-зимнее сочетание: медовая хурма с бета-каротином и хрустящее яблоко.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Хурма', amount: 140, unit: 'г', aisle: 'fruits' },
+        { name: 'Яблоко', amount: 120, unit: 'г', aisle: 'fruits' }
+      ],
+      steps: [
+        'Промойте спелую хурму и яблоко.',
+        'Нарежьте дольками, удалив плодоножку и сердцевину, и подавайте свежими.'
       ]
     }
   ];
@@ -5330,8 +5343,25 @@ html[data-theme="dark"] body {
     dairyFree: false,
     quickOnly: false,
     includeFruits: true,
+    season: 'auto',
     excludedIngredients: []
   };
+
+  var SEASONS = {
+    winter: { id: 'winter', label: 'Зима', emoji: '❄️' },
+    spring: { id: 'spring', label: 'Весна', emoji: '🌱' },
+    summer: { id: 'summer', label: 'Лето', emoji: '☀️' },
+    autumn: { id: 'autumn', label: 'Осень', emoji: '🍂' }
+  };
+
+  function getActiveSeason(seasonPref) {
+    if (seasonPref && SEASONS[seasonPref]) return seasonPref;
+    var month = new Date().getMonth(); // 0=Jan..11=Dec
+    if (month === 11 || month === 0 || month === 1) return 'winter';
+    if (month >= 2 && month <= 4) return 'spring';
+    if (month >= 5 && month <= 7) return 'summer';
+    return 'autumn';
+  }
 
   function getGoalProfile(balanceGoal) {
     var goals = PPApp.BALANCE_GOALS || {
@@ -5399,6 +5429,7 @@ html[data-theme="dark"] body {
     merged.dairyFree = !!merged.dairyFree;
     merged.quickOnly = !!merged.quickOnly;
     merged.includeFruits = merged.includeFruits !== false;
+    merged.season = SEASONS[merged.season] ? merged.season : 'auto';
 
     var rawExcl = Array.isArray(merged.excludedIngredients) ? merged.excludedIngredients : [];
     var exclSeen = {};
@@ -5505,11 +5536,13 @@ html[data-theme="dark"] body {
 
   function filterRecipes(recipes, prefs) {
     var p = normalizePrefs(prefs);
+    var activeSeason = getActiveSeason(p.season);
     return (recipes || []).filter(function (recipe) {
       var tags = recipe.tags || [];
       if (p.vegetarian && tags.indexOf('vegetarian') === -1) return false;
       if (p.dairyFree && tags.indexOf('dairy-free') === -1) return false;
       if (p.quickOnly && recipe.timeMin > 15) return false;
+      if (Array.isArray(recipe.seasons) && recipe.seasons.length > 0 && recipe.seasons.indexOf(activeSeason) === -1) return false;
       if (isRecipeExcluded(recipe, p.excludedIngredients)) return false;
       return true;
     });
@@ -6177,6 +6210,7 @@ html[data-theme="dark"] body {
     var p = normalizePrefs(prefs);
     var opts = options || {};
     var smartRounding = opts.smartRounding !== false;
+    var listMult = Math.max(1, Number(opts.multiplier) || 1);
     var peopleList = Array.isArray(peopleOrCount) && peopleOrCount.length > 0 ? peopleOrCount : null;
     var fixedCount = peopleList ? 1 : Math.max(1, Math.round(Number(peopleOrCount || (plan && plan.peopleCount) || 1)));
     var byKey = {};
@@ -6239,7 +6273,7 @@ html[data-theme="dark"] body {
             if (isToTaste) {
               byKey[key].toTaste = true;
             } else {
-              byKey[key].units[unit] = (byKey[key].units[unit] || 0) + amount * dayMultiplier;
+              byKey[key].units[unit] = (byKey[key].units[unit] || 0) + amount * dayMultiplier * listMult;
             }
           });
         });
@@ -6458,6 +6492,7 @@ html[data-theme="dark"] body {
       veg: p.vegetarian ? 1 : 0,
       df: p.dairyFree ? 1 : 0,
       q: p.quickOnly ? 1 : 0,
+      s: p.season || 'auto',
       ex: p.excludedIngredients || [],
       ppl: p.people.map(function (per) {
         return [per.name, per.gender === 'female' ? 'f' : 'm', per.heightCm, per.weightKg, per.age, per.activity];
@@ -6503,6 +6538,7 @@ html[data-theme="dark"] body {
         vegetarian: !!raw.veg,
         dairyFree: !!raw.df,
         quickOnly: !!raw.q,
+        season: raw.s || 'auto',
         excludedIngredients: Array.isArray(raw.ex) ? raw.ex : [],
         people: people
       });
@@ -6554,150 +6590,12 @@ html[data-theme="dark"] body {
     }
   }
 
-  // ==================== GROCERY BUDGET ESTIMATOR ====================
-  var DEFAULT_PRICES_RUB = {
-    'стейк лосося': 1600,
-    'филе индейки': 520,
-    'куриное филе': 390,
-    'говядина нежирная': 820,
-    'филе минтая или хека': 360,
-    'филе горбуши': 540,
-    'филе скумбрии': 460,
-    'тунец в собственном соку': 920,
-    'творог 5%': 420,
-    'мягкий творог 0-5%': 480,
-    'йогурт греческий': 460,
-    'сыр легкий': 880,
-    'сыр фета': 980,
-    'молоко': 105,
-    'тофу': 560,
-    'гречка': 120,
-    'овсяные хлопья': 110,
-    'киноа': 420,
-    'булгур': 160,
-    'бурый рис отварной': 170,
-    'паста цельнозерновая': 240,
-    'хлеб цельнозерновой': 210,
-    'рисовая мука': 180,
-    'чечевица красная': 240,
-    'нут отварной': 220,
-    'батат': 240,
-    'картофель': 65,
-    'брокколи': 320,
-    'овощная смесь или брокколи': 280,
-    'кабачок': 160,
-    'огурец': 180,
-    'томаты': 220,
-    'томаты черри': 380,
-    'томаты в собственном соку': 260,
-    'перец болгарский': 290,
-    'морковь': 65,
-    'лук репчатый': 55,
-    'капуста свежая': 55,
-    'салат листовой': 480,
-    'шпинат': 620,
-    'зелень свежая': 650,
-    'шампиньоны': 340,
-    'яблоко': 150,
-    'банан': 160,
-    'груша': 240,
-    'апельсин': 190,
-    'мандарины': 220,
-    'киви': 340,
-    'грейпфрут': 210,
-    'сливы': 240,
-    'персик или нектарин': 280,
-    'ягоды': 520,
-    'грецкие орехи или миндаль': 1150,
-    'семена чиа': 950,
-    'хумус': 620,
-    'оливковое масло': 1100,
-    'мед': 650,
-    'какао-порошок': 900,
-    'томатная паста': 340,
-    'лимонный сок': 420,
-    'маслины': 780,
-    'соевый соус': 380
-  };
-
-  var AISLE_FALLBACK_PRICE = {
-    produce: 200,
-    fruits: 240,
-    meat: 460,
-    dairy: 420,
-    grains: 170,
-    pantry: 450,
-    custom: 250
-  };
-
-  function getUnitPriceRub(itemKey, unit, aisle, customPrices) {
-    var key = String(itemKey || '').trim().toLowerCase();
-    var uLow = String(unit || 'г').trim().toLowerCase();
-    if (customPrices && typeof customPrices[key] === 'number' && customPrices[key] >= 0) {
-      return customPrices[key];
-    }
-    if (uLow === 'шт') {
-      return key.indexOf('яйц') !== -1 ? 13 : 35;
-    }
-    if (uLow === 'зубч') return 5;
-    if (DEFAULT_PRICES_RUB.hasOwnProperty(key)) {
-      return DEFAULT_PRICES_RUB[key];
-    }
-    return AISLE_FALLBACK_PRICE[aisle] || 250;
-  }
-
-  function estimateItemCostRub(itemKey, rawUnits, aisle, customPrices) {
-    if (!rawUnits || typeof rawUnits !== 'object') return 0;
-    var total = 0;
-    Object.keys(rawUnits).forEach(function (unit) {
-      var amt = Number(rawUnits[unit]) || 0;
-      if (amt <= 0) return;
-      var uLow = unit.trim().toLowerCase();
-      if (uLow === 'по вкусу') return;
-      var unitPrice = getUnitPriceRub(itemKey, unit, aisle, customPrices);
-      if (uLow === 'г' || uLow === 'мл') {
-        total += (amt / 1000) * unitPrice;
-      } else {
-        total += amt * unitPrice;
-      }
-    });
-    return Math.round(total);
-  }
-
-  function estimateShoppingBudget(groups, options) {
-    var opts = options || {};
-    var excludeKeys = opts.excludeKeys || {};
-    var checkedMap = opts.checkedMap || {};
-    var customPrices = opts.customPrices || {};
-    var totalRub = 0;
-    var remainingRub = 0;
-    var itemCosts = {};
-
-    (groups || []).forEach(function (grp) {
-      (grp.items || []).forEach(function (item) {
-        if (item.isManual || !item.rawUnits) return;
-        if (item.itemKey && excludeKeys[item.itemKey]) return;
-        var cost = estimateItemCostRub(item.itemKey || item.name, item.rawUnits, item.aisle, customPrices);
-        itemCosts[item.id] = cost;
-        totalRub += cost;
-        if (!checkedMap[item.id]) {
-          remainingRub += cost;
-        }
-      });
-    });
-
-    return {
-      totalRub: Math.round(totalRub),
-      remainingRub: Math.round(remainingRub),
-      itemCosts: itemCosts
-    };
-  }
-
   var Planner = {
     ACTIVITY_LEVELS: ACTIVITY_LEVELS,
     DEFAULT_PEOPLE: DEFAULT_PEOPLE,
     DEFAULT_PREFS: DEFAULT_PREFS,
-    DEFAULT_PRICES_RUB: DEFAULT_PRICES_RUB,
+    SEASONS: SEASONS,
+    getActiveSeason: getActiveSeason,
     getGoalProfile: getGoalProfile,
     normalizePerson: normalizePerson,
     normalizePrefs: normalizePrefs,
@@ -6715,9 +6613,6 @@ html[data-theme="dark"] body {
     formatShopAmount: formatShopAmount,
     encodeSyncPayload: encodeSyncPayload,
     decodeSyncPayload: decodeSyncPayload,
-    getUnitPriceRub: getUnitPriceRub,
-    estimateItemCostRub: estimateItemCostRub,
-    estimateShoppingBudget: estimateShoppingBudget,
     buildRecipeMap: buildRecipeMap,
     computeDayTotals: computeDayTotals,
     computeDayBalance: computeDayBalance,
@@ -7589,7 +7484,7 @@ html[data-theme="dark"] body {
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v5',
+    plan: 'pp_plan_v6',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -7599,8 +7494,7 @@ html[data-theme="dark"] body {
     eatenMeals: 'pp_eaten_v1',
     waterLog: 'pp_water_v1',
     homeStaples: 'pp_home_staples_v1',
-    theme: 'pp_theme_v1',
-    customPrices: 'pp_prices_v1'
+    theme: 'pp_theme_v1'
   };
 
   var DEFAULT_HOME_STAPLES = {
@@ -7656,7 +7550,6 @@ html[data-theme="dark"] body {
     })(),
     homeStaplesExpanded: false,
     theme: loadJson(STORAGE_KEYS.theme, 'auto'),
-    customPrices: loadJson(STORAGE_KEYS.customPrices, {}),
     timer: { running: false, remainingSec: 0, totalSec: 0, title: '', intervalId: null },
     wakeLockSentinel: null,
     wakeLockEnabled: false,
@@ -8393,19 +8286,8 @@ html[data-theme="dark"] body {
 
     var peopleList = state.prefs.people || [];
     var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
-    var budget = Planner.estimateShoppingBudget(split.activeGroups, {
-      excludeKeys: state.homeStaples,
-      checkedMap: state.shoppingChecked,
-      customPrices: state.customPrices
-    });
 
     if (countEl) countEl.textContent = String(split.remainingActive);
-    var budgetEl = document.getElementById('plan-shop-budget');
-    if (budgetEl) {
-      budgetEl.textContent = split.checkedActive > 0
-        ? '💰 ~' + budget.remainingRub + ' / ' + budget.totalRub + ' ₽ ✏️'
-        : '💰 ~' + budget.totalRub + ' ₽ ✏️';
-    }
     var scope = getShoppingScope();
     if (metaEl) metaEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ') · ' + split.totalActive + ' поз.';
     document.querySelectorAll('#plan-shop-horizon [data-shop-days]').forEach(function (btn) {
@@ -8432,7 +8314,6 @@ html[data-theme="dark"] body {
       html += '<div class="plan-shop-group__title">' + grp.emoji + ' ' + escapeHtml(grp.label) + '</div>';
       sortedItems.forEach(function (item) {
         var isChecked = !!state.shoppingChecked[item.id];
-        var itemCost = budget.itemCosts[item.id] || 0;
         html +=
           '<div class="shopping-item' + (isChecked ? ' shopping-item--checked' : '') + '" data-toggle-shop="' + escapeHtml(item.id) + '">' +
             '<div class="shopping-item__left">' +
@@ -8440,7 +8321,6 @@ html[data-theme="dark"] body {
               '<span class="shopping-item__name">' + escapeHtml(item.name) + '</span>' +
             '</div>' +
             '<div class="shopping-item__right">' +
-              (itemCost > 0 ? '<span class="shopping-item__cost">~' + itemCost + '₽</span>' : '') +
               '<span class="shopping-item__amount">' + escapeHtml(item.amountText) + '</span>' +
               (item.itemKey
                 ? '<button type="button" class="staple-btn" data-toggle-staple="' + escapeHtml(item.itemKey) + '" title="Перенести в «Обычно есть дома»">🏠</button>'
@@ -8853,8 +8733,11 @@ html[data-theme="dark"] body {
   // ==================== RENDER: SHOPPING LIST ====================
   function getShoppingScope() {
     var days = Number(state.shopDays) || 7;
+    if (days === 14) {
+      return { dayIndices: null, multiplier: 2, label: 'На 2 недели (14 дн.)', textScope: 'на 2 недели' };
+    }
     if (days !== 2 && days !== 3) {
-      return { dayIndices: null, label: 'На 7 дней', textScope: 'на неделю' };
+      return { dayIndices: null, multiplier: 1, label: 'На 7 дней', textScope: 'на неделю' };
     }
     var indices = [];
     var names = [];
@@ -8867,6 +8750,7 @@ html[data-theme="dark"] body {
     var rangeStr = names[0] + '–' + names[names.length - 1];
     return {
       dayIndices: indices,
+      multiplier: 1,
       label: rangeStr + ' (' + pluralizeDays(days) + ')',
       textScope: 'на ' + rangeStr + ' (' + pluralizeDays(days) + ')'
     };
@@ -8881,7 +8765,7 @@ html[data-theme="dark"] body {
       state.shoppingManual,
       state.prefs.people,
       state.prefs,
-      { dayIndices: scope.dayIndices, smartRounding: true }
+      { dayIndices: scope.dayIndices, multiplier: scope.multiplier, smartRounding: true }
     );
   }
 
@@ -8984,20 +8868,9 @@ html[data-theme="dark"] body {
     });
 
     var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
-    var budget = Planner.estimateShoppingBudget(split.activeGroups, {
-      excludeKeys: state.homeStaples,
-      checkedMap: state.shoppingChecked,
-      customPrices: state.customPrices
-    });
 
     document.getElementById('shopping-progress-text').textContent = 'Куплено ' + split.checkedActive + ' из ' + split.totalActive;
     document.getElementById('shopping-progress-bar').style.width = (split.totalActive > 0 ? Math.round((split.checkedActive / split.totalActive) * 100) : 0) + '%';
-    var shopBudgetEl = document.getElementById('shopping-budget-pill');
-    if (shopBudgetEl) {
-      shopBudgetEl.textContent = split.checkedActive > 0
-        ? '💰 ~' + budget.remainingRub + ' / ' + budget.totalRub + ' ₽ ✏️'
-        : '💰 ~' + budget.totalRub + ' ₽ ✏️';
-    }
     updateShoppingBadge();
 
     var container = document.getElementById('shopping-groups');
@@ -9021,7 +8894,6 @@ html[data-theme="dark"] body {
       html += '<h3 class="shopping-group__title"><span>' + grp.emoji + '</span> ' + escapeHtml(grp.label) + '</h3>';
       sortedItems.forEach(function (item) {
         var isChecked = !!state.shoppingChecked[item.id];
-        var itemCost = budget.itemCosts[item.id] || 0;
         html +=
           '<div class="shopping-item' + (isChecked ? ' shopping-item--checked' : '') + '" data-toggle-shop="' + escapeHtml(item.id) + '">' +
             '<div class="shopping-item__left">' +
@@ -9029,7 +8901,6 @@ html[data-theme="dark"] body {
               '<span class="shopping-item__name">' + escapeHtml(item.name) + '</span>' +
             '</div>' +
             '<div class="shopping-item__right">' +
-              (itemCost > 0 ? '<span class="shopping-item__cost">~' + itemCost + '₽</span>' : '') +
               '<span class="shopping-item__amount">' + escapeHtml(item.amountText) + '</span>' +
               (item.itemKey
                 ? '<button type="button" class="staple-btn" data-toggle-staple="' + escapeHtml(item.itemKey) + '" title="Перенести в «Обычно есть дома»">🏠</button>'
@@ -9047,50 +8918,25 @@ html[data-theme="dark"] body {
     container.innerHTML = html;
   }
 
-  function openPricesModal() {
-    var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
-    var listEl = document.getElementById('price-editor-list');
-    if (!listEl) return;
-    var rows = [];
-    split.activeGroups.forEach(function (grp) {
-      grp.items.forEach(function (item) {
-        if (item.isManual || !item.rawUnits) return;
-        var units = Object.keys(item.rawUnits);
-        if (units.length === 0) return;
-        var unit = units[0];
-        var uLow = unit.toLowerCase();
-        var unitLabel = uLow === 'г' ? '₽/кг' : uLow === 'мл' ? '₽/л' : '₽/' + unit;
-        var price = Planner.getUnitPriceRub(item.itemKey, unit, item.aisle, state.customPrices);
-        rows.push({
-          itemKey: item.itemKey,
-          name: item.name,
-          unitLabel: unitLabel,
-          price: price
-        });
-      });
+  function updateSeasonSelectLabels() {
+    var active = Planner.getActiveSeason('auto');
+    var meta = (Planner.SEASONS && Planner.SEASONS[active]) || { emoji: '❄️', label: 'Зима' };
+    var autoLabel = '🌍 Авто (сейчас: ' + meta.emoji + ' ' + meta.label + ')';
+    ['setting-season', 'modal-season-select'].forEach(function (id) {
+      var sel = document.getElementById(id);
+      if (sel && sel.options && sel.options[0]) {
+        sel.options[0].textContent = autoLabel;
+      }
     });
-
-    listEl.innerHTML = rows.length === 0
-      ? '<p style="font-size:13px;color:var(--muted)">Нет продуктов для оценки.</p>'
-      : rows.map(function (r) {
-          return (
-            '<div class="price-editor-row">' +
-              '<span class="price-editor-row__label">' + escapeHtml(r.name) + '</span>' +
-              '<div class="price-editor-row__input-wrap">' +
-                '<input type="number" class="text-input price-editor-row__input" data-price-key="' + escapeHtml(r.itemKey) + '" min="0" max="50000" value="' + r.price + '" />' +
-                '<span>' + escapeHtml(r.unitLabel) + '</span>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-    openModal('modal-prices');
   }
 
   // ==================== RENDER: SETTINGS & PHONE URL ====================
   function renderSettings() {
+    updateSeasonSelectLabels();
     document.getElementById('setting-goal').value = state.prefs.balanceGoal || 'balance';
     renderPeopleSummaryList('settings-people-summary', document.getElementById('setting-goal').value);
     document.getElementById('setting-prep-days').value = String(state.prefs.prepDays || 1);
+    document.getElementById('setting-season').value = state.prefs.season || 'auto';
     document.getElementById('setting-prep-all').checked = !!state.prefs.prepAllMeals;
     document.getElementById('setting-include-fruits').checked = state.prefs.includeFruits !== false;
     document.getElementById('setting-vegetarian').checked = !!state.prefs.vegetarian;
@@ -9103,9 +8949,11 @@ html[data-theme="dark"] body {
   }
 
   function syncPrefsModal() {
+    updateSeasonSelectLabels();
     document.getElementById('modal-goal-select').value = state.prefs.balanceGoal || 'balance';
     renderPeopleSummaryList('modal-prefs-people-summary', document.getElementById('modal-goal-select').value);
     document.getElementById('modal-prep-select').value = String(state.prefs.prepDays || 1);
+    document.getElementById('modal-season-select').value = state.prefs.season || 'auto';
     document.getElementById('modal-prep-all').checked = !!state.prefs.prepAllMeals;
     document.getElementById('modal-include-fruits').checked = state.prefs.includeFruits !== false;
     document.getElementById('modal-vegetarian').checked = !!state.prefs.vegetarian;
@@ -9788,6 +9636,7 @@ html[data-theme="dark"] body {
       var prefs = Object.assign({}, state.prefs, {
         balanceGoal: document.getElementById('modal-goal-select').value,
         prepDays: Number(document.getElementById('modal-prep-select').value),
+        season: document.getElementById('modal-season-select').value,
         prepAllMeals: document.getElementById('modal-prep-all').checked,
         includeFruits: document.getElementById('modal-include-fruits').checked,
         vegetarian: document.getElementById('modal-vegetarian').checked,
@@ -10180,6 +10029,7 @@ html[data-theme="dark"] body {
       var prefs = Object.assign({}, state.prefs, {
         balanceGoal: document.getElementById('setting-goal').value,
         prepDays: Number(document.getElementById('setting-prep-days').value),
+        season: document.getElementById('setting-season').value,
         prepAllMeals: document.getElementById('setting-prep-all').checked,
         includeFruits: document.getElementById('setting-include-fruits').checked,
         vegetarian: document.getElementById('setting-vegetarian').checked,
@@ -10203,7 +10053,6 @@ html[data-theme="dark"] body {
       state.eatenMeals = {};
       state.waterLog = {};
       state.homeStaples = Object.assign({}, DEFAULT_HOME_STAPLES);
-      state.customPrices = {};
       state.theme = 'auto';
       state.shopDays = 7;
       state.selectedDayIdx = getTodayDayIdx();
@@ -10452,35 +10301,6 @@ html[data-theme="dark"] body {
       showToast('Таймер остановлен');
     });
 
-    document.getElementById('plan-shop-budget').addEventListener('click', openPricesModal);
-    document.getElementById('shopping-budget-pill').addEventListener('click', openPricesModal);
-
-    document.getElementById('btn-save-prices').addEventListener('click', function () {
-      var nextPrices = Object.assign({}, state.customPrices);
-      document.querySelectorAll('#price-editor-list [data-price-key]').forEach(function (inp) {
-        var key = inp.getAttribute('data-price-key');
-        var val = Number(inp.value);
-        if (key && !isNaN(val) && val >= 0) {
-          nextPrices[key] = Math.round(val);
-        }
-      });
-      state.customPrices = nextPrices;
-      saveJson(STORAGE_KEYS.customPrices, state.customPrices);
-      closeModal('modal-prices');
-      renderPlanShopping();
-      if (state.tab === 'shopping') renderShopping();
-      showToast('Цены обновлены и бюджет пересчитан 💰');
-    });
-
-    document.getElementById('btn-reset-prices').addEventListener('click', function () {
-      state.customPrices = {};
-      saveJson(STORAGE_KEYS.customPrices, state.customPrices);
-      openPricesModal();
-      renderPlanShopping();
-      if (state.tab === 'shopping') renderShopping();
-      showToast('Цены сброшены к средним');
-    });
-
     document.getElementById('btn-export-backup').addEventListener('click', function () {
       var backup = {
         version: 1,
@@ -10491,7 +10311,6 @@ html[data-theme="dark"] body {
         favorites: state.favorites,
         lockedMeals: state.lockedMeals,
         homeStaples: state.homeStaples,
-        customPrices: state.customPrices,
         shoppingManual: state.shoppingManual,
         theme: state.theme
       };
@@ -10545,10 +10364,6 @@ html[data-theme="dark"] body {
           if (data.homeStaples && typeof data.homeStaples === 'object') {
             state.homeStaples = data.homeStaples;
             saveJson(STORAGE_KEYS.homeStaples, state.homeStaples);
-          }
-          if (data.customPrices && typeof data.customPrices === 'object') {
-            state.customPrices = data.customPrices;
-            saveJson(STORAGE_KEYS.customPrices, state.customPrices);
           }
           if (Array.isArray(data.shoppingManual)) {
             state.shoppingManual = data.shoppingManual;

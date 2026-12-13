@@ -6,7 +6,7 @@
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v5',
+    plan: 'pp_plan_v6',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -16,8 +16,7 @@
     eatenMeals: 'pp_eaten_v1',
     waterLog: 'pp_water_v1',
     homeStaples: 'pp_home_staples_v1',
-    theme: 'pp_theme_v1',
-    customPrices: 'pp_prices_v1'
+    theme: 'pp_theme_v1'
   };
 
   var DEFAULT_HOME_STAPLES = {
@@ -73,7 +72,6 @@
     })(),
     homeStaplesExpanded: false,
     theme: loadJson(STORAGE_KEYS.theme, 'auto'),
-    customPrices: loadJson(STORAGE_KEYS.customPrices, {}),
     timer: { running: false, remainingSec: 0, totalSec: 0, title: '', intervalId: null },
     wakeLockSentinel: null,
     wakeLockEnabled: false,
@@ -810,19 +808,8 @@
 
     var peopleList = state.prefs.people || [];
     var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
-    var budget = Planner.estimateShoppingBudget(split.activeGroups, {
-      excludeKeys: state.homeStaples,
-      checkedMap: state.shoppingChecked,
-      customPrices: state.customPrices
-    });
 
     if (countEl) countEl.textContent = String(split.remainingActive);
-    var budgetEl = document.getElementById('plan-shop-budget');
-    if (budgetEl) {
-      budgetEl.textContent = split.checkedActive > 0
-        ? '💰 ~' + budget.remainingRub + ' / ' + budget.totalRub + ' ₽ ✏️'
-        : '💰 ~' + budget.totalRub + ' ₽ ✏️';
-    }
     var scope = getShoppingScope();
     if (metaEl) metaEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ') · ' + split.totalActive + ' поз.';
     document.querySelectorAll('#plan-shop-horizon [data-shop-days]').forEach(function (btn) {
@@ -849,7 +836,6 @@
       html += '<div class="plan-shop-group__title">' + grp.emoji + ' ' + escapeHtml(grp.label) + '</div>';
       sortedItems.forEach(function (item) {
         var isChecked = !!state.shoppingChecked[item.id];
-        var itemCost = budget.itemCosts[item.id] || 0;
         html +=
           '<div class="shopping-item' + (isChecked ? ' shopping-item--checked' : '') + '" data-toggle-shop="' + escapeHtml(item.id) + '">' +
             '<div class="shopping-item__left">' +
@@ -857,7 +843,6 @@
               '<span class="shopping-item__name">' + escapeHtml(item.name) + '</span>' +
             '</div>' +
             '<div class="shopping-item__right">' +
-              (itemCost > 0 ? '<span class="shopping-item__cost">~' + itemCost + '₽</span>' : '') +
               '<span class="shopping-item__amount">' + escapeHtml(item.amountText) + '</span>' +
               (item.itemKey
                 ? '<button type="button" class="staple-btn" data-toggle-staple="' + escapeHtml(item.itemKey) + '" title="Перенести в «Обычно есть дома»">🏠</button>'
@@ -1270,8 +1255,11 @@
   // ==================== RENDER: SHOPPING LIST ====================
   function getShoppingScope() {
     var days = Number(state.shopDays) || 7;
+    if (days === 14) {
+      return { dayIndices: null, multiplier: 2, label: 'На 2 недели (14 дн.)', textScope: 'на 2 недели' };
+    }
     if (days !== 2 && days !== 3) {
-      return { dayIndices: null, label: 'На 7 дней', textScope: 'на неделю' };
+      return { dayIndices: null, multiplier: 1, label: 'На 7 дней', textScope: 'на неделю' };
     }
     var indices = [];
     var names = [];
@@ -1284,6 +1272,7 @@
     var rangeStr = names[0] + '–' + names[names.length - 1];
     return {
       dayIndices: indices,
+      multiplier: 1,
       label: rangeStr + ' (' + pluralizeDays(days) + ')',
       textScope: 'на ' + rangeStr + ' (' + pluralizeDays(days) + ')'
     };
@@ -1298,7 +1287,7 @@
       state.shoppingManual,
       state.prefs.people,
       state.prefs,
-      { dayIndices: scope.dayIndices, smartRounding: true }
+      { dayIndices: scope.dayIndices, multiplier: scope.multiplier, smartRounding: true }
     );
   }
 
@@ -1401,20 +1390,9 @@
     });
 
     var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
-    var budget = Planner.estimateShoppingBudget(split.activeGroups, {
-      excludeKeys: state.homeStaples,
-      checkedMap: state.shoppingChecked,
-      customPrices: state.customPrices
-    });
 
     document.getElementById('shopping-progress-text').textContent = 'Куплено ' + split.checkedActive + ' из ' + split.totalActive;
     document.getElementById('shopping-progress-bar').style.width = (split.totalActive > 0 ? Math.round((split.checkedActive / split.totalActive) * 100) : 0) + '%';
-    var shopBudgetEl = document.getElementById('shopping-budget-pill');
-    if (shopBudgetEl) {
-      shopBudgetEl.textContent = split.checkedActive > 0
-        ? '💰 ~' + budget.remainingRub + ' / ' + budget.totalRub + ' ₽ ✏️'
-        : '💰 ~' + budget.totalRub + ' ₽ ✏️';
-    }
     updateShoppingBadge();
 
     var container = document.getElementById('shopping-groups');
@@ -1438,7 +1416,6 @@
       html += '<h3 class="shopping-group__title"><span>' + grp.emoji + '</span> ' + escapeHtml(grp.label) + '</h3>';
       sortedItems.forEach(function (item) {
         var isChecked = !!state.shoppingChecked[item.id];
-        var itemCost = budget.itemCosts[item.id] || 0;
         html +=
           '<div class="shopping-item' + (isChecked ? ' shopping-item--checked' : '') + '" data-toggle-shop="' + escapeHtml(item.id) + '">' +
             '<div class="shopping-item__left">' +
@@ -1446,7 +1423,6 @@
               '<span class="shopping-item__name">' + escapeHtml(item.name) + '</span>' +
             '</div>' +
             '<div class="shopping-item__right">' +
-              (itemCost > 0 ? '<span class="shopping-item__cost">~' + itemCost + '₽</span>' : '') +
               '<span class="shopping-item__amount">' + escapeHtml(item.amountText) + '</span>' +
               (item.itemKey
                 ? '<button type="button" class="staple-btn" data-toggle-staple="' + escapeHtml(item.itemKey) + '" title="Перенести в «Обычно есть дома»">🏠</button>'
@@ -1464,50 +1440,25 @@
     container.innerHTML = html;
   }
 
-  function openPricesModal() {
-    var split = splitShoppingGroupsByStaples(getCurrentShoppingGroups());
-    var listEl = document.getElementById('price-editor-list');
-    if (!listEl) return;
-    var rows = [];
-    split.activeGroups.forEach(function (grp) {
-      grp.items.forEach(function (item) {
-        if (item.isManual || !item.rawUnits) return;
-        var units = Object.keys(item.rawUnits);
-        if (units.length === 0) return;
-        var unit = units[0];
-        var uLow = unit.toLowerCase();
-        var unitLabel = uLow === 'г' ? '₽/кг' : uLow === 'мл' ? '₽/л' : '₽/' + unit;
-        var price = Planner.getUnitPriceRub(item.itemKey, unit, item.aisle, state.customPrices);
-        rows.push({
-          itemKey: item.itemKey,
-          name: item.name,
-          unitLabel: unitLabel,
-          price: price
-        });
-      });
+  function updateSeasonSelectLabels() {
+    var active = Planner.getActiveSeason('auto');
+    var meta = (Planner.SEASONS && Planner.SEASONS[active]) || { emoji: '❄️', label: 'Зима' };
+    var autoLabel = '🌍 Авто (сейчас: ' + meta.emoji + ' ' + meta.label + ')';
+    ['setting-season', 'modal-season-select'].forEach(function (id) {
+      var sel = document.getElementById(id);
+      if (sel && sel.options && sel.options[0]) {
+        sel.options[0].textContent = autoLabel;
+      }
     });
-
-    listEl.innerHTML = rows.length === 0
-      ? '<p style="font-size:13px;color:var(--muted)">Нет продуктов для оценки.</p>'
-      : rows.map(function (r) {
-          return (
-            '<div class="price-editor-row">' +
-              '<span class="price-editor-row__label">' + escapeHtml(r.name) + '</span>' +
-              '<div class="price-editor-row__input-wrap">' +
-                '<input type="number" class="text-input price-editor-row__input" data-price-key="' + escapeHtml(r.itemKey) + '" min="0" max="50000" value="' + r.price + '" />' +
-                '<span>' + escapeHtml(r.unitLabel) + '</span>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-    openModal('modal-prices');
   }
 
   // ==================== RENDER: SETTINGS & PHONE URL ====================
   function renderSettings() {
+    updateSeasonSelectLabels();
     document.getElementById('setting-goal').value = state.prefs.balanceGoal || 'balance';
     renderPeopleSummaryList('settings-people-summary', document.getElementById('setting-goal').value);
     document.getElementById('setting-prep-days').value = String(state.prefs.prepDays || 1);
+    document.getElementById('setting-season').value = state.prefs.season || 'auto';
     document.getElementById('setting-prep-all').checked = !!state.prefs.prepAllMeals;
     document.getElementById('setting-include-fruits').checked = state.prefs.includeFruits !== false;
     document.getElementById('setting-vegetarian').checked = !!state.prefs.vegetarian;
@@ -1520,9 +1471,11 @@
   }
 
   function syncPrefsModal() {
+    updateSeasonSelectLabels();
     document.getElementById('modal-goal-select').value = state.prefs.balanceGoal || 'balance';
     renderPeopleSummaryList('modal-prefs-people-summary', document.getElementById('modal-goal-select').value);
     document.getElementById('modal-prep-select').value = String(state.prefs.prepDays || 1);
+    document.getElementById('modal-season-select').value = state.prefs.season || 'auto';
     document.getElementById('modal-prep-all').checked = !!state.prefs.prepAllMeals;
     document.getElementById('modal-include-fruits').checked = state.prefs.includeFruits !== false;
     document.getElementById('modal-vegetarian').checked = !!state.prefs.vegetarian;
@@ -2205,6 +2158,7 @@
       var prefs = Object.assign({}, state.prefs, {
         balanceGoal: document.getElementById('modal-goal-select').value,
         prepDays: Number(document.getElementById('modal-prep-select').value),
+        season: document.getElementById('modal-season-select').value,
         prepAllMeals: document.getElementById('modal-prep-all').checked,
         includeFruits: document.getElementById('modal-include-fruits').checked,
         vegetarian: document.getElementById('modal-vegetarian').checked,
@@ -2597,6 +2551,7 @@
       var prefs = Object.assign({}, state.prefs, {
         balanceGoal: document.getElementById('setting-goal').value,
         prepDays: Number(document.getElementById('setting-prep-days').value),
+        season: document.getElementById('setting-season').value,
         prepAllMeals: document.getElementById('setting-prep-all').checked,
         includeFruits: document.getElementById('setting-include-fruits').checked,
         vegetarian: document.getElementById('setting-vegetarian').checked,
@@ -2620,7 +2575,6 @@
       state.eatenMeals = {};
       state.waterLog = {};
       state.homeStaples = Object.assign({}, DEFAULT_HOME_STAPLES);
-      state.customPrices = {};
       state.theme = 'auto';
       state.shopDays = 7;
       state.selectedDayIdx = getTodayDayIdx();
@@ -2869,35 +2823,6 @@
       showToast('Таймер остановлен');
     });
 
-    document.getElementById('plan-shop-budget').addEventListener('click', openPricesModal);
-    document.getElementById('shopping-budget-pill').addEventListener('click', openPricesModal);
-
-    document.getElementById('btn-save-prices').addEventListener('click', function () {
-      var nextPrices = Object.assign({}, state.customPrices);
-      document.querySelectorAll('#price-editor-list [data-price-key]').forEach(function (inp) {
-        var key = inp.getAttribute('data-price-key');
-        var val = Number(inp.value);
-        if (key && !isNaN(val) && val >= 0) {
-          nextPrices[key] = Math.round(val);
-        }
-      });
-      state.customPrices = nextPrices;
-      saveJson(STORAGE_KEYS.customPrices, state.customPrices);
-      closeModal('modal-prices');
-      renderPlanShopping();
-      if (state.tab === 'shopping') renderShopping();
-      showToast('Цены обновлены и бюджет пересчитан 💰');
-    });
-
-    document.getElementById('btn-reset-prices').addEventListener('click', function () {
-      state.customPrices = {};
-      saveJson(STORAGE_KEYS.customPrices, state.customPrices);
-      openPricesModal();
-      renderPlanShopping();
-      if (state.tab === 'shopping') renderShopping();
-      showToast('Цены сброшены к средним');
-    });
-
     document.getElementById('btn-export-backup').addEventListener('click', function () {
       var backup = {
         version: 1,
@@ -2908,7 +2833,6 @@
         favorites: state.favorites,
         lockedMeals: state.lockedMeals,
         homeStaples: state.homeStaples,
-        customPrices: state.customPrices,
         shoppingManual: state.shoppingManual,
         theme: state.theme
       };
@@ -2962,10 +2886,6 @@
           if (data.homeStaples && typeof data.homeStaples === 'object') {
             state.homeStaples = data.homeStaples;
             saveJson(STORAGE_KEYS.homeStaples, state.homeStaples);
-          }
-          if (data.customPrices && typeof data.customPrices === 'object') {
-            state.customPrices = data.customPrices;
-            saveJson(STORAGE_KEYS.customPrices, state.customPrices);
           }
           if (Array.isArray(data.shoppingManual)) {
             state.shoppingManual = data.shoppingManual;
