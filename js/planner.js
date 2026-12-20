@@ -615,6 +615,12 @@
     var hasNonPoultryMains = mainPool.some(function (r) {
       return r && r.proteinType && r.proteinType !== 'poultry';
     });
+    var hasMeatMains = mainPool.some(function (r) {
+      return r && r.proteinType === 'meat';
+    });
+    var hasNonMeatMains = mainPool.some(function (r) {
+      return r && r.proteinType && r.proteinType !== 'meat';
+    });
 
     var daysDef = PPApp.DAYS || [
       { id: 'mon' }, { id: 'tue' }, { id: 'wed' }, { id: 'thu' }, { id: 'fri' }, { id: 'sat' }, { id: 'sun' }
@@ -623,7 +629,7 @@
     var bestDays = null;
     var bestFitness = -Infinity;
 
-    for (var attempt = 0; attempt < 90; attempt++) {
+    for (var attempt = 0; attempt < 120; attempt++) {
       var slotDayRecipes = {};
       if (p.sameLunchDinner) {
         var bBlocks = isBatchSlot('breakfast', p) ? getPrepBlocks(p.prepDays) : getPrepBlocks(1);
@@ -774,6 +780,63 @@
         }
         if (p.prepDays === 1) {
           fitness -= adjacentPoultryPairs * 4;
+        }
+      }
+
+      if (hasMeatMains && hasNonMeatMains && !p.vegetarian) {
+        var meatDays = 0;
+        var meatMeals = 0;
+        var meatBlocks = 0;
+        var prevMeatLunchId = null;
+        for (var mdIdx = 0; mdIdx < candidateDays.length; mdIdx++) {
+          var mdm = candidateDays[mdIdx].meals || {};
+          var mLunchR = mdm.lunch ? recipeMap[mdm.lunch] : null;
+          var mDinnerR = mdm.dinner ? recipeMap[mdm.dinner] : null;
+          var lunchIsMeat = !!(mLunchR && mLunchR.proteinType === 'meat');
+          var dinnerIsMeat = !!(mDinnerR && mDinnerR.proteinType === 'meat');
+          if (lunchIsMeat) meatMeals += 1;
+          if (dinnerIsMeat) meatMeals += 1;
+          if (lunchIsMeat || dinnerIsMeat) {
+            meatDays += 1;
+            var curMeatId = lunchIsMeat ? mdm.lunch : mdm.dinner;
+            if (!prevMeatLunchId || prevMeatLunchId !== curMeatId) {
+              meatBlocks += 1;
+            }
+            prevMeatLunchId = curMeatId;
+          } else {
+            prevMeatLunchId = null;
+          }
+        }
+        if (p.sameLunchDinner) {
+          if (p.prepDays === 1) {
+            if (meatDays === 1) {
+              fitness += 28;
+            } else if (meatDays === 0) {
+              fitness -= 12;
+            } else {
+              fitness -= 55 + (meatDays - 2) * 30;
+            }
+          } else {
+            if (meatBlocks === 1 && meatDays === 1) {
+              fitness += 28;
+            } else if (meatBlocks === 1 && meatDays === 2) {
+              fitness += 20;
+            } else if (meatBlocks === 1 && meatDays >= 3) {
+              fitness += 12;
+            } else if (meatBlocks === 0) {
+              fitness -= 12;
+            } else {
+              fitness -= 55 + (meatBlocks - 2) * 30;
+            }
+          }
+        } else {
+          if (meatMeals === 1) {
+            fitness += 28;
+          } else if (meatMeals === 0) {
+            fitness -= 12;
+          } else {
+            fitness -= 50 + (meatMeals - 2) * 25;
+          }
         }
       }
 
