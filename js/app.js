@@ -5,7 +5,7 @@
   var Planner = PPApp.Planner;
   var RecipeGenerator = PPApp.RecipeGenerator;
 
-  var APP_VERSION = 'v43';
+  var APP_VERSION = 'v44';
 
   var STORAGE_KEYS = {
     plan: 'pp_plan_v23',
@@ -821,8 +821,8 @@
       var cafeHintHtml = '';
       if (isCafeTargetSlot && !cafeCtx.isCompletedEarlierThisMonth) {
         cafeHintHtml = cafeCtx.isCompletedThisWeek
-          ? '<span class="meal-card__cafe-hint meal-card__cafe-hint--done"> (заменено на поход в кафе ✓)</span>'
-          : '<span class="meal-card__cafe-hint"> (можно заменить на поход в кафе)</span>';
+          ? '<div class="meal-card__cafe-hint meal-card__cafe-hint--done">(заменено на поход в кафе ✓)</div>'
+          : '<div class="meal-card__cafe-hint">(можно заменить на поход в кафе)</div>';
       }
       html +=
         '<article class="meal-card' + (isEaten ? ' meal-card--eaten' : '') + (isCafeTargetSlot && cafeCtx.isCompletedThisWeek ? ' meal-card--cafe' : '') + '" data-open-recipe="' + escapeHtml(r.id) + '" data-open-day="' + state.selectedDayIdx + '" data-open-slot="' + slot + '">' +
@@ -831,7 +831,8 @@
           '</div>' +
           '<div class="meal-card__body">' +
             '<span class="meal-card__slot" style="color:' + meta.color + '">' + meta.emoji + ' ' + meta.label + slotVerb + formatNum(dayCookPortions) + ' порц.</span>' +
-            '<h3 class="meal-card__title">' + escapeHtml(r.title) + cafeHintHtml + '</h3>' +
+            '<h3 class="meal-card__title">' + escapeHtml(r.title) + '</h3>' +
+            cafeHintHtml +
             '<div class="meal-card__meta">' +
               '<span>' + perMealKcalStr + '</span>' +
               '<span>⏱ ' + r.timeMin + ' мин</span>' +
