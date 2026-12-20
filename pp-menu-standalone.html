@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Баланс Меню" />
-  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 93 рецепта (включая татарские и русские блюда и свежие салаты к ужину), генератор меню и список покупок." />
+  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 95 рецептов (включая татарские и русские блюда и свежие салаты к ужину), генератор меню и список покупок." />
   <title>Баланс Меню — Сбалансированное питание на неделю</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -3358,7 +3358,7 @@ html[data-theme="dark"] body {
         <div class="section-header-row">
           <div>
             <span class="eyebrow">Сбалансированные блюда</span>
-            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">93</span></h2>
+            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">95</span></h2>
           </div>
           <div class="header-btn-group">
             <button type="button" class="btn btn--primary btn--sm" id="btn-open-fridge-recipes">
@@ -4939,6 +4939,79 @@ html[data-theme="dark"] body {
         'Аккуратно разбейте яйца, посолите йодированной солью, поперчите и готовьте 3–4 минуты (можно накрыть крышкой на 1 минуту, чтобы белок полностью схватился).',
         'Нарежьте огурец и томаты, порвите листья салата, добавьте зелень и сбрызните оставшимся оливковым маслом.',
         'Подсушите ломтик цельнозернового хлеба и подавайте с яичницей-глазуньей и свежим салатом.'
+      ]
+    },
+    {
+      id: 'b28',
+      title: 'Цельнозерновые тосты с домашним куриным паштетом и свежими овощами',
+      category: 'breakfast',
+      emoji: '🥪',
+      gradient: ['#FED7AA', '#EA580C'],
+      timeMin: 18,
+      servings: 1,
+      calories: 340,
+      protein: 23.5,
+      fat: 10.5,
+      carbs: 37,
+      fiber: 8,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Полезная домашняя замена колбасе и покупным паштетам: нежный куриный паштет с морковью и зеленью на цельнозерновых тостах.',
+      tags: ['russian', 'dairy-free', 'high-protein', 'complex-carbs', 'healthy-fats'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 65, unit: 'г', aisle: 'meat' },
+        { name: 'Морковь', amount: 45, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 25, unit: 'г', aisle: 'produce' },
+        { name: 'Хлеб цельнозерновой', amount: 65, unit: 'г', aisle: 'grains' },
+        { name: 'Огурец', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 7, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте куриное филе, морковь и лук кусочками, потушите под крышкой с оливковым маслом и 3 ст. л. воды 12–15 минут до мягкости.',
+        'Переложите в блендер с чесноком, зеленью, йодированной солью, перцем и 1–2 ст. л. бульона со сковороды, пробейте до нежного паштета (можно приготовить сразу на 2–3 утра).',
+        'Подсушите цельнозерновой хлеб, намажьте домашним паштетом и подавайте со свежими огурцом и томатами.'
+      ]
+    },
+    {
+      id: 'b29',
+      title: 'Бутерброды с творожной намазкой с зеленью, яйцом и свежим огурцом',
+      category: 'breakfast',
+      emoji: '🥖',
+      gradient: ['#BBF7D0', '#059669'],
+      timeMin: 10,
+      servings: 1,
+      calories: 345,
+      protein: 27.5,
+      fat: 11,
+      carbs: 33,
+      fiber: 6,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Свежая белковая альтернатива бутербродам с колбасой: нежная творожная намазка с зеленью, отварное яйцо и хрустящие овощи.',
+      tags: ['russian', 'vegetarian', 'quick', 'high-protein', 'complex-carbs'],
+      ingredients: [
+        { name: 'Хлеб цельнозерновой', amount: 60, unit: 'г', aisle: 'grains' },
+        { name: 'Творог 5%', amount: 70, unit: 'г', aisle: 'dairy' },
+        { name: 'Йогурт греческий', amount: 25, unit: 'г', aisle: 'dairy' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Огурец', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите яйцо вкрутую (8 минут), остудите в холодной воде и нарежьте кружочками.',
+        'Разомните творог с греческим йогуртом, мелко нарубленной зеленью, щепоткой чеснока, йодированной солью и перцем до кремовой намазки.',
+        'Намажьте цельнозерновой хлеб творожным кремом, выложите ломтики яйца и подавайте со свежими огурцом и томатами.'
       ]
     },
 
@@ -10378,7 +10451,7 @@ html[data-theme="dark"] body {
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v19',
+    plan: 'pp_plan_v20',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',

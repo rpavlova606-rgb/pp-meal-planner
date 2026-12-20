@@ -985,6 +985,79 @@
         'Подсушите ломтик цельнозернового хлеба и подавайте с яичницей-глазуньей и свежим салатом.'
       ]
     },
+    {
+      id: 'b28',
+      title: 'Цельнозерновые тосты с домашним куриным паштетом и свежими овощами',
+      category: 'breakfast',
+      emoji: '🥪',
+      gradient: ['#FED7AA', '#EA580C'],
+      timeMin: 18,
+      servings: 1,
+      calories: 340,
+      protein: 23.5,
+      fat: 10.5,
+      carbs: 37,
+      fiber: 8,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Полезная домашняя замена колбасе и покупным паштетам: нежный куриный паштет с морковью и зеленью на цельнозерновых тостах.',
+      tags: ['russian', 'dairy-free', 'high-protein', 'complex-carbs', 'healthy-fats'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 65, unit: 'г', aisle: 'meat' },
+        { name: 'Морковь', amount: 45, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 25, unit: 'г', aisle: 'produce' },
+        { name: 'Хлеб цельнозерновой', amount: 65, unit: 'г', aisle: 'grains' },
+        { name: 'Огурец', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 7, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте куриное филе, морковь и лук кусочками, потушите под крышкой с оливковым маслом и 3 ст. л. воды 12–15 минут до мягкости.',
+        'Переложите в блендер с чесноком, зеленью, йодированной солью, перцем и 1–2 ст. л. бульона со сковороды, пробейте до нежного паштета (можно приготовить сразу на 2–3 утра).',
+        'Подсушите цельнозерновой хлеб, намажьте домашним паштетом и подавайте со свежими огурцом и томатами.'
+      ]
+    },
+    {
+      id: 'b29',
+      title: 'Бутерброды с творожной намазкой с зеленью, яйцом и свежим огурцом',
+      category: 'breakfast',
+      emoji: '🥖',
+      gradient: ['#BBF7D0', '#059669'],
+      timeMin: 10,
+      servings: 1,
+      calories: 345,
+      protein: 27.5,
+      fat: 11,
+      carbs: 33,
+      fiber: 6,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Свежая белковая альтернатива бутербродам с колбасой: нежная творожная намазка с зеленью, отварное яйцо и хрустящие овощи.',
+      tags: ['russian', 'vegetarian', 'quick', 'high-protein', 'complex-carbs'],
+      ingredients: [
+        { name: 'Хлеб цельнозерновой', amount: 60, unit: 'г', aisle: 'grains' },
+        { name: 'Творог 5%', amount: 70, unit: 'г', aisle: 'dairy' },
+        { name: 'Йогурт греческий', amount: 25, unit: 'г', aisle: 'dairy' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Огурец', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите яйцо вкрутую (8 минут), остудите в холодной воде и нарежьте кружочками.',
+        'Разомните творог с греческим йогуртом, мелко нарубленной зеленью, щепоткой чеснока, йодированной солью и перцем до кремовой намазки.',
+        'Намажьте цельнозерновой хлеб творожным кремом, выложите ломтики яйца и подавайте со свежими огурцом и томатами.'
+      ]
+    },
 
     // ==================== ОБЕДЫ (24) ====================
     {
