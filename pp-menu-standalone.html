@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Баланс Меню" />
-  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 103 рецепта (включая татарские и русские блюда, свежие салаты к ужину и ПП-десерты), генератор меню и список покупок." />
+  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 107 рецептов (включая татарские и русские блюда, свежие салаты к ужину и ПП-десерты), генератор меню и список покупок." />
   <title>Баланс Меню — Сбалансированное питание на неделю</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -3630,7 +3630,7 @@ html[data-theme="dark"] body {
         <div class="section-header-row">
           <div>
             <span class="eyebrow">Сбалансированные блюда</span>
-            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">103</span></h2>
+            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">107</span></h2>
           </div>
           <div class="header-btn-group">
             <button type="button" class="btn btn--primary btn--sm" id="btn-open-fridge-recipes">
@@ -6162,6 +6162,44 @@ html[data-theme="dark"] body {
         'Разведите томатную пасту и греческий йогурт в 200 мл горячей воды, залейте блюдо, посолите, поперчите и тушите под крышкой 20 минут. Посыпьте зеленью.'
       ]
     },
+    {
+      id: 'l25',
+      title: 'Тушеные ребра телятины с овощами и бурым рисом',
+      category: 'lunch',
+      emoji: '🥩',
+      gradient: ['#FDE68A', '#B45309'],
+      timeMin: 55,
+      servings: 1,
+      calories: 420,
+      protein: 26,
+      fat: 12,
+      carbs: 51,
+      fiber: 8,
+      proteinType: 'meat',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: false,
+      description: 'Нежные тушеные ребра телятины без лишнего масла с богатой овощной подушкой и бурым рисом.',
+      tags: ['russian', 'tatar', 'high-protein', 'complex-carbs', 'high-fiber', 'dairy-free'],
+      ingredients: [
+        { name: 'Ребра телятины', amount: 95, unit: 'г', aisle: 'meat' },
+        { name: 'Бурый рис', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Кабачок', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 65, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Стручковая фасоль', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Томатная паста', amount: 15, unit: 'г', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Срежьте лишний видимый жир с ребер телятины, промойте и обсушите бумажным полотенцем.',
+        'Слегка подрумяньте ребра на сухой разогретой сковороде или в сотейнике без дополнительного масла.',
+        'Добавьте нарезанный лук, морковь, чеснок, томатную пасту и 180 мл горячей воды, посолите и тушите под крышкой 35–40 минут до мягкости мяса.',
+        'Добавьте нарезанный кабачок и стручковую фасоль еще на 10 минут. Подавайте с отварным бурым рисом и свежей зеленью.'
+      ]
+    },
 
     // ==================== УЖИНЫ (16) ====================
     {
@@ -6836,6 +6874,116 @@ html[data-theme="dark"] body {
         'Измельчите куриное филе в фарш, смешайте с рисом, мелко нарезанным луком, половиной тертой моркови, зеленью, солью и перцем.',
         'Удалите семена из болгарского перца, плотно начините фаршем и выложите в кастрюлю или глубокую сковороду.',
         'Добавьте оставшуюся морковь, томаты в собственном соку, оливковое масло и 120 мл воды, тушите под крышкой 25–30 минут. Посыпьте свежей зеленью.'
+      ]
+    },
+    {
+      id: 'd20',
+      title: 'Домашние ПП-пельмени с индейкой (или курицей), греческим йогуртом и свежим салатом',
+      category: 'dinner',
+      emoji: '🥟',
+      gradient: ['#FED7AA', '#EA580C'],
+      timeMin: 20,
+      servings: 1,
+      calories: 385,
+      protein: 21.5,
+      fat: 14,
+      carbs: 43,
+      fiber: 6,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Сытные вареные пельмени из постного мяса птицы с легкой заправкой из греческого йогурта и большой порцией свежих овощей по правилу тарелки.',
+      tags: ['russian', 'tatar', 'high-protein', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Пельмени с индейкой или курицей', amount: 145, unit: 'г', aisle: 'meat' },
+        { name: 'Йогурт греческий', amount: 25, unit: 'г', aisle: 'dairy' },
+        { name: 'Огурец', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Капуста свежая', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и черный перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите пельмени из индейки или курицы в подсоленной воде с лавровым листом 7–9 минут после всплытия.',
+        'Нашинкуйте свежую капусту, нарежьте огурец и томаты, добавьте рубленую зелень и заправьте оливковым маслом.',
+        'Подавайте горячие пельмени с греческим йогуртом, черным перцем и большой порцией свежего овощного салата.'
+      ]
+    },
+    {
+      id: 'd21',
+      title: 'Тушеная конина с гречкой, морковью, болгарским перцем и зеленью',
+      category: 'dinner',
+      emoji: '🥘',
+      gradient: ['#FECACA', '#B91C1C'],
+      timeMin: 45,
+      servings: 1,
+      calories: 400,
+      protein: 27.5,
+      fat: 12.5,
+      carbs: 43,
+      fiber: 10,
+      proteinType: 'meat',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Постная татарская конина, богатая железом, томленная с овощами и поданная с рассыпчатой гречкой.',
+      tags: ['tatar', 'high-protein', 'complex-carbs', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Конина нежирная', amount: 90, unit: 'г', aisle: 'meat' },
+        { name: 'Гречка', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Морковь', amount: 65, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и черный перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте нежирную конину тонкими полосками поперек волокон и быстро обжарьте на оливковом масле 3–4 минуты.',
+        'Добавьте нарезанный лук, морковь, чеснок и 150 мл горячей воды, тушите под крышкой 25–30 минут до мягкости мяса.',
+        'Положите нарезанный болгарский перец и томаты, посолите, поперчите и тушите еще 8–10 минут.',
+        'Подавайте с рассыпчатой отварной гречкой и свежей зеленью.'
+      ]
+    },
+    {
+      id: 'd22',
+      title: 'Запеченное филе утиной грудки без кожи с булгуром, яблоком и овощами',
+      category: 'dinner',
+      emoji: '🍗',
+      gradient: ['#FDE68A', '#D97706'],
+      timeMin: 30,
+      servings: 1,
+      calories: 410,
+      protein: 26.5,
+      fat: 11,
+      carbs: 47,
+      fiber: 11,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Нежное постное филе утиной грудки без кожи с легкой кислинкой печеного яблока, овощами и рассыпчатым булгуром.',
+      tags: ['russian', 'high-protein', 'complex-carbs', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Филе утиной грудки без кожи', amount: 90, unit: 'г', aisle: 'meat' },
+        { name: 'Булгур', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Яблоко', amount: 60, unit: 'г', aisle: 'fruits' },
+        { name: 'Морковь', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Кабачок', amount: 95, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и черный перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Снимите кожу с утиной грудки, обсушите филе, натрите солью и черным перцем.',
+        'Нарежьте морковь, кабачок, болгарский перец и яблоко крупными ломтиками, сбрызните оливковым маслом и перемешайте.',
+        'Выложите филе утки вместе с овощами и яблоком в форму и запекайте при 185 °C 22–25 минут до готовности.',
+        'Нарежьте утку ломтиками и подавайте с отварным булгуром, печеными овощами и свежей зеленью.'
       ]
     },
 
@@ -9783,6 +9931,10 @@ html[data-theme="dark"] body {
     { key: 'chicken', name: 'Куриное филе', aliases: ['курица', 'куриная грудка', 'грудка', 'филе курицы', 'куриное филе'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 113, p: 23.6, f: 1.9, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'turkey', name: 'Филе индейки', aliases: ['индейка', 'грудка индейки', 'бедро индейки', 'филе индейки'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 115, p: 22, f: 2.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'beef', name: 'Говядина нежирная', aliases: ['говядина', 'вырезка говядины', 'мясо', 'телятина'], role: 'protein', subType: 'meat', proteinType: 'meat', per100: { kcal: 158, p: 22, f: 7.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
+    { key: 'horse_meat', name: 'Конина нежирная', aliases: ['конина', 'конина нежирная', 'филе конины'], role: 'protein', subType: 'meat', proteinType: 'meat', per100: { kcal: 143, p: 20.5, f: 6.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
+    { key: 'veal_ribs', name: 'Ребра телятины', aliases: ['ребра телятины', 'телячьи ребра', 'ребрышки телятины'], role: 'protein', subType: 'meat', proteinType: 'meat', per100: { kcal: 178, p: 19.5, f: 11.0, c: 0, fiber: 0 }, defaultAmount: 95, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
+    { key: 'duck_breast', name: 'Филе утиной грудки без кожи', aliases: ['утка', 'филе утки', 'утиная грудка', 'филе утиной грудки', 'филе утиной грудки без кожи'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 135, p: 20.5, f: 5.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
+    { key: 'pelmeni', name: 'Пельмени с индейкой или курицей', aliases: ['пельмени', 'пилмэн', 'домашние пельмени', 'пельмени с индейкой', 'пельмени с курицей', 'пельмени с индейкой или курицей'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 185, p: 11.5, f: 5.5, c: 22.5, fiber: 1.5 }, defaultAmount: 145, unit: 'г', aisle: 'meat', cookGroup: 'grain' },
     { key: 'salmon_steak', name: 'Стейк семги', aliases: ['лосось', 'стейк лосося', 'семга', 'форель', 'стейк семги'], role: 'protein', subType: 'fatty_fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 205, p: 20, f: 13, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
     { key: 'tuna_steak', name: 'Стейк тунца', aliases: ['стейк тунца', 'тунец стейк', 'свежий тунец'], role: 'protein', subType: 'fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 130, p: 24.5, f: 3.0, c: 0, fiber: 0 }, defaultAmount: 105, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'pink_salmon', name: 'Филе горбуши', aliases: ['горбуша', 'филе горбуши', 'кета'], role: 'protein', subType: 'fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 140, p: 20.5, f: 6.5, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
@@ -9853,7 +10005,7 @@ html[data-theme="dark"] body {
   var QUICK_INGREDIENTS = [
     {
       group: 'Белок',
-      items: ['Курица', 'Индейка', 'Говядина', 'Минтай', 'Горбуша', 'Скумбрия', 'Тунец', 'Яйца', 'Творог', 'Стейк семги', 'Стейк тунца']
+      items: ['Курица', 'Индейка', 'Говядина', 'Конина', 'Филе утки', 'Минтай', 'Горбуша', 'Скумбрия', 'Тунец', 'Яйца', 'Творог', 'Стейк семги', 'Стейк тунца']
     },
     {
       group: 'Сложные углеводы',
@@ -10745,13 +10897,19 @@ html[data-theme="dark"] body {
     millet: { nom: 'пшено', gen: 'пшена', acc: 'пшено', ins: 'пшеном', phrases: [['пшеном', 'ins'], ['пшена', 'gen'], ['пшено', 'nomacc']] },
     lavash: { nom: 'цельнозерновой лаваш', gen: 'цельнозернового лаваша', acc: 'цельнозерновой лаваш', ins: 'цельнозерновым лавашом', phrases: [['цельнозерновым лавашом', 'ins'], ['цельнозернового лаваша', 'gen'], ['цельнозерновой лаваш', 'nomacc'], ['лаваш цельнозерновой', 'nomacc'], ['лавашом', 'ins'], ['лаваша', 'gen'], ['лаваш', 'nomacc']] },
     pickle: { nom: 'соленый огурец', gen: 'соленого огурца', acc: 'соленый огурец', ins: 'соленым огурцом', phrases: [['огурец соленый', 'nomacc'], ['соленым огурцом', 'ins'], ['соленого огурца', 'gen'], ['соленый огурец', 'nomacc']] },
-    milk: { nom: 'молоко', gen: 'молока', acc: 'молоко', ins: 'молоком', phrases: [['молоком', 'ins'], ['молока', 'gen'], ['молоко', 'nomacc']] }
+    milk: { nom: 'молоко', gen: 'молока', acc: 'молоко', ins: 'молоком', phrases: [['молоком', 'ins'], ['молока', 'gen'], ['молоко', 'nomacc']] },
+    horse_meat: { nom: 'конина', gen: 'конины', acc: 'конину', ins: 'кониной', phrases: [['конина нежирная', 'nom'], ['нежирную конину', 'acc'], ['кониной', 'ins'], ['конины', 'gen'], ['конину', 'acc'], ['конина', 'nom']] },
+    veal_ribs: { nom: 'ребра телятины', gen: 'ребер телятины', acc: 'ребра телятины', ins: 'ребрами телятины', phrases: [['ребрами телятины', 'ins'], ['ребер телятины', 'gen'], ['ребра телятины', 'nomacc']] },
+    duck_breast: { nom: 'филе утиной грудки', gen: 'филе утиной грудки', acc: 'филе утиной грудки', ins: 'филе утиной грудки', phrases: [['филе утиной грудки без кожи', 'nomacc'], ['филе утиной грудки', 'nomacc'], ['утиной грудки', 'gen'], ['утиной грудкой', 'ins'], ['филе утки', 'nomacc'], ['утку', 'acc'], ['утки', 'gen'], ['уткой', 'ins']] }
   };
 
   var SUBSTITUTION_GROUPS = {
-    turkey: ['chicken', 'beef', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
-    chicken: ['turkey', 'beef', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
-    beef: ['chicken', 'turkey', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel'],
+    turkey: ['chicken', 'duck_breast', 'beef', 'horse_meat', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish'],
+    chicken: ['turkey', 'duck_breast', 'beef', 'horse_meat', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish'],
+    beef: ['horse_meat', 'chicken', 'turkey', 'duck_breast', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish'],
+    horse_meat: ['beef', 'chicken', 'turkey', 'duck_breast', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish'],
+    veal_ribs: ['beef', 'horse_meat', 'chicken', 'turkey', 'duck_breast'],
+    duck_breast: ['chicken', 'turkey', 'beef', 'horse_meat', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish'],
     salmon_steak: ['tuna_steak', 'pink_salmon', 'mackerel', 'white_fish', 'chicken', 'turkey', 'beef'],
     tuna_steak: ['salmon_steak', 'pink_salmon', 'mackerel', 'white_fish', 'chicken', 'turkey', 'beef'],
     pink_salmon: ['tuna_steak', 'salmon_steak', 'mackerel', 'white_fish', 'chicken', 'turkey', 'tuna'],
@@ -11184,7 +11342,7 @@ html[data-theme="dark"] body {
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v21',
+    plan: 'pp_plan_v22',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',

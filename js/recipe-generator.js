@@ -9,6 +9,10 @@
     { key: 'chicken', name: 'Куриное филе', aliases: ['курица', 'куриная грудка', 'грудка', 'филе курицы', 'куриное филе'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 113, p: 23.6, f: 1.9, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'turkey', name: 'Филе индейки', aliases: ['индейка', 'грудка индейки', 'бедро индейки', 'филе индейки'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 115, p: 22, f: 2.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'beef', name: 'Говядина нежирная', aliases: ['говядина', 'вырезка говядины', 'мясо', 'телятина'], role: 'protein', subType: 'meat', proteinType: 'meat', per100: { kcal: 158, p: 22, f: 7.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
+    { key: 'horse_meat', name: 'Конина нежирная', aliases: ['конина', 'конина нежирная', 'филе конины'], role: 'protein', subType: 'meat', proteinType: 'meat', per100: { kcal: 143, p: 20.5, f: 6.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
+    { key: 'veal_ribs', name: 'Ребра телятины', aliases: ['ребра телятины', 'телячьи ребра', 'ребрышки телятины'], role: 'protein', subType: 'meat', proteinType: 'meat', per100: { kcal: 178, p: 19.5, f: 11.0, c: 0, fiber: 0 }, defaultAmount: 95, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
+    { key: 'duck_breast', name: 'Филе утиной грудки без кожи', aliases: ['утка', 'филе утки', 'утиная грудка', 'филе утиной грудки', 'филе утиной грудки без кожи'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 135, p: 20.5, f: 5.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
+    { key: 'pelmeni', name: 'Пельмени с индейкой или курицей', aliases: ['пельмени', 'пилмэн', 'домашние пельмени', 'пельмени с индейкой', 'пельмени с курицей', 'пельмени с индейкой или курицей'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 185, p: 11.5, f: 5.5, c: 22.5, fiber: 1.5 }, defaultAmount: 145, unit: 'г', aisle: 'meat', cookGroup: 'grain' },
     { key: 'salmon_steak', name: 'Стейк семги', aliases: ['лосось', 'стейк лосося', 'семга', 'форель', 'стейк семги'], role: 'protein', subType: 'fatty_fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 205, p: 20, f: 13, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
     { key: 'tuna_steak', name: 'Стейк тунца', aliases: ['стейк тунца', 'тунец стейк', 'свежий тунец'], role: 'protein', subType: 'fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 130, p: 24.5, f: 3.0, c: 0, fiber: 0 }, defaultAmount: 105, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'pink_salmon', name: 'Филе горбуши', aliases: ['горбуша', 'филе горбуши', 'кета'], role: 'protein', subType: 'fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 140, p: 20.5, f: 6.5, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
@@ -79,7 +83,7 @@
   var QUICK_INGREDIENTS = [
     {
       group: 'Белок',
-      items: ['Курица', 'Индейка', 'Говядина', 'Минтай', 'Горбуша', 'Скумбрия', 'Тунец', 'Яйца', 'Творог', 'Стейк семги', 'Стейк тунца']
+      items: ['Курица', 'Индейка', 'Говядина', 'Конина', 'Филе утки', 'Минтай', 'Горбуша', 'Скумбрия', 'Тунец', 'Яйца', 'Творог', 'Стейк семги', 'Стейк тунца']
     },
     {
       group: 'Сложные углеводы',
@@ -971,13 +975,19 @@
     millet: { nom: 'пшено', gen: 'пшена', acc: 'пшено', ins: 'пшеном', phrases: [['пшеном', 'ins'], ['пшена', 'gen'], ['пшено', 'nomacc']] },
     lavash: { nom: 'цельнозерновой лаваш', gen: 'цельнозернового лаваша', acc: 'цельнозерновой лаваш', ins: 'цельнозерновым лавашом', phrases: [['цельнозерновым лавашом', 'ins'], ['цельнозернового лаваша', 'gen'], ['цельнозерновой лаваш', 'nomacc'], ['лаваш цельнозерновой', 'nomacc'], ['лавашом', 'ins'], ['лаваша', 'gen'], ['лаваш', 'nomacc']] },
     pickle: { nom: 'соленый огурец', gen: 'соленого огурца', acc: 'соленый огурец', ins: 'соленым огурцом', phrases: [['огурец соленый', 'nomacc'], ['соленым огурцом', 'ins'], ['соленого огурца', 'gen'], ['соленый огурец', 'nomacc']] },
-    milk: { nom: 'молоко', gen: 'молока', acc: 'молоко', ins: 'молоком', phrases: [['молоком', 'ins'], ['молока', 'gen'], ['молоко', 'nomacc']] }
+    milk: { nom: 'молоко', gen: 'молока', acc: 'молоко', ins: 'молоком', phrases: [['молоком', 'ins'], ['молока', 'gen'], ['молоко', 'nomacc']] },
+    horse_meat: { nom: 'конина', gen: 'конины', acc: 'конину', ins: 'кониной', phrases: [['конина нежирная', 'nom'], ['нежирную конину', 'acc'], ['кониной', 'ins'], ['конины', 'gen'], ['конину', 'acc'], ['конина', 'nom']] },
+    veal_ribs: { nom: 'ребра телятины', gen: 'ребер телятины', acc: 'ребра телятины', ins: 'ребрами телятины', phrases: [['ребрами телятины', 'ins'], ['ребер телятины', 'gen'], ['ребра телятины', 'nomacc']] },
+    duck_breast: { nom: 'филе утиной грудки', gen: 'филе утиной грудки', acc: 'филе утиной грудки', ins: 'филе утиной грудки', phrases: [['филе утиной грудки без кожи', 'nomacc'], ['филе утиной грудки', 'nomacc'], ['утиной грудки', 'gen'], ['утиной грудкой', 'ins'], ['филе утки', 'nomacc'], ['утку', 'acc'], ['утки', 'gen'], ['уткой', 'ins']] }
   };
 
   var SUBSTITUTION_GROUPS = {
-    turkey: ['chicken', 'beef', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
-    chicken: ['turkey', 'beef', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
-    beef: ['chicken', 'turkey', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel'],
+    turkey: ['chicken', 'duck_breast', 'beef', 'horse_meat', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish'],
+    chicken: ['turkey', 'duck_breast', 'beef', 'horse_meat', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish'],
+    beef: ['horse_meat', 'chicken', 'turkey', 'duck_breast', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish'],
+    horse_meat: ['beef', 'chicken', 'turkey', 'duck_breast', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish'],
+    veal_ribs: ['beef', 'horse_meat', 'chicken', 'turkey', 'duck_breast'],
+    duck_breast: ['chicken', 'turkey', 'beef', 'horse_meat', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish'],
     salmon_steak: ['tuna_steak', 'pink_salmon', 'mackerel', 'white_fish', 'chicken', 'turkey', 'beef'],
     tuna_steak: ['salmon_steak', 'pink_salmon', 'mackerel', 'white_fish', 'chicken', 'turkey', 'beef'],
     pink_salmon: ['tuna_steak', 'salmon_steak', 'mackerel', 'white_fish', 'chicken', 'turkey', 'tuna'],

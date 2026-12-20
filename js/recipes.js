@@ -1932,6 +1932,44 @@
         'Разведите томатную пасту и греческий йогурт в 200 мл горячей воды, залейте блюдо, посолите, поперчите и тушите под крышкой 20 минут. Посыпьте зеленью.'
       ]
     },
+    {
+      id: 'l25',
+      title: 'Тушеные ребра телятины с овощами и бурым рисом',
+      category: 'lunch',
+      emoji: '🥩',
+      gradient: ['#FDE68A', '#B45309'],
+      timeMin: 55,
+      servings: 1,
+      calories: 420,
+      protein: 26,
+      fat: 12,
+      carbs: 51,
+      fiber: 8,
+      proteinType: 'meat',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: false,
+      description: 'Нежные тушеные ребра телятины без лишнего масла с богатой овощной подушкой и бурым рисом.',
+      tags: ['russian', 'tatar', 'high-protein', 'complex-carbs', 'high-fiber', 'dairy-free'],
+      ingredients: [
+        { name: 'Ребра телятины', amount: 95, unit: 'г', aisle: 'meat' },
+        { name: 'Бурый рис', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Кабачок', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 65, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Стручковая фасоль', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Томатная паста', amount: 15, unit: 'г', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Срежьте лишний видимый жир с ребер телятины, промойте и обсушите бумажным полотенцем.',
+        'Слегка подрумяньте ребра на сухой разогретой сковороде или в сотейнике без дополнительного масла.',
+        'Добавьте нарезанный лук, морковь, чеснок, томатную пасту и 180 мл горячей воды, посолите и тушите под крышкой 35–40 минут до мягкости мяса.',
+        'Добавьте нарезанный кабачок и стручковую фасоль еще на 10 минут. Подавайте с отварным бурым рисом и свежей зеленью.'
+      ]
+    },
 
     // ==================== УЖИНЫ (16) ====================
     {
@@ -2606,6 +2644,116 @@
         'Измельчите куриное филе в фарш, смешайте с рисом, мелко нарезанным луком, половиной тертой моркови, зеленью, солью и перцем.',
         'Удалите семена из болгарского перца, плотно начините фаршем и выложите в кастрюлю или глубокую сковороду.',
         'Добавьте оставшуюся морковь, томаты в собственном соку, оливковое масло и 120 мл воды, тушите под крышкой 25–30 минут. Посыпьте свежей зеленью.'
+      ]
+    },
+    {
+      id: 'd20',
+      title: 'Домашние ПП-пельмени с индейкой (или курицей), греческим йогуртом и свежим салатом',
+      category: 'dinner',
+      emoji: '🥟',
+      gradient: ['#FED7AA', '#EA580C'],
+      timeMin: 20,
+      servings: 1,
+      calories: 385,
+      protein: 21.5,
+      fat: 14,
+      carbs: 43,
+      fiber: 6,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Сытные вареные пельмени из постного мяса птицы с легкой заправкой из греческого йогурта и большой порцией свежих овощей по правилу тарелки.',
+      tags: ['russian', 'tatar', 'high-protein', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Пельмени с индейкой или курицей', amount: 145, unit: 'г', aisle: 'meat' },
+        { name: 'Йогурт греческий', amount: 25, unit: 'г', aisle: 'dairy' },
+        { name: 'Огурец', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Капуста свежая', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и черный перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите пельмени из индейки или курицы в подсоленной воде с лавровым листом 7–9 минут после всплытия.',
+        'Нашинкуйте свежую капусту, нарежьте огурец и томаты, добавьте рубленую зелень и заправьте оливковым маслом.',
+        'Подавайте горячие пельмени с греческим йогуртом, черным перцем и большой порцией свежего овощного салата.'
+      ]
+    },
+    {
+      id: 'd21',
+      title: 'Тушеная конина с гречкой, морковью, болгарским перцем и зеленью',
+      category: 'dinner',
+      emoji: '🥘',
+      gradient: ['#FECACA', '#B91C1C'],
+      timeMin: 45,
+      servings: 1,
+      calories: 400,
+      protein: 27.5,
+      fat: 12.5,
+      carbs: 43,
+      fiber: 10,
+      proteinType: 'meat',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Постная татарская конина, богатая железом, томленная с овощами и поданная с рассыпчатой гречкой.',
+      tags: ['tatar', 'high-protein', 'complex-carbs', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Конина нежирная', amount: 90, unit: 'г', aisle: 'meat' },
+        { name: 'Гречка', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Морковь', amount: 65, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и черный перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте нежирную конину тонкими полосками поперек волокон и быстро обжарьте на оливковом масле 3–4 минуты.',
+        'Добавьте нарезанный лук, морковь, чеснок и 150 мл горячей воды, тушите под крышкой 25–30 минут до мягкости мяса.',
+        'Положите нарезанный болгарский перец и томаты, посолите, поперчите и тушите еще 8–10 минут.',
+        'Подавайте с рассыпчатой отварной гречкой и свежей зеленью.'
+      ]
+    },
+    {
+      id: 'd22',
+      title: 'Запеченное филе утиной грудки без кожи с булгуром, яблоком и овощами',
+      category: 'dinner',
+      emoji: '🍗',
+      gradient: ['#FDE68A', '#D97706'],
+      timeMin: 30,
+      servings: 1,
+      calories: 410,
+      protein: 26.5,
+      fat: 11,
+      carbs: 47,
+      fiber: 11,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Нежное постное филе утиной грудки без кожи с легкой кислинкой печеного яблока, овощами и рассыпчатым булгуром.',
+      tags: ['russian', 'high-protein', 'complex-carbs', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Филе утиной грудки без кожи', amount: 90, unit: 'г', aisle: 'meat' },
+        { name: 'Булгур', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Яблоко', amount: 60, unit: 'г', aisle: 'fruits' },
+        { name: 'Морковь', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Кабачок', amount: 95, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и черный перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Снимите кожу с утиной грудки, обсушите филе, натрите солью и черным перцем.',
+        'Нарежьте морковь, кабачок, болгарский перец и яблоко крупными ломтиками, сбрызните оливковым маслом и перемешайте.',
+        'Выложите филе утки вместе с овощами и яблоком в форму и запекайте при 185 °C 22–25 минут до готовности.',
+        'Нарежьте утку ломтиками и подавайте с отварным булгуром, печеными овощами и свежей зеленью.'
       ]
     },
 
