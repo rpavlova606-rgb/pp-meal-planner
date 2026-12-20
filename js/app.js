@@ -16,6 +16,7 @@
     eatenMeals: 'pp_eaten_v1',
     waterLog: 'pp_water_v1',
     homeStaples: 'pp_home_staples_v1',
+    cafeHistory: 'pp_cafe_history_v1',
     theme: 'pp_theme_v1'
   };
 
@@ -71,6 +72,9 @@
       return saved && typeof saved === 'object' ? saved : Object.assign({}, DEFAULT_HOME_STAPLES);
     })(),
     homeStaplesExpanded: false,
+    cafeHistory: Planner.normalizeCafeHistory(loadJson(STORAGE_KEYS.cafeHistory, [])),
+    cafeDayOverride: null,
+    cafeDraftCuisine: '',
     theme: loadJson(STORAGE_KEYS.theme, 'auto'),
     timer: { running: false, remainingSec: 0, totalSec: 0, title: '', intervalId: null },
     wakeLockSentinel: null,
@@ -751,11 +755,17 @@
     };
 
     var isSameLD = !!(dayPlan.meals && dayPlan.meals.lunch && dayPlan.meals.lunch === dayPlan.meals.dinner);
+    var cafeCtx = getActiveCafeContext();
+    var cafeInfo = cafeCtx.info;
+    var isCafeDay = state.selectedDayIdx === cafeCtx.targetDayIdx;
+    var targetCafeSlot = isSameLD ? 'lunch_dinner' : 'dinner';
+    var cafeBoxRendered = false;
     var html = '';
     Object.keys(dayPlan.meals).forEach(function (rawSlot) {
       if (isSameLD && rawSlot === 'dinner') return;
       var slot = (isSameLD && rawSlot === 'lunch') ? 'lunch_dinner' : rawSlot;
       var isCombinedSlot = slot === 'lunch_dinner';
+      var isCafeTargetSlot = isCafeDay && slot === targetCafeSlot;
       var r = recipeMap[dayPlan.meals[rawSlot]];
       var meta = slotMeta[slot] || slotMeta.fruit;
       if (!r) return;
@@ -798,14 +808,20 @@
       var isLocked = isCombinedSlot
         ? !!(state.lockedMeals[state.selectedDayIdx + ':lunch'] || state.lockedMeals[state.selectedDayIdx + ':dinner'])
         : !!state.lockedMeals[state.selectedDayIdx + ':' + slot];
+      var cafeHintHtml = '';
+      if (isCafeTargetSlot) {
+        cafeHintHtml = cafeInfo.isCompletedThisMonth
+          ? '<span class="meal-card__cafe-hint meal-card__cafe-hint--done"> (заменено на поход в кафе ✓)</span>'
+          : '<span class="meal-card__cafe-hint"> (можно заменить на поход в кафе)</span>';
+      }
       html +=
-        '<article class="meal-card' + (isEaten ? ' meal-card--eaten' : '') + '" data-open-recipe="' + escapeHtml(r.id) + '" data-open-day="' + state.selectedDayIdx + '" data-open-slot="' + slot + '">' +
+        '<article class="meal-card' + (isEaten ? ' meal-card--eaten' : '') + (isCafeTargetSlot && cafeInfo.isCompletedThisMonth ? ' meal-card--cafe' : '') + '" data-open-recipe="' + escapeHtml(r.id) + '" data-open-day="' + state.selectedDayIdx + '" data-open-slot="' + slot + '">' +
           '<div class="meal-card__thumb" style="background:linear-gradient(135deg,' + grad[0] + ',' + grad[1] + ')">' +
             '<span>' + escapeHtml(r.emoji || meta.emoji) + '</span>' +
           '</div>' +
           '<div class="meal-card__body">' +
             '<span class="meal-card__slot" style="color:' + meta.color + '">' + meta.emoji + ' ' + meta.label + slotVerb + formatNum(dayCookPortions) + ' порц.</span>' +
-            '<h3 class="meal-card__title">' + escapeHtml(r.title) + '</h3>' +
+            '<h3 class="meal-card__title">' + escapeHtml(r.title) + cafeHintHtml + '</h3>' +
             '<div class="meal-card__meta">' +
               '<span>' + perMealKcalStr + '</span>' +
               '<span>⏱ ' + r.timeMin + ' мин</span>' +
@@ -818,7 +834,35 @@
             '<button type="button" class="swap-btn" data-swap-slot="' + slot + '" title="Заменить блюдо" aria-label="Заменить блюдо">↻</button>' +
           '</div>' +
         '</article>';
+      if (isCafeTargetSlot) {
+        html += renderCafeOutingBox(cafeInfo, slot);
+        cafeBoxRendered = true;
+      }
     });
+
+    if (!isCafeDay && !cafeBoxRendered) {
+      var recMini = cafeInfo.recommendedCuisine;
+      var entMini = cafeInfo.currentEntry;
+      var targetDayShort = (PPApp.DAYS[cafeCtx.targetDayIdx] && PPApp.DAYS[cafeCtx.targetDayIdx].short) || 'Сб';
+      if (cafeInfo.isCompletedThisMonth && entMini) {
+        html +=
+          '<div class="cafe-mini-banner cafe-mini-banner--done">' +
+            '<span class="cafe-mini-banner__text">🎉 Поход в кафе в ' + escapeHtml(cafeInfo.monthLabel) + ' уже отмечен (' + escapeHtml(entMini.cuisineLabel + (entMini.dishes ? ': ' + entMini.dishes : '')) + ') — учтем в следующем месяце!</span>' +
+            '<div class="cafe-mini-banner__btns">' +
+              '<button type="button" class="chip-btn chip-btn--xs" data-cafe-goto-day="' + cafeCtx.targetDayIdx + '">Показать</button>' +
+            '</div>' +
+          '</div>';
+      } else {
+        html +=
+          '<div class="cafe-mini-banner">' +
+            '<span class="cafe-mini-banner__text">🍽️ Поход в кафе раз в месяц (' + escapeHtml(cafeInfo.monthLabel) + '): идея — ' + escapeHtml(recMini.emoji + ' ' + recMini.label) + '.</span>' +
+            '<div class="cafe-mini-banner__btns">' +
+              '<button type="button" class="chip-btn chip-btn--xs" data-cafe-goto-day="' + cafeCtx.targetDayIdx + '">К ' + escapeHtml(targetDayShort) + '</button>' +
+              '<button type="button" class="chip-btn chip-btn--xs" data-cafe-move-here="1">Отметить сегодня</button>' +
+            '</div>' +
+          '</div>';
+      }
+    }
 
     container.innerHTML = html;
     renderWaterTracker();
@@ -914,18 +958,101 @@
     bodyEl.innerHTML = html;
   }
 
+  function getActiveCafeContext() {
+    var info = Planner.getMonthlyCafeRecommendation(state.cafeHistory, new Date());
+    var targetDayIdx = info.currentEntry
+      ? info.currentEntry.dayIdx
+      : (state.cafeDayOverride !== null ? state.cafeDayOverride : 5);
+    return { info: info, targetDayIdx: targetDayIdx };
+  }
+
+  function renderCafeOutingBox(cafeInfo, slot) {
+    var rec = cafeInfo.recommendedCuisine;
+    var entry = cafeInfo.currentEntry;
+    var isDone = !!(cafeInfo.isCompletedThisMonth && entry);
+    var activeCuisineId = isDone
+      ? (entry.cuisineId || state.cafeDraftCuisine || rec.id)
+      : (state.cafeDraftCuisine || rec.id);
+
+    var html = '<div class="cafe-outing-box' + (isDone ? ' cafe-outing-box--done' : '') + '" data-cafe-slot="' + escapeHtml(slot) + '">';
+    html +=
+      '<label class="cafe-outing__check-row">' +
+        '<input type="checkbox" class="cafe-outing__checkbox" data-cafe-toggle="1"' + (isDone ? ' checked' : '') + ' />' +
+        '<span class="cafe-outing__check-label">' +
+          (isDone
+            ? '🎉 Сходили в кафе (' + escapeHtml(cafeInfo.monthLabel) + ')'
+            : 'Сходили в кафе вместо этого блюда (' + escapeHtml(cafeInfo.monthLabel) + ')') +
+        '</span>' +
+      '</label>';
+
+    if (!isDone) {
+      html +=
+        '<div class="cafe-outing__rec">🍽️ Идея месяца: <strong>' + escapeHtml(rec.emoji + ' ' + rec.label) + '</strong> (' + escapeHtml(rec.examples) + ')</div>' +
+        '<div class="cafe-outing__reason">🧠 ' + escapeHtml(cafeInfo.reasonText) + '</div>' +
+        '<div class="cafe-outing__tip">💡 ' + escapeHtml(rec.tip) + '</div>';
+    } else {
+      var chips = Planner.CAFE_CUISINES.concat([{ id: 'other', label: 'Другое', emoji: '🍽️' }]);
+      html += '<div class="cafe-cuisine-chips">';
+      chips.forEach(function (c) {
+        var shortLabel = c.label.replace(' кухня', '').replace(' / Кавказская', '').replace(' / Японская', '').replace('Домашняя / ', '');
+        html +=
+          '<button type="button" class="cafe-cuisine-chip' + (activeCuisineId === c.id ? ' cafe-cuisine-chip--active' : '') + '" data-cafe-cuisine="' + escapeHtml(c.id) + '">' +
+            escapeHtml(c.emoji + ' ' + shortLabel) +
+          '</button>';
+      });
+      html += '</div>';
+      html +=
+        '<div class="cafe-outing__form">' +
+          '<input type="text" class="text-input cafe-outing__input" id="cafe-dishes-input" placeholder="Что кушали? Например: плов с ачичуком, Фо Бо, бешбармак..." value="' + escapeHtml(entry.dishes || '') + '" />' +
+          '<button type="button" class="btn btn--primary btn--sm" data-cafe-save="1">Сохранить</button>' +
+        '</div>';
+      if (entry.dishes) {
+        html +=
+          '<div class="cafe-outing__saved">✓ Запомнили (' + escapeHtml(entry.cuisineLabel + ': ' + entry.dishes) + ') — учтем в следующем месяце и предложим другую кухню.</div>';
+      } else {
+        html +=
+          '<div class="cafe-outing__pending">✍️ Напишите, что именно кушали, и нажмите «Сохранить» — программа запомнит это на следующий месяц.</div>';
+      }
+    }
+
+    if (cafeInfo.allHistory && cafeInfo.allHistory.length > 0) {
+      html += '<div class="cafe-history">';
+      html += '<div class="cafe-history__title">📅 История походов в кафе</div>';
+      cafeInfo.allHistory.slice(0, 6).forEach(function (item) {
+        var cObj = Planner.getCafeCuisineById(item.cuisineId);
+        html +=
+          '<div class="cafe-history__row">' +
+            '<span class="cafe-history__text">' +
+              '<strong>' + escapeHtml(Planner.getMonthLabelRu(item.month)) + '</strong> · ' +
+              escapeHtml(cObj.emoji + ' ' + item.cuisineLabel) +
+              (item.dishes ? ' — ' + escapeHtml(item.dishes) : '') +
+            '</span>' +
+            '<button type="button" class="cafe-history__del" data-cafe-delete-month="' + escapeHtml(item.month) + '" title="Удалить запись" aria-label="Удалить запись">✕</button>' +
+          '</div>';
+      });
+      html += '</div>';
+    }
+
+    html += '</div>';
+    return html;
+  }
+
   function renderDayPills(recipeMap) {
     var pillsEl = document.getElementById('day-pills');
     var todayIdx = getTodayDayIdx();
+    var cafeCtx = getActiveCafeContext();
     var html = '';
     state.plan.days.forEach(function (dayPlan, idx) {
       var meta = PPApp.DAYS[idx];
       var combined = Planner.computeDayCombinedInfo(dayPlan, recipeMap, state.prefs);
       var active = idx === state.selectedDayIdx ? ' day-pill--active' : '';
       var todayCls = idx === todayIdx ? ' day-pill--today' : '';
+      var cafeDot = idx === cafeCtx.targetDayIdx
+        ? ' <span class="day-pill__cafe" title="Поход в кафе раз в месяц">' + (cafeCtx.info.isCompletedThisMonth ? '🎉' : '🍽️') + '</span>'
+        : '';
       html +=
         '<button type="button" class="day-pill' + active + todayCls + '" data-day-idx="' + idx + '">' +
-          '<span>' + meta.short + '</span>' +
+          '<span>' + meta.short + cafeDot + '</span>' +
           '<span class="day-pill__kcal">' + combined.avgScore + '%</span>' +
         '</button>';
     });
@@ -1010,17 +1137,24 @@
           var dots = ['green', 'red', 'orange', 'purple', 'white'].map(function (cKey) {
             return '<span class="rainbow-dot rainbow-dot--' + cKey + (g[cKey] ? ' rainbow-dot--on' : '') + '"></span>';
           }).join('');
+          var weekCafeCtx = getActiveCafeContext();
+          var weekCafeInfo = weekCafeCtx.info;
+          var weekCafeChip = weekCafeInfo.isCompletedThisMonth && weekCafeInfo.currentEntry
+            ? '<span class="variety-chip variety-chip--ok">🎉 Кафе (' + escapeHtml(weekCafeInfo.monthLabel) + '): ' + escapeHtml(weekCafeInfo.currentEntry.cuisineLabel) + '</span>'
+            : '<span class="variety-chip">🍽️ Кафе месяца: ' + escapeHtml(weekCafeInfo.recommendedCuisine.emoji + ' ' + weekCafeInfo.recommendedCuisine.label) + '</span>';
           return (
             '<div class="week-variety-row week-variety-row--micro">' +
               '<span class="variety-chip' + (insights.rainbow.count >= 4 ? ' variety-chip--ok' : '') + '">🌈 Радуга: ' + insights.rainbow.count + '/5<span class="rainbow-dots">' + dots + '</span></span>' +
               '<span class="variety-chip' + (mn.ironDays >= 4 ? ' variety-chip--ok' : '') + '">🩸 Железо: ' + mn.ironDays + '/7 дн.</span>' +
               '<span class="variety-chip' + (mn.calciumDays >= 5 ? ' variety-chip--ok' : '') + '">🦴 Кальций: ' + mn.calciumDays + '/7 дн.</span>' +
               '<span class="variety-chip' + (mn.potassiumDays >= 6 ? ' variety-chip--ok' : '') + '">⚡ Калий: ' + mn.potassiumDays + '/7 дн.</span>' +
+              weekCafeChip +
             '</div>'
           );
         })() +
       '</div>';
 
+    var weekCafeCtxMain = getActiveCafeContext();
     state.plan.days.forEach(function (dayPlan, idx) {
       var meta = PPApp.DAYS[idx];
       var combined = Planner.computeDayCombinedInfo(dayPlan, recipeMap, state.prefs);
@@ -1041,6 +1175,7 @@
         '</div>';
 
       var isWeekSameLD = !!(dayPlan.meals && dayPlan.meals.lunch && dayPlan.meals.lunch === dayPlan.meals.dinner);
+      var weekCafeSlot = isWeekSameLD ? 'lunch_dinner' : 'dinner';
       Object.keys(dayPlan.meals).forEach(function (rawSlot) {
         if (isWeekSameLD && rawSlot === 'dinner') return;
         var slot = (isWeekSameLD && rawSlot === 'lunch') ? 'lunch_dinner' : rawSlot;
@@ -1056,6 +1191,13 @@
           badge = batch.isCookDay
             ? '<span class="week-batch-tag week-batch-tag--cook">готовим ' + formatNum(batch.span * mealsPerDay * totalScale) + ' порц.</span>'
             : '<span class="week-batch-tag week-batch-tag--reheat">с ' + escapeHtml(batch.cookDayShort) + '</span>';
+        }
+        if (idx === weekCafeCtxMain.targetDayIdx && slot === weekCafeSlot) {
+          var wkEnt = weekCafeCtxMain.info.currentEntry;
+          var cafeLabel = weekCafeCtxMain.info.isCompletedThisMonth && wkEnt
+            ? ('кафе: ' + escapeHtml(wkEnt.dishes || wkEnt.cuisineLabel))
+            : 'можно в кафе';
+          badge += '<span class="week-batch-tag week-batch-tag--cafe">' + cafeLabel + '</span>';
         }
 
         html +=
@@ -2412,6 +2554,73 @@
     });
 
     document.getElementById('plan-meals-container').addEventListener('click', function (e) {
+      var cafeGotoBtn = e.target.closest('[data-cafe-goto-day]');
+      if (cafeGotoBtn) {
+        state.selectedDayIdx = Number(cafeGotoBtn.getAttribute('data-cafe-goto-day'));
+        renderPlan();
+        return;
+      }
+      var cafeMoveBtn = e.target.closest('[data-cafe-move-here]');
+      if (cafeMoveBtn) {
+        state.cafeDayOverride = state.selectedDayIdx;
+        renderPlan();
+        showToast('Поход в кафе перенесен на этот день 🍽️');
+        return;
+      }
+      var cafeCuisineBtn = e.target.closest('[data-cafe-cuisine]');
+      if (cafeCuisineBtn) {
+        var cId = cafeCuisineBtn.getAttribute('data-cafe-cuisine');
+        state.cafeDraftCuisine = cId;
+        var cCtx = getActiveCafeContext();
+        if (cCtx.info.isCompletedThisMonth) {
+          var curInput = document.getElementById('cafe-dishes-input');
+          var curDishes = curInput ? curInput.value.trim() : ((cCtx.info.currentEntry && cCtx.info.currentEntry.dishes) || '');
+          state.cafeHistory = Planner.upsertMonthlyCafeEntry(state.cafeHistory, {
+            month: cCtx.info.monthKey,
+            dayIdx: state.selectedDayIdx,
+            slot: cCtx.info.currentEntry ? cCtx.info.currentEntry.slot : 'lunch_dinner',
+            cuisineId: cId,
+            dishes: curDishes
+          });
+          saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
+        }
+        renderPlan();
+        return;
+      }
+      var cafeSaveBtn = e.target.closest('[data-cafe-save]');
+      if (cafeSaveBtn) {
+        var dishesEl = document.getElementById('cafe-dishes-input');
+        var dishesText = dishesEl ? dishesEl.value.trim() : '';
+        var saveCtx = getActiveCafeContext();
+        var boxEl = cafeSaveBtn.closest('[data-cafe-slot]');
+        var saveSlot = boxEl ? boxEl.getAttribute('data-cafe-slot') : 'lunch_dinner';
+        var detected = Planner.detectCuisineIdFromText(dishesText);
+        var chosenCuisine = detected || state.cafeDraftCuisine || (saveCtx.info.currentEntry && saveCtx.info.currentEntry.cuisineId) || saveCtx.info.recommendedCuisine.id;
+        state.cafeHistory = Planner.upsertMonthlyCafeEntry(state.cafeHistory, {
+          month: saveCtx.info.monthKey,
+          dayIdx: state.selectedDayIdx,
+          slot: saveSlot,
+          cuisineId: chosenCuisine,
+          dishes: dishesText
+        });
+        state.cafeDraftCuisine = chosenCuisine;
+        saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
+        renderPlan();
+        showToast('Запомнили поход в кафе! Учтем в следующем месяце 🎉');
+        return;
+      }
+      var cafeDelBtn = e.target.closest('[data-cafe-delete-month]');
+      if (cafeDelBtn) {
+        var delMonth = cafeDelBtn.getAttribute('data-cafe-delete-month');
+        state.cafeHistory = Planner.removeMonthlyCafeEntry(state.cafeHistory, delMonth);
+        saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
+        renderPlan();
+        showToast('Запись о кафе удалена');
+        return;
+      }
+      if (e.target.closest('.cafe-outing-box')) {
+        return;
+      }
       var openSwapDayBtn = e.target.closest('[data-open-swap-day]');
       if (openSwapDayBtn) {
         openSwapDayModal(Number(openSwapDayBtn.getAttribute('data-open-swap-day')));
@@ -2528,6 +2737,40 @@
           batchCtx = Planner.getSlotBatchInfo(state.plan, dayIdxNum, slotAttr);
         }
         openRecipeModal(rId, batchCtx, dayIdxNum, slotAttr);
+      }
+    });
+
+    document.getElementById('plan-meals-container').addEventListener('change', function (e) {
+      if (!e.target || !e.target.matches('[data-cafe-toggle]')) return;
+      var chCtx = getActiveCafeContext();
+      var box = e.target.closest('[data-cafe-slot]');
+      var chSlot = box ? box.getAttribute('data-cafe-slot') : 'lunch_dinner';
+      if (e.target.checked) {
+        var initCuisine = state.cafeDraftCuisine || chCtx.info.recommendedCuisine.id;
+        state.cafeHistory = Planner.upsertMonthlyCafeEntry(state.cafeHistory, {
+          month: chCtx.info.monthKey,
+          dayIdx: state.selectedDayIdx,
+          slot: chSlot,
+          cuisineId: initCuisine,
+          dishes: ''
+        });
+        saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
+        renderPlan();
+        var nextInput = document.getElementById('cafe-dishes-input');
+        if (nextInput) nextInput.focus();
+      } else {
+        state.cafeHistory = Planner.removeMonthlyCafeEntry(state.cafeHistory, chCtx.info.monthKey);
+        saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
+        renderPlan();
+        showToast('Отметка о кафе снята');
+      }
+    });
+
+    document.getElementById('plan-meals-container').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target && e.target.id === 'cafe-dishes-input') {
+        e.preventDefault();
+        var saveBtn = document.querySelector('[data-cafe-save]');
+        if (saveBtn) saveBtn.click();
       }
     });
 
@@ -3241,6 +3484,7 @@
         lockedMeals: state.lockedMeals,
         homeStaples: state.homeStaples,
         shoppingManual: state.shoppingManual,
+        cafeHistory: state.cafeHistory,
         theme: state.theme
       };
       var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -3297,6 +3541,10 @@
           if (Array.isArray(data.shoppingManual)) {
             state.shoppingManual = data.shoppingManual;
             saveJson(STORAGE_KEYS.shoppingManual, state.shoppingManual);
+          }
+          if (Array.isArray(data.cafeHistory)) {
+            state.cafeHistory = Planner.normalizeCafeHistory(data.cafeHistory);
+            saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
           }
           if (data.theme) {
             setThemeMode(data.theme);

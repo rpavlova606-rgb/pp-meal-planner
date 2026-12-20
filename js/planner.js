@@ -1714,11 +1714,216 @@
     }
   }
 
+  var CAFE_CUISINES = [
+    { id: 'uzbek', label: 'Узбекская кухня', emoji: '🍚', examples: 'плов с салатом ачичук, шурпа, манты', tip: 'К плову берите свежий салат ачичук без масла — он отлично сбалансирует порцию.' },
+    { id: 'vietnamese', label: 'Вьетнамская кухня', emoji: '🍜', examples: 'суп Фо Бо, свежие спринг-роллы, бун ча', tip: 'Фо Бо и свежие спринг-роллы с зеленью и лаймом — один из самых легких вариантов кафе.' },
+    { id: 'tatar', label: 'Татарская кухня', emoji: '🥟', examples: 'бешбармак, конина/казы, пилмэн в бульоне', tip: 'Добавьте на стол свежие овощи и зелень и снимите лишний жир с бульона.' },
+    { id: 'georgian', label: 'Грузинская / Кавказская кухня', emoji: '🍢', examples: 'шашлык из телятины/птицы, ребра на гриле, зелень', tip: 'Выбирайте мясо или птицу на гриле и большую тарелку свежей зелени с овощами.' },
+    { id: 'russian', label: 'Домашняя / Русская кухня', emoji: '🥘', examples: 'домашние пельмени, ребра телятины, утка с овощами', tip: 'Подавайте с легкой заправкой и свежим овощным салатом.' },
+    { id: 'asian', label: 'Паназиатская / Японская кухня', emoji: '🍣', examples: 'мисо-суп, поке с рыбой, роллы с лососем/тунцом', tip: 'Соевый соус используйте умеренно, чтобы не перебирать по соли.' }
+  ];
+
+  var RU_MONTH_NAMES = [
+    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+  ];
+
+  function getMonthKey(dateObj) {
+    var d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+    var m = d.getMonth() + 1;
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : String(m));
+  }
+
+  function getMonthLabelRu(monthKey) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(monthKey || ''));
+    if (!m) return String(monthKey || '');
+    var year = Number(m[1]);
+    var idx = Number(m[2]) - 1;
+    if (idx < 0 || idx > 11) return String(monthKey || '');
+    return RU_MONTH_NAMES[idx] + ' ' + year;
+  }
+
+  function getCafeCuisineById(id) {
+    for (var i = 0; i < CAFE_CUISINES.length; i++) {
+      if (CAFE_CUISINES[i].id === id) return CAFE_CUISINES[i];
+    }
+    return { id: 'other', label: 'Другая кухня / кафе', emoji: '🍽️', examples: '', tip: 'Добавьте свежие овощи или зелень к основному блюду.' };
+  }
+
+  function detectCuisineIdFromText(text) {
+    var s = String(text || '').toLowerCase().replace(/ё/g, 'е');
+    if (!s) return null;
+    var rules = [
+      { id: 'uzbek', words: ['узбек', 'плов', 'мант', 'лагман', 'шурп', 'самс', 'ачичук'] },
+      { id: 'vietnamese', words: ['вьетнам', 'фо бо', 'фобо', 'спринг', 'бун ча', 'том ям', 'нэм'] },
+      { id: 'tatar', words: ['татар', 'бешбармак', 'бешпармак', 'казы', 'конин', 'пилмэн', 'эчпочмак', 'кыстыбый', 'токмач'] },
+      { id: 'georgian', words: ['грузин', 'кавказ', 'хинкал', 'хачапур', 'шашлык', 'люля', 'чахохбил'] },
+      { id: 'russian', words: ['русск', 'пельмен', 'ребр', 'утк', 'блин', 'вареник'] },
+      { id: 'asian', words: ['япон', 'азиат', 'паназиат', 'суши', 'ролл', 'поке', 'рамен', 'удон', 'вок', 'мисо'] }
+    ];
+    for (var i = 0; i < rules.length; i++) {
+      var list = rules[i].words;
+      for (var j = 0; j < list.length; j++) {
+        if (s.indexOf(list[j]) !== -1) return rules[i].id;
+      }
+    }
+    return null;
+  }
+
+  function normalizeCafeHistory(history) {
+    if (!Array.isArray(history)) return [];
+    var byMonth = {};
+    history.forEach(function (raw) {
+      if (!raw || typeof raw !== 'object') return;
+      var month = String(raw.month || '').trim();
+      if (!/^\d{4}-\d{2}$/.test(month)) return;
+      var cuisineId = String(raw.cuisineId || '').trim();
+      var dishes = String(raw.dishes || '').trim();
+      if (!cuisineId || cuisineId === 'auto') {
+        cuisineId = detectCuisineIdFromText(dishes) || 'other';
+      }
+      var cObj = getCafeCuisineById(cuisineId);
+      var dayIdx = Math.round(Number(raw.dayIdx));
+      if (isNaN(dayIdx) || dayIdx < 0 || dayIdx > 6) dayIdx = 5;
+      var slot = String(raw.slot || 'lunch_dinner').trim() || 'lunch_dinner';
+      var dateStr = String(raw.date || '').trim();
+      var entry = {
+        id: String(raw.id || ('cafe_' + month)),
+        month: month,
+        date: dateStr,
+        dayIdx: dayIdx,
+        slot: slot,
+        cuisineId: cObj.id,
+        cuisineLabel: cObj.label,
+        dishes: dishes
+      };
+      var prev = byMonth[month];
+      if (!prev || (entry.date && (!prev.date || entry.date >= prev.date))) {
+        byMonth[month] = entry;
+      }
+    });
+    return Object.keys(byMonth)
+      .sort(function (a, b) { return b.localeCompare(a); })
+      .map(function (m) { return byMonth[m]; });
+  }
+
+  function upsertMonthlyCafeEntry(history, entry) {
+    var src = normalizeCafeHistory(history);
+    var e = entry || {};
+    var now = new Date();
+    var month = /^\d{4}-\d{2}$/.test(String(e.month || '')) ? String(e.month) : getMonthKey(now);
+    var mm = now.getMonth() + 1;
+    var dd = now.getDate();
+    var todayStr = now.getFullYear() + '-' + (mm < 10 ? '0' + mm : mm) + '-' + (dd < 10 ? '0' + dd : dd);
+    var dateStr = String(e.date || todayStr).trim();
+    var dayIdx = Math.round(Number(e.dayIdx));
+    if (isNaN(dayIdx) || dayIdx < 0 || dayIdx > 6) dayIdx = 5;
+    var slot = String(e.slot || 'lunch_dinner').trim() || 'lunch_dinner';
+    var dishes = String(e.dishes || '').trim();
+    var rawCuisine = String(e.cuisineId || '').trim();
+    var cuisineId = (!rawCuisine || rawCuisine === 'auto')
+      ? (detectCuisineIdFromText(dishes) || 'other')
+      : rawCuisine;
+    var cObj = getCafeCuisineById(cuisineId);
+    var nextEntry = {
+      id: String(e.id || ('cafe_' + month)),
+      month: month,
+      date: dateStr,
+      dayIdx: dayIdx,
+      slot: slot,
+      cuisineId: cObj.id,
+      cuisineLabel: cObj.label,
+      dishes: dishes
+    };
+    var filtered = src.filter(function (item) { return item.month !== month; });
+    filtered.push(nextEntry);
+    return normalizeCafeHistory(filtered);
+  }
+
+  function removeMonthlyCafeEntry(history, monthKey) {
+    var target = String(monthKey || '').trim();
+    return normalizeCafeHistory(history).filter(function (item) {
+      return item.month !== target;
+    });
+  }
+
+  function getMonthlyCafeRecommendation(history, currentDate) {
+    var norm = normalizeCafeHistory(history);
+    var monthKey = getMonthKey(currentDate);
+    var currentEntry = null;
+    var pastEntries = [];
+    norm.forEach(function (item) {
+      if (item.month === monthKey) {
+        currentEntry = item;
+      } else if (item.month < monthKey) {
+        pastEntries.push(item);
+      }
+    });
+    var lastEntry = pastEntries.length > 0 ? pastEntries[0] : null;
+    var lastVisitedMonth = {};
+    pastEntries.forEach(function (item) {
+      if (!lastVisitedMonth[item.cuisineId] || item.month > lastVisitedMonth[item.cuisineId]) {
+        lastVisitedMonth[item.cuisineId] = item.month;
+      }
+    });
+
+    var candidates = CAFE_CUISINES.filter(function (c) {
+      return !lastEntry || c.id !== lastEntry.cuisineId;
+    });
+    if (candidates.length === 0) candidates = CAFE_CUISINES.slice();
+
+    var unvisited = candidates.filter(function (c) {
+      return !lastVisitedMonth[c.id];
+    });
+
+    var recommendedCuisine;
+    if (unvisited.length > 0) {
+      var parts = monthKey.split('-');
+      var monthIndex = Number(parts[0]) * 12 + (Number(parts[1]) - 1);
+      recommendedCuisine = unvisited[Math.abs(monthIndex) % unvisited.length];
+    } else {
+      recommendedCuisine = candidates.slice().sort(function (a, b) {
+        return lastVisitedMonth[a.id].localeCompare(lastVisitedMonth[b.id]);
+      })[0];
+    }
+
+    var reasonText;
+    if (lastEntry) {
+      reasonText = 'В прошлый раз (' + getMonthLabelRu(lastEntry.month) + ') вы ели: ' +
+        (lastEntry.dishes ? (lastEntry.dishes + ' (' + lastEntry.cuisineLabel + ')') : lastEntry.cuisineLabel) +
+        ' — в этом месяце предлагаем другое направление.';
+    } else {
+      reasonText = 'Раз в месяц по принципу 90/10 можно заменить домашнее блюдо на любимую кухню в кафе — отметьте галочкой, если сходите, и мы учтем это в следующем месяце.';
+    }
+
+    return {
+      monthKey: monthKey,
+      monthLabel: getMonthLabelRu(monthKey),
+      targetDayIdx: currentEntry ? currentEntry.dayIdx : 5,
+      isCompletedThisMonth: !!currentEntry,
+      currentEntry: currentEntry,
+      recommendedCuisine: recommendedCuisine,
+      lastEntry: lastEntry,
+      recentHistory: pastEntries.slice(0, 6),
+      allHistory: norm,
+      reasonText: reasonText
+    };
+  }
+
   var Planner = {
     ACTIVITY_LEVELS: ACTIVITY_LEVELS,
     DEFAULT_PEOPLE: DEFAULT_PEOPLE,
     DEFAULT_PREFS: DEFAULT_PREFS,
     SEASONS: SEASONS,
+    CAFE_CUISINES: CAFE_CUISINES,
+    getMonthKey: getMonthKey,
+    getMonthLabelRu: getMonthLabelRu,
+    getCafeCuisineById: getCafeCuisineById,
+    detectCuisineIdFromText: detectCuisineIdFromText,
+    normalizeCafeHistory: normalizeCafeHistory,
+    upsertMonthlyCafeEntry: upsertMonthlyCafeEntry,
+    removeMonthlyCafeEntry: removeMonthlyCafeEntry,
+    getMonthlyCafeRecommendation: getMonthlyCafeRecommendation,
     getActiveSeason: getActiveSeason,
     getGoalProfile: getGoalProfile,
     normalizePerson: normalizePerson,
