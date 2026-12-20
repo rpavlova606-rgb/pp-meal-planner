@@ -9,7 +9,8 @@
     { key: 'chicken', name: 'Куриное филе', aliases: ['курица', 'куриная грудка', 'грудка', 'филе курицы', 'куриное филе'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 113, p: 23.6, f: 1.9, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'turkey', name: 'Филе индейки', aliases: ['индейка', 'грудка индейки', 'бедро индейки', 'филе индейки'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 115, p: 22, f: 2.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'beef', name: 'Говядина нежирная', aliases: ['говядина', 'вырезка говядины', 'мясо', 'телятина'], role: 'protein', subType: 'meat', proteinType: 'meat', per100: { kcal: 158, p: 22, f: 7.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
-    { key: 'salmon_steak', name: 'Стейк лосося', aliases: ['лосось', 'стейк лосося', 'семга', 'форель', 'стейк семги'], role: 'protein', subType: 'fatty_fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 205, p: 20, f: 13, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
+    { key: 'salmon_steak', name: 'Стейк семги', aliases: ['лосось', 'стейк лосося', 'семга', 'форель', 'стейк семги'], role: 'protein', subType: 'fatty_fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 205, p: 20, f: 13, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
+    { key: 'tuna_steak', name: 'Стейк тунца', aliases: ['стейк тунца', 'тунец стейк', 'свежий тунец'], role: 'protein', subType: 'fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 130, p: 24.5, f: 3.0, c: 0, fiber: 0 }, defaultAmount: 105, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'pink_salmon', name: 'Филе горбуши', aliases: ['горбуша', 'филе горбуши', 'кета'], role: 'protein', subType: 'fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 140, p: 20.5, f: 6.5, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
     { key: 'mackerel', name: 'Филе скумбрии', aliases: ['скумбрия', 'филе скумбрии'], role: 'protein', subType: 'fatty_fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 191, p: 18, f: 13.2, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
     { key: 'white_fish', name: 'Филе минтая или хека', aliases: ['минтай', 'хек', 'треска', 'белая рыба', 'филе минтая', 'филе хека'], role: 'protein', subType: 'lean_fish', proteinType: 'fish', per100: { kcal: 78, p: 16.5, f: 1.0, c: 0, fiber: 0 }, defaultAmount: 120, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
@@ -77,7 +78,7 @@
   var QUICK_INGREDIENTS = [
     {
       group: 'Белок',
-      items: ['Курица', 'Индейка', 'Говядина', 'Минтай', 'Горбуша', 'Скумбрия', 'Тунец', 'Яйца', 'Творог', 'Стейк лосося']
+      items: ['Курица', 'Индейка', 'Говядина', 'Минтай', 'Горбуша', 'Скумбрия', 'Тунец', 'Яйца', 'Творог', 'Стейк семги', 'Стейк тунца']
     },
     {
       group: 'Сложные углеводы',
@@ -844,8 +845,12 @@
       phrases: [['говядина нежирная', 'nom'], ['нежирную говядину', 'acc'], ['нежирной говядины', 'gen'], ['нежирной говядиной', 'ins'], ['говядина', 'nom'], ['говядины', 'gen'], ['говядину', 'acc'], ['говядиной', 'ins']]
     },
     salmon_steak: {
-      nom: 'стейк лосося', gen: 'стейка лосося', acc: 'стейк лосося', ins: 'стейком лосося',
-      phrases: [['стейком лосося', 'ins'], ['стейка лосося', 'gen'], ['стейк лосося', 'nomacc'], ['лососем', 'ins'], ['лосося', 'gen'], ['лосось', 'nomacc']]
+      nom: 'стейк семги', gen: 'стейка семги', acc: 'стейк семги', ins: 'стейком семги',
+      phrases: [['стейком семги', 'ins'], ['стейка семги', 'gen'], ['стейк семги', 'nomacc'], ['семгой', 'ins'], ['семги', 'gen'], ['семгу', 'acc'], ['семга', 'nom'], ['стейком лосося', 'ins'], ['стейка лосося', 'gen'], ['стейк лосося', 'nomacc'], ['лососем', 'ins'], ['лосося', 'gen'], ['лосось', 'nomacc']]
+    },
+    tuna_steak: {
+      nom: 'стейк тунца', gen: 'стейка тунца', acc: 'стейк тунца', ins: 'стейком тунца',
+      phrases: [['стейком тунца', 'ins'], ['стейка тунца', 'gen'], ['стейк тунца', 'nomacc'], ['тунцом', 'ins'], ['тунца', 'gen'], ['тунец', 'nomacc']]
     },
     pink_salmon: {
       nom: 'горбуша', gen: 'горбуши', acc: 'горбушу', ins: 'горбушей',
@@ -965,13 +970,14 @@
   };
 
   var SUBSTITUTION_GROUPS = {
-    turkey: ['chicken', 'beef', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
-    chicken: ['turkey', 'beef', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
-    beef: ['chicken', 'turkey', 'pink_salmon', 'white_fish', 'mackerel'],
-    salmon_steak: ['pink_salmon', 'mackerel', 'white_fish', 'chicken', 'turkey', 'beef', 'tuna'],
-    pink_salmon: ['mackerel', 'white_fish', 'chicken', 'turkey', 'tuna'],
-    mackerel: ['pink_salmon', 'white_fish', 'chicken', 'turkey', 'beef'],
-    white_fish: ['pink_salmon', 'mackerel', 'chicken', 'turkey', 'tuna'],
+    turkey: ['chicken', 'beef', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
+    chicken: ['turkey', 'beef', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
+    beef: ['chicken', 'turkey', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel'],
+    salmon_steak: ['tuna_steak', 'pink_salmon', 'mackerel', 'white_fish', 'chicken', 'turkey', 'beef'],
+    tuna_steak: ['salmon_steak', 'pink_salmon', 'mackerel', 'white_fish', 'chicken', 'turkey', 'beef'],
+    pink_salmon: ['tuna_steak', 'salmon_steak', 'mackerel', 'white_fish', 'chicken', 'turkey', 'tuna'],
+    mackerel: ['tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'chicken', 'turkey', 'beef'],
+    white_fish: ['tuna_steak', 'salmon_steak', 'pink_salmon', 'mackerel', 'chicken', 'turkey', 'tuna'],
     tuna: ['chicken', 'turkey', 'pink_salmon', 'white_fish', 'egg', 'cottage_cheese'],
     tofu: ['chicken', 'turkey', 'white_fish', 'pink_salmon', 'cottage_cheese', 'egg'],
     cottage_cheese: ['soft_curd', 'greek_yogurt', 'light_cheese'],

@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Баланс Меню" />
-  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 88 рецептов (включая татарские и русские блюда и свежие салаты к ужину), генератор меню и список покупок." />
+  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 90 рецептов (включая татарские и русские блюда и свежие салаты к ужину), генератор меню и список покупок." />
   <title>Баланс Меню — Сбалансированное питание на неделю</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -3217,7 +3217,7 @@ html[data-theme="dark"] body {
         <div class="section-header-row">
           <div>
             <span class="eyebrow">Сбалансированные блюда</span>
-            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">88</span></h2>
+            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">90</span></h2>
           </div>
           <div class="header-btn-group">
             <button type="button" class="btn btn--primary btn--sm" id="btn-open-fridge-recipes">
@@ -5918,7 +5918,7 @@ html[data-theme="dark"] body {
     },
     {
       id: 'd9',
-      title: 'Запеченный стейк лосося с картофельным пюре и овощами',
+      title: 'Запеченный стейк семги с картофельным пюре и овощами',
       category: 'dinner',
       emoji: '🍣',
       gradient: ['#FECDD3', '#E11D48'],
@@ -5933,10 +5933,10 @@ html[data-theme="dark"] body {
       hasVeggies: true,
       hasComplexCarbs: true,
       hasHealthyFats: true,
-      description: 'Максимум Омега-3 из стейка лосося с нежным картофельным пюре и свежими овощами.',
+      description: 'Максимум Омега-3 из стейка семги с нежным картофельным пюре и свежими овощами.',
       tags: ['dairy-free', 'high-protein', 'omega-3', 'complex-carbs', 'healthy-fats'],
       ingredients: [
-        { name: 'Стейк лосося', amount: 115, unit: 'г', aisle: 'meat' },
+        { name: 'Стейк семги', amount: 115, unit: 'г', aisle: 'meat' },
         { name: 'Картофель', amount: 140, unit: 'г', aisle: 'produce' },
         { name: 'Салат листовой', amount: 60, unit: 'г', aisle: 'produce' },
         { name: 'Томаты', amount: 100, unit: 'г', aisle: 'produce' },
@@ -5946,8 +5946,8 @@ html[data-theme="dark"] body {
       ],
       steps: [
         'Картофель очистите, нарежьте кубиками, отварите 15 минут до мягкости и разомните в нежное пюре с каплей воды от варки.',
-        'Стейк лосося сбрызните лимонным соком и оливковым маслом, посолите и запекайте при 180 °C 15 минут.',
-        'Подавайте стейк лосося с картофельным пюре и свежим салатом с дольками томатов и огурцом.'
+        'Стейк семги сбрызните лимонным соком и оливковым маслом, посолите и запекайте при 180 °C 15 минут.',
+        'Подавайте стейк семги с картофельным пюре и свежим салатом с дольками томатов и огурцом.'
       ]
     },
     {
@@ -6199,6 +6199,78 @@ html[data-theme="dark"] body {
         'Измельчите куриное филе в фарш с половиной лука, смешайте с промытым бурым рисом и солью, сформируйте тефтели.',
         'На дно сковороды выложите нашинкованную капусту, тертую морковь и оставшийся лук с оливковым маслом.',
         'Выложите сверху тефтели, залейте томатами в собственном соку с 150 мл воды и тушите под крышкой 22–25 минут. Посыпьте зеленью.'
+      ]
+    },
+    {
+      id: 'd17',
+      title: 'Стейк тунца на сковороде-гриль с бурым рисом, стручковой фасолью и томатами',
+      category: 'dinner',
+      emoji: '🐟',
+      gradient: ['#BAE6FD', '#0369A1'],
+      timeMin: 15,
+      servings: 1,
+      calories: 425,
+      protein: 33,
+      fat: 13,
+      carbs: 44,
+      fiber: 7,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Сочный стейк тунца с высоким содержанием белка и омега-3, подается с бурым рисом, стручковой фасолью и свежими томатами.',
+      tags: ['dairy-free', 'quick', 'omega-3', 'high-protein', 'complex-carbs', 'healthy-fats'],
+      ingredients: [
+        { name: 'Стейк тунца', amount: 105, unit: 'г', aisle: 'meat' },
+        { name: 'Бурый рис', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Стручковая фасоль', amount: 140, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 8, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите бурый рис до готовности (20–25 минут).',
+        'Стручковую фасоль припустите на сковороде с каплей воды и половиной масла 4–5 минут.',
+        'Стейк тунца обсушите, натрите солью, перцем и оставшимся маслом и обжарьте на хорошо разогретой сковороде-гриль по 2–3 минуты с каждой стороны, чтобы внутри оставался сочным.',
+        'Подавайте стейк тунца с бурым рисом, стручковой фасолью, дольками томатов, зеленью и лимонным соком.'
+      ]
+    },
+    {
+      id: 'd18',
+      title: 'Стейк семги в духовке с гречкой, кабачком и болгарским перцем',
+      category: 'dinner',
+      emoji: '🐟',
+      gradient: ['#FECDD3', '#E11D48'],
+      timeMin: 20,
+      servings: 1,
+      calories: 475,
+      protein: 30,
+      fat: 20.5,
+      carbs: 41,
+      fiber: 8,
+      proteinType: 'fish',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Нежный запеченный стейк семги, богатый омега-3, с рассыпчатой гречкой и запеченными овощами.',
+      tags: ['dairy-free', 'omega-3', 'high-protein', 'complex-carbs', 'healthy-fats'],
+      ingredients: [
+        { name: 'Стейк семги', amount: 110, unit: 'г', aisle: 'meat' },
+        { name: 'Гречка', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Кабачок', amount: 150, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 4, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 10, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Промойте гречку и отварите в подсоленной воде около 15 минут до готовности.',
+        'Нарежьте кабачок и болгарский перец крупными кусочками, сбрызните оливковым маслом и посолите.',
+        'Выложите на противень стейк семги и овощи, полейте рыбу лимонным соком, приправьте и запекайте при 180 °C около 15–18 минут.',
+        'Подавайте горячий стейк семги с гречкой, запеченными овощами и свежей зеленью.'
       ]
     },
 
@@ -8533,7 +8605,8 @@ html[data-theme="dark"] body {
     { key: 'chicken', name: 'Куриное филе', aliases: ['курица', 'куриная грудка', 'грудка', 'филе курицы', 'куриное филе'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 113, p: 23.6, f: 1.9, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'turkey', name: 'Филе индейки', aliases: ['индейка', 'грудка индейки', 'бедро индейки', 'филе индейки'], role: 'protein', subType: 'poultry', proteinType: 'poultry', per100: { kcal: 115, p: 22, f: 2.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'beef', name: 'Говядина нежирная', aliases: ['говядина', 'вырезка говядины', 'мясо', 'телятина'], role: 'protein', subType: 'meat', proteinType: 'meat', per100: { kcal: 158, p: 22, f: 7.5, c: 0, fiber: 0 }, defaultAmount: 90, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
-    { key: 'salmon_steak', name: 'Стейк лосося', aliases: ['лосось', 'стейк лосося', 'семга', 'форель', 'стейк семги'], role: 'protein', subType: 'fatty_fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 205, p: 20, f: 13, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
+    { key: 'salmon_steak', name: 'Стейк семги', aliases: ['лосось', 'стейк лосося', 'семга', 'форель', 'стейк семги'], role: 'protein', subType: 'fatty_fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 205, p: 20, f: 13, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
+    { key: 'tuna_steak', name: 'Стейк тунца', aliases: ['стейк тунца', 'тунец стейк', 'свежий тунец'], role: 'protein', subType: 'fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 130, p: 24.5, f: 3.0, c: 0, fiber: 0 }, defaultAmount: 105, unit: 'г', aisle: 'meat', cookGroup: 'protein_pan' },
     { key: 'pink_salmon', name: 'Филе горбуши', aliases: ['горбуша', 'филе горбуши', 'кета'], role: 'protein', subType: 'fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 140, p: 20.5, f: 6.5, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
     { key: 'mackerel', name: 'Филе скумбрии', aliases: ['скумбрия', 'филе скумбрии'], role: 'protein', subType: 'fatty_fish', proteinType: 'fish', isOmega3: true, per100: { kcal: 191, p: 18, f: 13.2, c: 0, fiber: 0 }, defaultAmount: 110, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
     { key: 'white_fish', name: 'Филе минтая или хека', aliases: ['минтай', 'хек', 'треска', 'белая рыба', 'филе минтая', 'филе хека'], role: 'protein', subType: 'lean_fish', proteinType: 'fish', per100: { kcal: 78, p: 16.5, f: 1.0, c: 0, fiber: 0 }, defaultAmount: 120, unit: 'г', aisle: 'meat', cookGroup: 'protein_bake' },
@@ -8601,7 +8674,7 @@ html[data-theme="dark"] body {
   var QUICK_INGREDIENTS = [
     {
       group: 'Белок',
-      items: ['Курица', 'Индейка', 'Говядина', 'Минтай', 'Горбуша', 'Скумбрия', 'Тунец', 'Яйца', 'Творог', 'Стейк лосося']
+      items: ['Курица', 'Индейка', 'Говядина', 'Минтай', 'Горбуша', 'Скумбрия', 'Тунец', 'Яйца', 'Творог', 'Стейк семги', 'Стейк тунца']
     },
     {
       group: 'Сложные углеводы',
@@ -9368,8 +9441,12 @@ html[data-theme="dark"] body {
       phrases: [['говядина нежирная', 'nom'], ['нежирную говядину', 'acc'], ['нежирной говядины', 'gen'], ['нежирной говядиной', 'ins'], ['говядина', 'nom'], ['говядины', 'gen'], ['говядину', 'acc'], ['говядиной', 'ins']]
     },
     salmon_steak: {
-      nom: 'стейк лосося', gen: 'стейка лосося', acc: 'стейк лосося', ins: 'стейком лосося',
-      phrases: [['стейком лосося', 'ins'], ['стейка лосося', 'gen'], ['стейк лосося', 'nomacc'], ['лососем', 'ins'], ['лосося', 'gen'], ['лосось', 'nomacc']]
+      nom: 'стейк семги', gen: 'стейка семги', acc: 'стейк семги', ins: 'стейком семги',
+      phrases: [['стейком семги', 'ins'], ['стейка семги', 'gen'], ['стейк семги', 'nomacc'], ['семгой', 'ins'], ['семги', 'gen'], ['семгу', 'acc'], ['семга', 'nom'], ['стейком лосося', 'ins'], ['стейка лосося', 'gen'], ['стейк лосося', 'nomacc'], ['лососем', 'ins'], ['лосося', 'gen'], ['лосось', 'nomacc']]
+    },
+    tuna_steak: {
+      nom: 'стейк тунца', gen: 'стейка тунца', acc: 'стейк тунца', ins: 'стейком тунца',
+      phrases: [['стейком тунца', 'ins'], ['стейка тунца', 'gen'], ['стейк тунца', 'nomacc'], ['тунцом', 'ins'], ['тунца', 'gen'], ['тунец', 'nomacc']]
     },
     pink_salmon: {
       nom: 'горбуша', gen: 'горбуши', acc: 'горбушу', ins: 'горбушей',
@@ -9489,13 +9566,14 @@ html[data-theme="dark"] body {
   };
 
   var SUBSTITUTION_GROUPS = {
-    turkey: ['chicken', 'beef', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
-    chicken: ['turkey', 'beef', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
-    beef: ['chicken', 'turkey', 'pink_salmon', 'white_fish', 'mackerel'],
-    salmon_steak: ['pink_salmon', 'mackerel', 'white_fish', 'chicken', 'turkey', 'beef', 'tuna'],
-    pink_salmon: ['mackerel', 'white_fish', 'chicken', 'turkey', 'tuna'],
-    mackerel: ['pink_salmon', 'white_fish', 'chicken', 'turkey', 'beef'],
-    white_fish: ['pink_salmon', 'mackerel', 'chicken', 'turkey', 'tuna'],
+    turkey: ['chicken', 'beef', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
+    chicken: ['turkey', 'beef', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
+    beef: ['chicken', 'turkey', 'tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'mackerel'],
+    salmon_steak: ['tuna_steak', 'pink_salmon', 'mackerel', 'white_fish', 'chicken', 'turkey', 'beef'],
+    tuna_steak: ['salmon_steak', 'pink_salmon', 'mackerel', 'white_fish', 'chicken', 'turkey', 'beef'],
+    pink_salmon: ['tuna_steak', 'salmon_steak', 'mackerel', 'white_fish', 'chicken', 'turkey', 'tuna'],
+    mackerel: ['tuna_steak', 'salmon_steak', 'pink_salmon', 'white_fish', 'chicken', 'turkey', 'beef'],
+    white_fish: ['tuna_steak', 'salmon_steak', 'pink_salmon', 'mackerel', 'chicken', 'turkey', 'tuna'],
     tuna: ['chicken', 'turkey', 'pink_salmon', 'white_fish', 'egg', 'cottage_cheese'],
     tofu: ['chicken', 'turkey', 'white_fish', 'pink_salmon', 'cottage_cheese', 'egg'],
     cottage_cheese: ['soft_curd', 'greek_yogurt', 'light_cheese'],
@@ -9922,7 +10000,7 @@ html[data-theme="dark"] body {
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v15',
+    plan: 'pp_plan_v16',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
