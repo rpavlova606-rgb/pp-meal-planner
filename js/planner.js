@@ -27,6 +27,7 @@
     vegetarian: false,
     dairyFree: false,
     quickOnly: false,
+    includeDinnerSalad: true,
     includeFruits: true,
     season: 'auto',
     excludedIngredients: []
@@ -114,6 +115,7 @@
     merged.vegetarian = !!merged.vegetarian;
     merged.dairyFree = !!merged.dairyFree;
     merged.quickOnly = !!merged.quickOnly;
+    merged.includeDinnerSalad = merged.includeDinnerSalad !== false;
     merged.includeFruits = merged.includeFruits !== false;
     merged.season = SEASONS[merged.season] ? merged.season : 'auto';
 
@@ -247,7 +249,7 @@
   }
 
   function isBatchSlot(slot, prefs) {
-    if (slot === 'fruit') return false;
+    if (slot === 'fruit' || slot === 'salad') return false;
     if (prefs.prepDays <= 1) return false;
     if (prefs.prepAllMeals) return true;
     return slot === 'lunch' || slot === 'dinner';
@@ -494,7 +496,7 @@
       var dayHasSoup = false;
       Object.keys(day.meals).forEach(function (slot) {
         var r = recipeMap[day.meals[slot]];
-        if (r && r.proteinType && counts.hasOwnProperty(r.proteinType)) {
+        if (slot !== 'salad' && r && r.proteinType && counts.hasOwnProperty(r.proteinType)) {
           counts[r.proteinType] += 1;
         }
         if ((slot === 'lunch' || slot === 'dinner') && r && Array.isArray(r.tags) && r.tags.indexOf('soup') !== -1) {
@@ -578,9 +580,9 @@
   function generateWeeklyPlan(recipes, prefs, lockedContext) {
     var p = normalizePrefs(prefs);
     var recipeMap = buildRecipeMap(recipes);
-    var slots = p.includeFruits
-      ? ['breakfast', 'lunch', 'dinner', 'fruit']
-      : ['breakfast', 'lunch', 'dinner'];
+    var slots = ['breakfast', 'lunch', 'dinner'];
+    if (p.includeDinnerSalad) slots.push('salad');
+    if (p.includeFruits) slots.push('fruit');
 
     var prevDays = lockedContext && lockedContext.prevPlan && Array.isArray(lockedContext.prevPlan.days)
       ? lockedContext.prevPlan.days
@@ -589,7 +591,7 @@
 
     var categoryPools = {};
     var relaxedCategories = [];
-    ['breakfast', 'lunch', 'dinner', 'fruit'].forEach(function (cat) {
+    ['breakfast', 'lunch', 'dinner', 'salad', 'fruit'].forEach(function (cat) {
       var res = pickPoolForCategory(recipes, cat, p);
       categoryPools[cat] = res.pool;
       if (res.relaxed) relaxedCategories.push(cat);
@@ -632,6 +634,9 @@
         slotDayRecipes.lunch = mainAssigned;
         slotDayRecipes.dinner = mainAssigned;
 
+        if (p.includeDinnerSalad) {
+          slotDayRecipes.salad = assignSlotBlocks(categoryPools.salad, getPrepBlocks(1));
+        }
         if (p.includeFruits) {
           slotDayRecipes.fruit = assignSlotBlocks(categoryPools.fruit, getPrepBlocks(1));
         }
@@ -647,18 +652,14 @@
       for (var d = 0; d < 7; d++) {
         var dayMeals = {};
         if (p.sameLunchDinner) {
-          slots.forEach(function (slot) {
-            if (slot === 'lunch' || slot === 'dinner') return;
-            var lockedId = prevDays && lockedMap && lockedMap[d + ':' + slot] && prevDays[d] && prevDays[d].meals
-              ? prevDays[d].meals[slot]
-              : null;
-            if (lockedId && recipeMap[lockedId]) {
-              dayMeals[slot] = lockedId;
-            } else {
-              var recipe = slotDayRecipes[slot][d] || null;
-              dayMeals[slot] = recipe ? recipe.id : null;
-            }
-          });
+          var bLocked = prevDays && lockedMap && lockedMap[d + ':breakfast'] && prevDays[d] && prevDays[d].meals
+            ? prevDays[d].meals.breakfast
+            : null;
+          if (bLocked && recipeMap[bLocked]) {
+            dayMeals.breakfast = bLocked;
+          } else {
+            dayMeals.breakfast = slotDayRecipes.breakfast[d] ? slotDayRecipes.breakfast[d].id : null;
+          }
           var prevDayMeals = prevDays && prevDays[d] && prevDays[d].meals ? prevDays[d].meals : null;
           var lockedLunchId = lockedMap && lockedMap[d + ':lunch'] && prevDayMeals && recipeMap[prevDayMeals.lunch]
             ? prevDayMeals.lunch
@@ -680,6 +681,18 @@
             dayMeals.lunch = fallbackMain;
             dayMeals.dinner = fallbackMain;
           }
+          ['salad', 'fruit'].forEach(function (extraSlot) {
+            if (slots.indexOf(extraSlot) === -1) return;
+            var eLocked = prevDays && lockedMap && lockedMap[d + ':' + extraSlot] && prevDays[d] && prevDays[d].meals
+              ? prevDays[d].meals[extraSlot]
+              : null;
+            if (eLocked && recipeMap[eLocked]) {
+              dayMeals[extraSlot] = eLocked;
+            } else {
+              var eRec = slotDayRecipes[extraSlot][d] || null;
+              dayMeals[extraSlot] = eRec ? eRec.id : null;
+            }
+          });
         } else {
           slots.forEach(function (slot) {
             var lockedId = prevDays && lockedMap && lockedMap[d + ':' + slot] && prevDays[d] && prevDays[d].meals
@@ -778,6 +791,7 @@
       prepDays: p.prepDays,
       prepAllMeals: p.prepAllMeals,
       sameLunchDinner: !!p.sameLunchDinner,
+      includeDinnerSalad: !!p.includeDinnerSalad,
       includeFruits: !!p.includeFruits,
       relaxedCategories: relaxedCategories,
       days: bestDays
@@ -791,6 +805,19 @@
     ];
     var isCombinedSlot = slot === 'lunch_dinner';
     var mealsPerDay = isCombinedSlot ? 2 : 1;
+    if (slot === 'fruit' || slot === 'salad') {
+      var shortDay = (daysMeta[dayIndex] && daysMeta[dayIndex].short) || '';
+      return {
+        isBatch: false,
+        isCookDay: true,
+        span: 1,
+        mealsPerDay: 1,
+        startDay: dayIndex,
+        endDay: dayIndex,
+        cookDayShort: shortDay,
+        rangeLabel: shortDay
+      };
+    }
     if (!plan || !Array.isArray(plan.days) || !plan.days[dayIndex]) {
       return {
         isBatch: false,
@@ -1248,6 +1275,7 @@
       breakfast: 'Завтрак',
       lunch: 'Обед',
       dinner: 'Ужин',
+      salad: 'Салат к ужину',
       fruit: 'Фрукты'
     };
 
@@ -1296,7 +1324,9 @@
         }
         var batch = getSlotBatchInfo(plan, idx, slot);
         var suffix = '';
-        if (batch.isBatch) {
+        if (slot === 'salad' && prepDays > 1) {
+          suffix = ' [свежий каждый день]';
+        } else if (batch.isBatch) {
           suffix = batch.isCookDay
             ? ' [готовим на ' + formatDaysPhrase(batch.span) + ' — ' + formatNumber(batch.span * combined.totalScale) + ' порц.]'
             : ' [готово с ' + batch.cookDayShort + ']';
@@ -1383,6 +1413,7 @@
       pd: p.prepDays,
       pa: p.prepAllMeals ? 1 : 0,
       sld: p.sameLunchDinner ? 1 : 0,
+      sal: p.includeDinnerSalad ? 1 : 0,
       fr: p.includeFruits ? 1 : 0,
       veg: p.vegetarian ? 1 : 0,
       df: p.dairyFree ? 1 : 0,
@@ -1395,7 +1426,11 @@
       d: plan.days.map(function (day) {
         var m = day.meals || {};
         var row = [m.breakfast || '', m.lunch || '', m.dinner || ''];
-        if (m.fruit) row.push(m.fruit);
+        if (m.salad) {
+          row.push(m.fruit || '', m.salad);
+        } else if (m.fruit) {
+          row.push(m.fruit);
+        }
         return row;
       }),
       l: locks
@@ -1432,6 +1467,9 @@
         sameLunchDinner: raw.sld !== undefined
           ? !!raw.sld
           : raw.d.every(function (row) { return row[1] && row[1] === row[2]; }),
+        includeDinnerSalad: raw.sal !== undefined
+          ? !!raw.sal
+          : raw.d.some(function (row) { return !!row[4]; }),
         includeFruits: raw.fr !== 0,
         vegetarian: !!raw.veg,
         dairyFree: !!raw.df,
@@ -1450,6 +1488,9 @@
           lunch: row[1] || null,
           dinner: row[2] || null
         };
+        if (prefs.includeDinnerSalad && row[4]) {
+          meals.salad = row[4];
+        }
         if (prefs.includeFruits && row[3]) {
           meals.fruit = row[3];
         }

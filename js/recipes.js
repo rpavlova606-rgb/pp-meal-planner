@@ -7,6 +7,7 @@
     breakfast: { id: 'breakfast', label: 'Завтрак', short: 'Завтрак', accent: '#F59E0B', emoji: '🌅' },
     lunch: { id: 'lunch', label: 'Обед', short: 'Обед', accent: '#10B981', emoji: '🥗' },
     dinner: { id: 'dinner', label: 'Ужин', short: 'Ужин', accent: '#6366F1', emoji: '🌙' },
+    salad: { id: 'salad', label: 'Салат к ужину', short: 'Салат', accent: '#16A34A', emoji: '🥬' },
     fruit: { id: 'fruit', label: 'Фрукты', short: 'Фрукты', accent: '#EC4899', emoji: '🍎' }
   };
 
@@ -2735,6 +2736,336 @@
       steps: [
         'Промойте спелую хурму и яблоко.',
         'Нарежьте дольками, удалив плодоножку и сердцевину, и подавайте свежими.'
+      ]
+    },
+    // ==================== САЛАТЫ К УЖИНУ (10) ====================
+    {
+      id: 's1',
+      title: 'Свежий салат из огурцов, томатов и зелени с оливковым маслом',
+      category: 'salad',
+      emoji: '🥗',
+      gradient: ['#BBF7D0', '#16A34A'],
+      timeMin: 5,
+      servings: 1,
+      calories: 80,
+      protein: 1.5,
+      fat: 6,
+      carbs: 5,
+      fiber: 2,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Классический легкий овощной салат к ужину — готовится свежим каждый день за 5 минут.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Огурец', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте свежий огурец и томаты крупными дольками.',
+        'Мелко порубите свежую зелень и добавьте к овощам.',
+        'Заправьте оливковым маслом, посолите, поперчите и подавайте сразу свежим к ужину.'
+      ]
+    },
+    {
+      id: 's2',
+      title: 'Витаминный капустный салат с морковью и лимонным соком',
+      category: 'salad',
+      emoji: '🥬',
+      gradient: ['#D9F99D', '#16A34A'],
+      timeMin: 7,
+      servings: 1,
+      calories: 100,
+      protein: 2.5,
+      fat: 6,
+      carbs: 9,
+      fiber: 4,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Хрустящий бюджетный салат из свежей капусты и моркови — готовится прямо перед подачей.',
+      tags: ['russian', 'vegetarian', 'dairy-free', 'quick', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Капуста свежая', amount: 110, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 45, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Тонко нашинкуйте свежую капусту, слегка посолите и помните руками до сока.',
+        'Натрите морковь на крупной терке, добавьте рубленую зелень.',
+        'Сбрызните лимонным соком и оливковым маслом, перемешайте и подавайте свежим.'
+      ]
+    },
+    {
+      id: 's3',
+      title: 'Хрустящий салат с капустой, свежим огурцом и зеленью',
+      category: 'salad',
+      emoji: '🥒',
+      gradient: ['#A7F3D0', '#059669'],
+      timeMin: 6,
+      servings: 1,
+      calories: 90,
+      protein: 2.5,
+      fat: 6,
+      carbs: 7,
+      fiber: 3,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Освежающий домашний салат к горячему ужину из доступных овощей.',
+      tags: ['russian', 'vegetarian', 'dairy-free', 'quick', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Капуста свежая', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Тонко нашинкуйте капусту и слегка перетрите со щепоткой соли.',
+        'Нарежьте свежий огурец соломкой или полукольцами, добавьте зелень.',
+        'Заправьте оливковым маслом и лимонным соком перед самой подачей.'
+      ]
+    },
+    {
+      id: 's4',
+      title: 'Салат из томатов, болгарского перца и листового салата',
+      category: 'salad',
+      emoji: '🍅',
+      gradient: ['#FECACA', '#DC2626'],
+      timeMin: 5,
+      servings: 1,
+      calories: 90,
+      protein: 2,
+      fat: 6.5,
+      carbs: 7,
+      fiber: 3,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Яркий свежий салат с витамином C и клетчаткой — готовится за 5 минут к ужину.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Томаты', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 35, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Порвите промытые и обсушенные листья салата руками в миску.',
+        'Добавьте нарезанные дольками томаты и соломку болгарского перца.',
+        'Сбрызните оливковым маслом и лимонным соком, посолите и поперчите.'
+      ]
+    },
+    {
+      id: 's5',
+      title: 'Салат из тертой моркови и яблока с лимонным соком',
+      category: 'salad',
+      emoji: '🥕',
+      gradient: ['#FED7AA', '#EA580C'],
+      timeMin: 6,
+      servings: 1,
+      calories: 105,
+      protein: 1.5,
+      fat: 5.5,
+      carbs: 13,
+      fiber: 4,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Сочный кисло-сладкий витаминный салат, отлично дополняющий мясо или рыбу на ужин.',
+      tags: ['russian', 'vegetarian', 'dairy-free', 'quick', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Морковь', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Яблоко', amount: 70, unit: 'г', aisle: 'fruits' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' }
+      ],
+      steps: [
+        'Очистите морковь и яблоко, натрите на крупной терке.',
+        'Сразу сбрызните лимонным соком, чтобы яблоко не потемнело.',
+        'Добавьте оливковое масло, перемешайте и подавайте свежим.'
+      ]
+    },
+    {
+      id: 's6',
+      title: 'Свекольный салат с чесноком и оливковым маслом',
+      category: 'salad',
+      emoji: '🥗',
+      gradient: ['#FBCFE8', '#BE185D'],
+      timeMin: 8,
+      servings: 1,
+      calories: 105,
+      protein: 2,
+      fat: 6,
+      carbs: 11,
+      fiber: 4,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Ароматный русский салат из отварной или запеченной свеклы с чесноком и маслом.',
+      tags: ['russian', 'vegetarian', 'dairy-free', 'quick', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Свекла', amount: 120, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Натрите отварную или запеченную свеклу на крупной терке.',
+        'Добавьте мелко измельченный зубчик чеснока, щепотку соли и перца.',
+        'Заправьте оливковым маслом, украсьте свежей зеленью и подавайте.'
+      ]
+    },
+    {
+      id: 's7',
+      title: 'Свежий салат с листьями салата, огурцом и болгарским перцем',
+      category: 'salad',
+      emoji: '🥬',
+      gradient: ['#BBF7D0', '#0D9488'],
+      timeMin: 5,
+      servings: 1,
+      calories: 90,
+      protein: 2,
+      fat: 6,
+      carbs: 6,
+      fiber: 2,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Хрустящий зеленый салат для легкого и свежего дополнения к любому ужину.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Салат листовой', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 55, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Порвите листья салата руками, нарежьте огурец и болгарский перец.',
+        'Добавьте мелко нарубленную зелень.',
+        'Заправьте оливковым маслом и лимонным соком, посолите и подавайте сразу.'
+      ]
+    },
+    {
+      id: 's8',
+      title: 'Салат из огурцов, томатов и зелени с греческим йогуртом',
+      category: 'salad',
+      emoji: '🥗',
+      gradient: ['#E0F2FE', '#0284C7'],
+      timeMin: 5,
+      servings: 1,
+      calories: 60,
+      protein: 4.5,
+      fat: 1,
+      carbs: 8,
+      fiber: 2,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Нежный овощной салат с легкой заправкой из греческого йогурта вместо сметаны.',
+      tags: ['vegetarian', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Огурец', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 15, unit: 'г', aisle: 'produce' },
+        { name: 'Йогурт греческий', amount: 35, unit: 'г', aisle: 'dairy' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте огурец и томаты дольками, лук — тонкими полукольцами.',
+        'Добавьте рубленую зелень, посолите и поперчите по вкусу.',
+        'Заправьте греческим йогуртом прямо перед подачей, чтобы овощи оставались хрустящими.'
+      ]
+    },
+    {
+      id: 's9',
+      title: 'Татарский легкий салат из огурцов, капусты и томатов',
+      category: 'salad',
+      emoji: '🥬',
+      gradient: ['#A7F3D0', '#047857'],
+      timeMin: 6,
+      servings: 1,
+      calories: 100,
+      protein: 2.5,
+      fat: 6.5,
+      carbs: 9,
+      fiber: 3,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Простой повседневный салат из сезонных овощей с зеленью и луком к домашнему ужину.',
+      tags: ['tatar', 'vegetarian', 'dairy-free', 'quick', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Капуста свежая', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 15, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Тонко нашинкуйте капусту, лук нарежьте тонкими перьями, огурец и томаты — дольками.',
+        'Слегка обомните капусту со щепоткой соли и смешайте со свежими овощами и зеленью.',
+        'Заправьте оливковым маслом, поперчите и подавайте свежим к ужину.'
+      ]
+    },
+    {
+      id: 's10',
+      title: 'Хрустящий овощной салат со свеклой, морковью и капустой',
+      category: 'salad',
+      emoji: '🥗',
+      gradient: ['#FDE68A', '#16A34A'],
+      timeMin: 8,
+      servings: 1,
+      calories: 120,
+      protein: 3,
+      fat: 6,
+      carbs: 12,
+      fiber: 5,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Богатый клетчаткой яркий салат-щетка в сбалансированной подаче с маслом и лимонным соком.',
+      tags: ['russian', 'vegetarian', 'dairy-free', 'quick', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Свекла', amount: 55, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 55, unit: 'г', aisle: 'produce' },
+        { name: 'Капуста свежая', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Тонко нашинкуйте капусту и слегка помните с солью.',
+        'Натрите сырую или отварную свеклу и морковь на крупной терке, добавьте зелень.',
+        'Заправьте лимонным соком и оливковым маслом, перемешайте и сразу подавайте.'
       ]
     }
   ];

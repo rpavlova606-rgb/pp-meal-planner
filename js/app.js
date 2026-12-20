@@ -6,7 +6,7 @@
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v13',
+    plan: 'pp_plan_v14',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -725,6 +725,7 @@
       lunch: { label: 'Обед', color: '#059669', emoji: '🥗' },
       dinner: { label: 'Ужин', color: '#4F46E5', emoji: '🌙' },
       lunch_dinner: { label: 'Обед и ужин', color: '#059669', emoji: '🍲' },
+      salad: { label: 'Салат к ужину', color: '#16A34A', emoji: '🥬' },
       fruit: { label: 'Фрукты', color: '#DB2777', emoji: '🍎' }
     };
 
@@ -742,7 +743,10 @@
       var mealsPerDay = isCombinedSlot ? 2 : 1;
       var dayCookPortions = Math.round(totalScale * mealsPerDay * 10) / 10;
       var batchHtml = '';
-      if (batch.isBatch) {
+      if (slot === 'salad') {
+        batchHtml =
+          '<div class="batch-badge batch-badge--fresh">🥬 Свежий каждый день · не впрок</div>';
+      } else if (batch.isBatch) {
         if (batch.isCookDay) {
           var totalPortions = Math.round(batch.span * mealsPerDay * totalScale * 10) / 10;
           var spanNote = isCombinedSlot ? pluralizeDays(batch.span) + ' (обед + ужин, ' + batch.rangeLabel + ')' : pluralizeDays(batch.span) + ' (' + batch.rangeLabel + ')';
@@ -921,6 +925,7 @@
       lunch: 'Обед',
       dinner: 'Ужин',
       lunch_dinner: 'Обед + ужин',
+      salad: 'Салат к ужину',
       fruit: 'Фрукты'
     };
 
@@ -1006,7 +1011,9 @@
         var mealsPerDay = slot === 'lunch_dinner' ? 2 : 1;
         var rowScale = Math.round(totalScale * mealsPerDay * 10) / 10;
         var badge = '';
-        if (batch.isBatch) {
+        if (slot === 'salad' && state.plan.prepDays > 1) {
+          badge = '<span class="week-batch-tag week-batch-tag--fresh">свежий</span>';
+        } else if (batch.isBatch) {
           badge = batch.isCookDay
             ? '<span class="week-batch-tag week-batch-tag--cook">готовим ' + formatNum(batch.span * mealsPerDay * totalScale) + ' порц.</span>'
             : '<span class="week-batch-tag week-batch-tag--reheat">с ' + escapeHtml(batch.cookDayShort) + '</span>';
@@ -1156,6 +1163,7 @@
       { id: 'lunch_dinner', label: 'Обед и ужин' },
       { id: 'lunch', label: 'Только обед' },
       { id: 'dinner', label: 'Только ужин' },
+      { id: 'salad', label: 'Салат к ужину' },
       { id: 'fruit', label: 'Фрукты' }
     ].map(function (s) {
       var sel = s.id === defaultAssignSlot ? ' selected' : '';
@@ -1598,6 +1606,7 @@
     document.getElementById('setting-season').value = state.prefs.season || 'auto';
     document.getElementById('setting-same-lunch-dinner').checked = state.prefs.sameLunchDinner !== false;
     document.getElementById('setting-prep-all').checked = !!state.prefs.prepAllMeals;
+    document.getElementById('setting-include-salad').checked = state.prefs.includeDinnerSalad !== false;
     document.getElementById('setting-include-fruits').checked = state.prefs.includeFruits !== false;
     document.getElementById('setting-vegetarian').checked = !!state.prefs.vegetarian;
     document.getElementById('setting-dairy-free').checked = !!state.prefs.dairyFree;
@@ -1616,6 +1625,7 @@
     document.getElementById('modal-season-select').value = state.prefs.season || 'auto';
     document.getElementById('modal-same-lunch-dinner').checked = state.prefs.sameLunchDinner !== false;
     document.getElementById('modal-prep-all').checked = !!state.prefs.prepAllMeals;
+    document.getElementById('modal-include-salad').checked = state.prefs.includeDinnerSalad !== false;
     document.getElementById('modal-include-fruits').checked = state.prefs.includeFruits !== false;
     document.getElementById('modal-vegetarian').checked = !!state.prefs.vegetarian;
     document.getElementById('modal-dairy-free').checked = !!state.prefs.dairyFree;
@@ -2095,6 +2105,7 @@
       { id: 'lunch_dinner', label: 'Обед и ужин' },
       { id: 'lunch', label: 'Только обед' },
       { id: 'dinner', label: 'Только ужин' },
+      { id: 'salad', label: 'Салат к ужину' },
       { id: 'fruit', label: 'Фрукты' }
     ].map(function (s) {
       return '<option value="' + s.id + '"' + (s.id === defaultFridgeSlot ? ' selected' : '') + '>' + s.label + '</option>';
@@ -2325,6 +2336,7 @@
         season: document.getElementById('modal-season-select').value,
         sameLunchDinner: document.getElementById('modal-same-lunch-dinner').checked,
         prepAllMeals: document.getElementById('modal-prep-all').checked,
+        includeDinnerSalad: document.getElementById('modal-include-salad').checked,
         includeFruits: document.getElementById('modal-include-fruits').checked,
         vegetarian: document.getElementById('modal-vegetarian').checked,
         dairyFree: document.getElementById('modal-dairy-free').checked,
@@ -2884,6 +2896,7 @@
         season: document.getElementById('setting-season').value,
         sameLunchDinner: document.getElementById('setting-same-lunch-dinner').checked,
         prepAllMeals: document.getElementById('setting-prep-all').checked,
+        includeDinnerSalad: document.getElementById('setting-include-salad').checked,
         includeFruits: document.getElementById('setting-include-fruits').checked,
         vegetarian: document.getElementById('setting-vegetarian').checked,
         dairyFree: document.getElementById('setting-dairy-free').checked,

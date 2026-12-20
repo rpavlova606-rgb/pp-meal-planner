@@ -7,12 +7,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Баланс Меню" />
-  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 78 рецептов (включая татарские и русские блюда), генератор меню и список покупок." />
+  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 88 рецептов (включая татарские и русские блюда и свежие салаты к ужину), генератор меню и список покупок." />
   <title>Баланс Меню — Сбалансированное питание на неделю</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
 </head>
 <body>
   <div class="app-shell">
@@ -175,7 +175,7 @@
         <div class="section-header-row">
           <div>
             <span class="eyebrow">Сбалансированные блюда</span>
-            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">78</span></h2>
+            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">88</span></h2>
           </div>
           <div class="header-btn-group">
             <button type="button" class="btn btn--primary btn--sm" id="btn-open-fridge-recipes">
@@ -203,6 +203,7 @@
           <button type="button" class="pill" data-cat="breakfast">🌅 Завтраки</button>
           <button type="button" class="pill" data-cat="lunch">🥗 Обеды</button>
           <button type="button" class="pill" data-cat="dinner">🌙 Ужины</button>
+          <button type="button" class="pill" data-cat="salad">🥬 Салаты к ужину</button>
           <button type="button" class="pill" data-cat="fruit">🍎 Фрукты</button>
         </div>
 
@@ -331,6 +332,14 @@
               <small>По умолчанию повторяются только обеды и ужины (фрукты всегда свежие)</small>
             </span>
             <input type="checkbox" id="setting-prep-all" class="switch-input" />
+          </label>
+
+          <label class="switch-row">
+            <span>
+              <strong>Салат к ужину</strong>
+              <small>Свежий овощной салат каждый вечер — готовится ежедневно, не впрок</small>
+            </span>
+            <input type="checkbox" id="setting-include-salad" class="switch-input" checked />
           </label>
 
           <label class="switch-row">
@@ -512,6 +521,10 @@
         <input type="checkbox" id="modal-prep-all" class="switch-input" />
       </label>
       <label class="switch-row">
+        <span><strong>Салат к ужину</strong><small>Свежий овощной салат каждый вечер — готовится ежедневно, не впрок</small></span>
+        <input type="checkbox" id="modal-include-salad" class="switch-input" checked />
+      </label>
+      <label class="switch-row">
         <span><strong>Фрукты к рациону</strong><small>Свежие фрукты и ягоды вместо перекусов</small></span>
         <input type="checkbox" id="modal-include-fruits" class="switch-input" checked />
       </label>
@@ -564,6 +577,7 @@
               <option value="breakfast">🌅 Завтрак</option>
               <option value="lunch">🥗 Обед</option>
               <option value="dinner">🌙 Ужин</option>
+              <option value="salad">🥬 Салат к ужину</option>
               <option value="fruit">🍎 Фрукты</option>
             </select>
           </div>
@@ -755,9 +769,9 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/recipes.js?v=28"></script>
-  <script src="js/planner.js?v=28"></script>
-  <script src="js/recipe-generator.js?v=28"></script>
-  <script src="js/app.js?v=28"></script>
+  <script src="js/recipes.js?v=29"></script>
+  <script src="js/planner.js?v=29"></script>
+  <script src="js/recipe-generator.js?v=29"></script>
+  <script src="js/app.js?v=29"></script>
 </body>
 </html>

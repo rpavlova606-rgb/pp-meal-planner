@@ -455,6 +455,11 @@ body {
   color: #4338ca;
 }
 
+.batch-badge--fresh {
+  background: #ecfdf5;
+  color: #15803d;
+}
+
 .week-batch-tag {
   display: inline-block;
   margin-left: 6px;
@@ -473,6 +478,11 @@ body {
 .week-batch-tag--reheat {
   background: #eef2ff;
   color: #4338ca;
+}
+
+.week-batch-tag--fresh {
+  background: #ecfdf5;
+  color: #15803d;
 }
 
 /* Modal Batch Serving Presets */
@@ -3006,6 +3016,13 @@ html[data-theme="dark"] body {
 [data-theme="dark"] .week-batch-tag--reheat {
   background: #1f293d;
   color: #c7d2fe;
+}
+
+[data-theme="dark"] .batch-badge--fresh,
+[data-theme="dark"] .week-batch-tag--fresh {
+  background: #142e22;
+  border-color: #1f4f38;
+  color: #86efac;
 }
 
 [data-theme="dark"] .gen-notes {
