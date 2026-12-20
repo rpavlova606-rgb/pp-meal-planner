@@ -5,10 +5,10 @@
   var Planner = PPApp.Planner;
   var RecipeGenerator = PPApp.RecipeGenerator;
 
-  var APP_VERSION = 'v40';
+  var APP_VERSION = 'v41';
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v22',
+    plan: 'pp_plan_v23',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -19,6 +19,7 @@
     waterLog: 'pp_water_v1',
     homeStaples: 'pp_home_staples_v1',
     cafeHistory: 'pp_cafe_history_v1',
+    mealHistory: 'pp_meal_history_v1',
     weightLog: 'pp_weight_log_v1',
     theme: 'pp_theme_v1'
   };
@@ -77,6 +78,9 @@
     cafeHistory: Planner.normalizeCafeHistory(loadJson(STORAGE_KEYS.cafeHistory, [])),
     cafeDayOverride: null,
     cafeDraftCuisine: '',
+    mealHistory: Planner.normalizeMealHistory(loadJson(STORAGE_KEYS.mealHistory, null)),
+    offPlanFormOpen: false,
+    offPlanDraftPreset: '',
     weightLog: (function () {
       var saved = loadJson(STORAGE_KEYS.weightLog, null);
       return saved && typeof saved === 'object' ? saved : {};
@@ -870,6 +874,8 @@
       }
     }
 
+    html += renderOffPlanSection(state.selectedDayIdx);
+
     container.innerHTML = html;
     renderWaterTracker();
     renderPlanShopping();
@@ -1044,6 +1050,63 @@
     return html;
   }
 
+  function renderOffPlanSection(dayIdx) {
+    var mem = Planner.getMonthlyBalanceStatus(state.mealHistory, new Date());
+    var dayLogs = mem.monthLogs.filter(function (e) { return e.dayIdx === dayIdx; });
+    var levelLabels = { monthly: '1 раз в мес.', semi_monthly: '1–2 раза в мес.', regular: 'вне плана' };
+
+    var html = '<div class="offplan-box">';
+    if (dayLogs.length > 0) {
+      html += '<div class="offplan-logs">';
+      dayLogs.forEach(function (item) {
+        var slotTxt = item.slot === 'breakfast' ? 'завтрак' : (item.slot === 'extra' ? 'дополнительно' : 'обед+ужин');
+        html +=
+          '<div class="offplan-log-row">' +
+            '<span class="offplan-log-row__text">' +
+              escapeHtml(item.emoji + ' ' + item.title) +
+              ' <small>(' + slotTxt + ')</small> ' +
+              '<span class="offplan-level-badge offplan-level-badge--' + escapeHtml(item.level) + '">' + (levelLabels[item.level] || 'вне плана') + '</span>' +
+            '</span>' +
+            '<button type="button" class="cafe-history__del" data-offplan-del="' + escapeHtml(item.id) + '" aria-label="Удалить запись">✕</button>' +
+          '</div>';
+      });
+      html += '</div>';
+    }
+
+    html +=
+      '<button type="button" class="offplan-toggle-btn" data-offplan-toggle="1">' +
+        '<span>🍳 Приготовили не по плану?</span>' +
+        '<span>' + (state.offPlanFormOpen ? 'Свернуть ▲' : 'Отметить ▼') + '</span>' +
+      '</button>';
+
+    if (state.offPlanFormOpen) {
+      html += '<div class="offplan-form">';
+      html += '<div class="offplan-presets">';
+      Planner.MONTHLY_TREAT_PRESETS.forEach(function (p) {
+        var active = state.offPlanDraftPreset === p.id ? ' offplan-chip--active' : '';
+        html +=
+          '<button type="button" class="offplan-chip' + active + '" data-offplan-preset="' + escapeHtml(p.id) + '">' +
+            escapeHtml(p.emoji + ' ' + p.label) +
+          '</button>';
+      });
+      html += '</div>';
+      html +=
+        '<div class="offplan-input-row">' +
+          '<input type="text" id="offplan-title-input" class="text-input" placeholder="Например: эчпочмаки, бэлэш, харчо, крабовый..." />' +
+          '<select id="offplan-slot-select" class="text-input offplan-slot-sel">' +
+            '<option value="lunch_dinner">Вместо обеда и ужина</option>' +
+            '<option value="breakfast">Вместо завтрака</option>' +
+            '<option value="extra">Дополнительно</option>' +
+          '</select>' +
+          '<button type="button" class="btn btn--primary btn--sm" data-offplan-save="1">Сохранить</button>' +
+        '</div>';
+      html += '<div class="offplan-hint">🧠 ' + escapeHtml(mem.summaryText) + '</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
   function renderDayPills(recipeMap) {
     var pillsEl = document.getElementById('day-pills');
     var todayIdx = getTodayDayIdx();
@@ -1146,6 +1209,7 @@
           }).join('');
           var weekCafeCtx = getActiveCafeContext();
           var weekCafeInfo = weekCafeCtx.info;
+          var weekMem = Planner.getMonthlyBalanceStatus(state.mealHistory, new Date());
           var weekCafeChip = weekCafeInfo.isCompletedThisMonth && weekCafeInfo.currentEntry
             ? '<span class="variety-chip variety-chip--ok">🎉 Кафе (' + escapeHtml(weekCafeInfo.monthLabel) + '): ' + escapeHtml(weekCafeInfo.currentEntry.cuisineLabel) + '</span>'
             : '<span class="variety-chip">🍽️ Кафе месяца: ' + escapeHtml(weekCafeInfo.recommendedCuisine.emoji + ' ' + weekCafeInfo.recommendedCuisine.label) + '</span>';
@@ -1155,6 +1219,8 @@
               '<span class="variety-chip' + (mn.ironDays >= 4 ? ' variety-chip--ok' : '') + '">🩸 Железо: ' + mn.ironDays + '/7 дн.</span>' +
               '<span class="variety-chip' + (mn.calciumDays >= 5 ? ' variety-chip--ok' : '') + '">🦴 Кальций: ' + mn.calciumDays + '/7 дн.</span>' +
               '<span class="variety-chip' + (mn.potassiumDays >= 6 ? ' variety-chip--ok' : '') + '">⚡ Калий: ' + mn.potassiumDays + '/7 дн.</span>' +
+              '<span class="variety-chip variety-chip--ok">🔄 Ротация: память ' + Math.max(1, weekMem.weeksTracked) + '–3 нед.</span>' +
+              '<span class="variety-chip' + (weekMem.heavyCount <= weekMem.monthlyLimit ? ' variety-chip--ok' : '') + '">📊 Плотных в ' + escapeHtml(weekMem.monthLabel) + ': ' + weekMem.heavyCount + '/' + weekMem.monthlyLimit + '</span>' +
               weekCafeChip +
             '</div>'
           );
@@ -1658,18 +1724,34 @@
 
   function getActiveCafeSkipSlots(scope) {
     if (!scope || scope.multiplier !== 1) return null;
-    var cafeCtx = getActiveCafeContext();
-    if (!cafeCtx.info.isCompletedThisMonth || !cafeCtx.info.currentEntry) return null;
-    var ce = cafeCtx.info.currentEntry;
-    if (Array.isArray(scope.dayIndices) && scope.dayIndices.indexOf(ce.dayIdx) === -1) return null;
     var skip = {};
-    if (ce.slot === 'lunch_dinner') {
-      skip[ce.dayIdx + ':lunch'] = true;
-      skip[ce.dayIdx + ':dinner'] = true;
-    } else {
-      skip[ce.dayIdx + ':' + (ce.slot || 'dinner')] = true;
+    var hasAny = false;
+    var cafeCtx = getActiveCafeContext();
+    if (cafeCtx.info.isCompletedThisMonth && cafeCtx.info.currentEntry) {
+      var ce = cafeCtx.info.currentEntry;
+      if (!Array.isArray(scope.dayIndices) || scope.dayIndices.indexOf(ce.dayIdx) !== -1) {
+        if (ce.slot === 'lunch_dinner') {
+          skip[ce.dayIdx + ':lunch'] = true;
+          skip[ce.dayIdx + ':dinner'] = true;
+        } else {
+          skip[ce.dayIdx + ':' + (ce.slot || 'dinner')] = true;
+        }
+        hasAny = true;
+      }
     }
-    return skip;
+    var mem = Planner.getMonthlyBalanceStatus(state.mealHistory, new Date());
+    mem.monthLogs.forEach(function (ol) {
+      if (!ol || ol.slot === 'extra') return;
+      if (Array.isArray(scope.dayIndices) && scope.dayIndices.indexOf(ol.dayIdx) === -1) return;
+      if (ol.slot === 'lunch_dinner') {
+        skip[ol.dayIdx + ':lunch'] = true;
+        skip[ol.dayIdx + ':dinner'] = true;
+      } else {
+        skip[ol.dayIdx + ':' + ol.slot] = true;
+      }
+      hasAny = true;
+    });
+    return hasAny ? skip : null;
   }
 
   function getCurrentShoppingGroups() {
@@ -2188,9 +2270,14 @@
       state.prefs = Planner.normalizePrefs(newPrefs);
       saveJson(STORAGE_KEYS.prefs, state.prefs);
     }
+    if (state.plan && Array.isArray(state.plan.days)) {
+      state.mealHistory = Planner.recordPlanToHistory(state.mealHistory, state.plan);
+      saveJson(STORAGE_KEYS.mealHistory, state.mealHistory);
+    }
     state.plan = Planner.generateWeeklyPlan(getAllRecipes(), state.prefs, {
       prevPlan: state.plan,
-      lockedMeals: state.lockedMeals
+      lockedMeals: state.lockedMeals,
+      mealHistory: state.mealHistory
     });
     saveJson(STORAGE_KEYS.plan, state.plan);
     state.shoppingChecked = {};
@@ -2813,6 +2900,67 @@
       if (e.target.closest('.cafe-outing-box')) {
         return;
       }
+      var offToggleBtn = e.target.closest('[data-offplan-toggle]');
+      if (offToggleBtn) {
+        state.offPlanFormOpen = !state.offPlanFormOpen;
+        renderPlan();
+        if (state.offPlanFormOpen) {
+          var opIn = document.getElementById('offplan-title-input');
+          if (opIn) opIn.focus();
+        }
+        return;
+      }
+      var offPresetBtn = e.target.closest('[data-offplan-preset]');
+      if (offPresetBtn) {
+        var pid = offPresetBtn.getAttribute('data-offplan-preset');
+        state.offPlanDraftPreset = pid;
+        var found = Planner.MONTHLY_TREAT_PRESETS.find(function (x) { return x.id === pid; });
+        document.querySelectorAll('.offplan-chip').forEach(function (ch) {
+          ch.classList.toggle('offplan-chip--active', ch.getAttribute('data-offplan-preset') === pid);
+        });
+        var titleEl = document.getElementById('offplan-title-input');
+        if (titleEl && found) {
+          titleEl.value = found.label;
+          titleEl.focus();
+        }
+        return;
+      }
+      var offSaveBtn = e.target.closest('[data-offplan-save]');
+      if (offSaveBtn) {
+        var opTitleEl = document.getElementById('offplan-title-input');
+        var opSlotEl = document.getElementById('offplan-slot-select');
+        var opTitle = opTitleEl ? opTitleEl.value.trim() : '';
+        if (!opTitle) {
+          showToast('Напишите название блюда или выберите из списка');
+          return;
+        }
+        var opSlot = opSlotEl ? opSlotEl.value : 'lunch_dinner';
+        state.mealHistory = Planner.addOffPlanLog(state.mealHistory, {
+          dayIdx: state.selectedDayIdx,
+          slot: opSlot,
+          title: opTitle,
+          presetId: state.offPlanDraftPreset
+        });
+        saveJson(STORAGE_KEYS.mealHistory, state.mealHistory);
+        state.offPlanFormOpen = false;
+        state.offPlanDraftPreset = '';
+        renderPlan();
+        if (state.tab === 'shopping') renderShopping();
+        showToast('Запомнили! Учтем при следующей генерации и в балансе месяца 🍳');
+        return;
+      }
+      var offDelBtn = e.target.closest('[data-offplan-del]');
+      if (offDelBtn) {
+        state.mealHistory = Planner.removeOffPlanLog(state.mealHistory, offDelBtn.getAttribute('data-offplan-del'));
+        saveJson(STORAGE_KEYS.mealHistory, state.mealHistory);
+        renderPlan();
+        if (state.tab === 'shopping') renderShopping();
+        showToast('Запись удалена');
+        return;
+      }
+      if (e.target.closest('.offplan-box')) {
+        return;
+      }
       var openSwapDayBtn = e.target.closest('[data-open-swap-day]');
       if (openSwapDayBtn) {
         openSwapDayModal(Number(openSwapDayBtn.getAttribute('data-open-swap-day')));
@@ -2963,6 +3111,10 @@
         e.preventDefault();
         var saveBtn = document.querySelector('[data-cafe-save]');
         if (saveBtn) saveBtn.click();
+      } else if (e.key === 'Enter' && e.target && e.target.id === 'offplan-title-input') {
+        e.preventDefault();
+        var opSave = document.querySelector('[data-offplan-save]');
+        if (opSave) opSave.click();
       }
     });
 
@@ -3424,6 +3576,7 @@
       state.eatenMeals = {};
       state.waterLog = {};
       state.cafeHistory = [];
+      state.mealHistory = Planner.normalizeMealHistory(null);
       state.weightLog = {};
       state.homeStaples = Object.assign({}, DEFAULT_HOME_STAPLES);
       state.theme = 'auto';
@@ -3781,6 +3934,7 @@
         homeStaples: state.homeStaples,
         shoppingManual: state.shoppingManual,
         cafeHistory: state.cafeHistory,
+        mealHistory: state.mealHistory,
         weightLog: state.weightLog,
         theme: state.theme
       };
@@ -3842,6 +3996,10 @@
           if (Array.isArray(data.cafeHistory)) {
             state.cafeHistory = Planner.normalizeCafeHistory(data.cafeHistory);
             saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
+          }
+          if (data.mealHistory && typeof data.mealHistory === 'object') {
+            state.mealHistory = Planner.normalizeMealHistory(data.mealHistory);
+            saveJson(STORAGE_KEYS.mealHistory, state.mealHistory);
           }
           if (data.weightLog && typeof data.weightLog === 'object') {
             state.weightLog = data.weightLog;

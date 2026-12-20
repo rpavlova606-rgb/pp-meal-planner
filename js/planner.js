@@ -705,6 +705,8 @@
       ? lockedContext.prevPlan.days
       : null;
     var lockedMap = (lockedContext && lockedContext.lockedMeals) || null;
+    var memHistory = lockedContext && lockedContext.mealHistory ? lockedContext.mealHistory : null;
+    var memStatus = memHistory ? getMonthlyBalanceStatus(memHistory, new Date()) : null;
 
     var categoryPools = {};
     var relaxedCategories = [];
@@ -960,6 +962,31 @@
 
       var insights = computeWeekNutritionInsights(tempPlan, recipeMap);
       fitness += insights.rainbow.count * 2;
+
+      if (memStatus) {
+        var usedIds = {};
+        var richCount = 0;
+        var richSet = { d20: 1, d24: 1, d25: 1, l25: 1, b30: 1 };
+        candidateDays.forEach(function (cd) {
+          var cm = cd.meals || {};
+          ['breakfast', 'lunch', 'dinner'].forEach(function (sl) {
+            var rid = cm[sl];
+            if (!rid || usedIds[rid]) return;
+            usedIds[rid] = true;
+            var w = memStatus.recentRecipeWeights[rid] || 0;
+            if (w > 0) fitness -= w * 18;
+            if (richSet[rid]) richCount += 1;
+          });
+        });
+        if (memStatus.needsLighterBalance) {
+          if (weekStats.fishMeals >= 2) fitness += 10;
+          if (weekStats.soupDays >= 3) fitness += 8;
+          fitness -= richCount * 10;
+        }
+        if (memStatus.recentRedMeatOffPlan && weekStats.proteinCounts.meat > 0) {
+          fitness -= 10;
+        }
+      }
 
       if (fitness > bestFitness) {
         bestFitness = fitness;
@@ -2025,12 +2052,244 @@
     return { cookItems: cookItems, thawNotes: thawNotes };
   }
 
+  var MONTHLY_TREAT_PRESETS = [
+    { id: 'treat_echpochmak', label: 'Эчпочмаки', emoji: '🥟', level: 'monthly', isRedMeat: true, matchIds: [] },
+    { id: 'treat_belesh', label: 'Бэлэш', emoji: '🥧', level: 'monthly', isRedMeat: true, matchIds: [] },
+    { id: 'treat_pea_smoked', label: 'Гороховый суп с копченостями', emoji: '🍲', level: 'monthly', isRedMeat: true, matchIds: ['l11', 'l19'] },
+    { id: 'treat_sprats', label: 'Шпроты (бутерброды)', emoji: '🐟', level: 'monthly', isRedMeat: false, matchIds: [] },
+    { id: 'treat_olivier', label: 'Салат Оливье', emoji: '🥗', level: 'semi_monthly', isRedMeat: false, matchIds: ['d25'] },
+    { id: 'treat_crab', label: 'Крабовый салат', emoji: '🦀', level: 'semi_monthly', isRedMeat: false, matchIds: [] },
+    { id: 'treat_camembert', label: 'Сыр Камамбер', emoji: '🧀', level: 'semi_monthly', isRedMeat: false, matchIds: [] },
+    { id: 'treat_roti', label: 'Лепешка роти', emoji: '🫓', level: 'semi_monthly', isRedMeat: false, matchIds: [] },
+    { id: 'treat_lasagna', label: 'Лазанья', emoji: '🍝', level: 'semi_monthly', isRedMeat: false, matchIds: ['d24'] },
+    { id: 'treat_pancakes', label: 'Блины', emoji: '🥞', level: 'regular', isRedMeat: false, matchIds: ['b30'] },
+    { id: 'treat_kharcho', label: 'Харчо', emoji: '🍲', level: 'regular', isRedMeat: true, matchIds: ['l27'] },
+    { id: 'treat_lagman', label: 'Лагман', emoji: '🍜', level: 'regular', isRedMeat: true, matchIds: ['l28'] },
+    { id: 'treat_potato_soup', label: 'Картофельный суп', emoji: '🍲', level: 'regular', isRedMeat: false, matchIds: ['l26'] },
+    { id: 'treat_baked_potato', label: 'Запеченная картошка', emoji: '🥔', level: 'regular', isRedMeat: false, matchIds: ['d23'] }
+  ];
+
+  function formatDateYmd(dateObj) {
+    var d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+    var mm = d.getMonth() + 1;
+    var dd = d.getDate();
+    return d.getFullYear() + '-' + (mm < 10 ? '0' + mm : mm) + '-' + (dd < 10 ? '0' + dd : dd);
+  }
+
+  function shiftMonthKey(monthKey, deltaMonths) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(monthKey || ''));
+    if (!m) return monthKey;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1 + deltaMonths, 1);
+    return getMonthKey(d);
+  }
+
+  function normalizeMealHistory(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    var recentWeeks = Array.isArray(src.recentWeeks)
+      ? src.recentWeeks
+          .filter(function (w) { return w && Array.isArray(w.recipeIds) && w.recipeIds.length > 0; })
+          .map(function (w) {
+            var seen = {};
+            var ids = w.recipeIds
+              .map(function (x) { return String(x || '').trim(); })
+              .filter(function (x) { if (!x || seen[x]) return false; seen[x] = true; return true; });
+            return { savedAt: String(w.savedAt || ''), recipeIds: ids };
+          })
+          .slice(0, 3)
+      : [];
+    var offPlanLogs = Array.isArray(src.offPlanLogs)
+      ? src.offPlanLogs
+          .filter(function (e) { return e && typeof e === 'object' && e.title; })
+          .map(function (e) {
+            var lvl = e.level === 'monthly' || e.level === 'semi_monthly' ? e.level : 'regular';
+            return {
+              id: String(e.id || ('off_' + (e.month || '') + '_' + (e.dayIdx || 0) + '_' + (e.slot || 'extra'))),
+              month: /^\d{4}-\d{2}$/.test(String(e.month || '')) ? String(e.month) : getMonthKey(),
+              date: String(e.date || formatDateYmd()),
+              dayIdx: Math.max(0, Math.min(6, Math.round(Number(e.dayIdx) || 0))),
+              slot: String(e.slot || 'extra'),
+              title: String(e.title).trim(),
+              presetId: String(e.presetId || ''),
+              emoji: String(e.emoji || '🍳'),
+              level: lvl,
+              isHeavy: lvl !== 'regular',
+              isRedMeat: !!e.isRedMeat,
+              matchedRecipeIds: Array.isArray(e.matchedRecipeIds) ? e.matchedRecipeIds.slice() : []
+            };
+          })
+          .slice(0, 40)
+      : [];
+    return { recentWeeks: recentWeeks, offPlanLogs: offPlanLogs };
+  }
+
+  function classifyOffPlanDish(title, presetId) {
+    if (presetId) {
+      for (var i = 0; i < MONTHLY_TREAT_PRESETS.length; i++) {
+        var pr = MONTHLY_TREAT_PRESETS[i];
+        if (pr.id === presetId) {
+          return {
+            presetId: pr.id,
+            emoji: pr.emoji,
+            level: pr.level,
+            isHeavy: pr.level !== 'regular',
+            isRedMeat: !!pr.isRedMeat,
+            matchedRecipeIds: pr.matchIds.slice()
+          };
+        }
+      }
+    }
+    var s = String(title || '').toLowerCase().replace(/ё/g, 'е');
+    var rules = [
+      { re: /эчпочмак/, id: 'treat_echpochmak' },
+      { re: /бэлэш|беляш|балеш/, id: 'treat_belesh' },
+      { re: /копчен|горохов.*суп/, id: 'treat_pea_smoked' },
+      { re: /шпрот/, id: 'treat_sprats' },
+      { re: /оливье/, id: 'treat_olivier' },
+      { re: /крабов/, id: 'treat_crab' },
+      { re: /камамбер|бри\b/, id: 'treat_camembert' },
+      { re: /роти/, id: 'treat_roti' },
+      { re: /лазань/, id: 'treat_lasagna' },
+      { re: /блин/, id: 'treat_pancakes' },
+      { re: /харчо/, id: 'treat_kharcho' },
+      { re: /лагман/, id: 'treat_lagman' },
+      { re: /картофельн.*суп/, id: 'treat_potato_soup' },
+      { re: /запечен.*картош|картошк/, id: 'treat_baked_potato' }
+    ];
+    for (var r = 0; r < rules.length; r++) {
+      if (rules[r].re.test(s)) {
+        return classifyOffPlanDish(title, rules[r].id);
+      }
+    }
+    if (/пицц|бургер|шаурм|торт|бешбармак|бешпармак|казы|чебурек|хот-дог/.test(s)) {
+      return { presetId: '', emoji: '🎉', level: 'monthly', isHeavy: true, isRedMeat: /бешбармак|бешпармак|казы|бургер/.test(s), matchedRecipeIds: [] };
+    }
+    return { presetId: '', emoji: '🍳', level: 'regular', isHeavy: false, isRedMeat: false, matchedRecipeIds: [] };
+  }
+
+  function recordPlanToHistory(history, plan, dateObj) {
+    var norm = normalizeMealHistory(history);
+    if (!plan || !Array.isArray(plan.days)) return norm;
+    var seen = {};
+    var ids = [];
+    plan.days.forEach(function (d) {
+      var m = (d && d.meals) || {};
+      ['breakfast', 'lunch', 'dinner'].forEach(function (sl) {
+        var rid = m[sl];
+        if (rid && !seen[rid]) {
+          seen[rid] = true;
+          ids.push(rid);
+        }
+      });
+    });
+    if (ids.length === 0) return norm;
+    var sortedNew = ids.slice().sort().join(',');
+    var firstOld = norm.recentWeeks[0] ? norm.recentWeeks[0].recipeIds.slice().sort().join(',') : '';
+    if (sortedNew === firstOld) return norm;
+    var nextWeeks = [{ savedAt: formatDateYmd(dateObj), recipeIds: ids }].concat(norm.recentWeeks).slice(0, 3);
+    return { recentWeeks: nextWeeks, offPlanLogs: norm.offPlanLogs };
+  }
+
+  function addOffPlanLog(history, entry, dateObj) {
+    var norm = normalizeMealHistory(history);
+    var e = entry || {};
+    var title = String(e.title || '').trim();
+    if (!title) return norm;
+    var now = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+    var month = /^\d{4}-\d{2}$/.test(String(e.month || '')) ? String(e.month) : getMonthKey(now);
+    var dateStr = String(e.date || formatDateYmd(now)).trim();
+    var dayIdx = Math.max(0, Math.min(6, Math.round(Number(e.dayIdx) || 0)));
+    var slot = String(e.slot || 'lunch_dinner');
+    var cls = classifyOffPlanDish(title, e.presetId);
+    var newEntry = {
+      id: 'off_' + month + '_' + dayIdx + '_' + slot + '_' + Date.now(),
+      month: month,
+      date: dateStr,
+      dayIdx: dayIdx,
+      slot: slot,
+      title: title,
+      presetId: cls.presetId,
+      emoji: cls.emoji,
+      level: cls.level,
+      isHeavy: cls.isHeavy,
+      isRedMeat: cls.isRedMeat,
+      matchedRecipeIds: cls.matchedRecipeIds
+    };
+    var filtered = norm.offPlanLogs.filter(function (item) {
+      return !(item.date === dateStr && item.dayIdx === dayIdx && item.slot === slot);
+    });
+    return { recentWeeks: norm.recentWeeks, offPlanLogs: [newEntry].concat(filtered).slice(0, 40) };
+  }
+
+  function removeOffPlanLog(history, logId) {
+    var norm = normalizeMealHistory(history);
+    return {
+      recentWeeks: norm.recentWeeks,
+      offPlanLogs: norm.offPlanLogs.filter(function (e) { return e.id !== logId; })
+    };
+  }
+
+  function getMonthlyBalanceStatus(history, currentDate) {
+    var norm = normalizeMealHistory(history);
+    var now = currentDate instanceof Date && !isNaN(currentDate.getTime()) ? currentDate : new Date();
+    var monthKey = getMonthKey(now);
+    var prevMonthKey = shiftMonthKey(monthKey, -1);
+    var recentRecipeWeights = {};
+    var weekWeights = [3, 2, 1];
+    norm.recentWeeks.forEach(function (w, idx) {
+      var wt = weekWeights[idx] || 1;
+      w.recipeIds.forEach(function (rid) {
+        if (!recentRecipeWeights[rid] || wt > recentRecipeWeights[rid]) {
+          recentRecipeWeights[rid] = wt;
+        }
+      });
+    });
+    var monthLogs = [];
+    var heavyLogs = [];
+    var recentRedMeatOffPlan = false;
+    var sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
+    var cutoffStr = formatDateYmd(sevenDaysAgo);
+    norm.offPlanLogs.forEach(function (item) {
+      if (item.month === monthKey || item.month === prevMonthKey) {
+        (item.matchedRecipeIds || []).forEach(function (rid) {
+          recentRecipeWeights[rid] = Math.max(recentRecipeWeights[rid] || 0, 3);
+        });
+      }
+      if (item.month === monthKey) {
+        monthLogs.push(item);
+        if (item.isHeavy) heavyLogs.push(item);
+        if (item.isRedMeat && item.date >= cutoffStr) recentRedMeatOffPlan = true;
+      }
+    });
+    var heavyCount = heavyLogs.length;
+    var monthlyLimit = 4;
+    var needsLighterBalance = heavyCount >= 2;
+    var summaryText = heavyCount === 0
+      ? 'В ' + getMonthLabelRu(monthKey) + ' плотных блюд вне плана еще не было (ориентир: до ' + monthlyLimit + ' в месяц).'
+      : needsLighterBalance
+        ? 'В ' + getMonthLabelRu(monthKey) + ' отмечено плотных блюд: ' + heavyCount + '/' + monthlyLimit + ' — при следующей генерации добавим больше рыбы, супов и овощей.'
+        : 'В ' + getMonthLabelRu(monthKey) + ' отмечено плотных блюд: ' + heavyCount + '/' + monthlyLimit + ' — отличный баланс на месяц!';
+    return {
+      monthKey: monthKey,
+      monthLabel: getMonthLabelRu(monthKey),
+      weeksTracked: norm.recentWeeks.length,
+      monthLogs: monthLogs,
+      heavyLogs: heavyLogs,
+      heavyCount: heavyCount,
+      monthlyLimit: monthlyLimit,
+      needsLighterBalance: needsLighterBalance,
+      recentRedMeatOffPlan: recentRedMeatOffPlan,
+      recentRecipeWeights: recentRecipeWeights,
+      summaryText: summaryText
+    };
+  }
+
   var Planner = {
     ACTIVITY_LEVELS: ACTIVITY_LEVELS,
     DEFAULT_PEOPLE: DEFAULT_PEOPLE,
     DEFAULT_PREFS: DEFAULT_PREFS,
     SEASONS: SEASONS,
     CAFE_CUISINES: CAFE_CUISINES,
+    MONTHLY_TREAT_PRESETS: MONTHLY_TREAT_PRESETS,
     getMonthKey: getMonthKey,
     getMonthLabelRu: getMonthLabelRu,
     getCafeCuisineById: getCafeCuisineById,
@@ -2039,6 +2298,12 @@
     upsertMonthlyCafeEntry: upsertMonthlyCafeEntry,
     removeMonthlyCafeEntry: removeMonthlyCafeEntry,
     getMonthlyCafeRecommendation: getMonthlyCafeRecommendation,
+    normalizeMealHistory: normalizeMealHistory,
+    classifyOffPlanDish: classifyOffPlanDish,
+    recordPlanToHistory: recordPlanToHistory,
+    addOffPlanLog: addOffPlanLog,
+    removeOffPlanLog: removeOffPlanLog,
+    getMonthlyBalanceStatus: getMonthlyBalanceStatus,
     buildCookAndThawSchedule: buildCookAndThawSchedule,
     getActiveSeason: getActiveSeason,
     getGoalProfile: getGoalProfile,

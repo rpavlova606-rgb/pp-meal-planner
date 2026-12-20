@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Баланс Меню" />
-  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 107 рецептов (включая татарские и русские блюда, свежие салаты к ужину и ПП-десерты), генератор меню и список покупок." />
+  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 114 рецептов (включая татарские и русские блюда, свежие салаты к ужину и ПП-десерты), генератор меню и список покупок." />
   <title>Баланс Меню — Сбалансированное питание на неделю</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -3672,6 +3672,148 @@ html[data-theme="dark"] body {
   color: #fcd34d;
 }
 
+/* ==================== v41: OFF-PLAN MEALS & MONTHLY BALANCE ==================== */
+.offplan-box {
+  margin-top: 8px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.offplan-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.offplan-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.offplan-log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.offplan-level-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.offplan-level-badge--monthly {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.offplan-level-badge--semi_monthly {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.offplan-level-badge--regular {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.offplan-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.offplan-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.offplan-chip {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.offplan-chip--active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.offplan-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.offplan-input-row .text-input {
+  flex: 1 1 160px;
+  min-width: 0;
+  padding: 7px 10px;
+  font-size: 12.5px;
+}
+
+.offplan-slot-sel {
+  flex: 1 1 130px;
+}
+
+.offplan-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+[data-theme="dark"] .offplan-log-row {
+  background: #1a2420;
+}
+
+[data-theme="dark"] .offplan-level-badge--monthly {
+  background: #3b1919;
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .offplan-level-badge--semi_monthly {
+  background: #332712;
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .offplan-level-badge--regular {
+  background: #142e22;
+  color: #86efac;
+}
+
 </style>
 </head>
 <body>
@@ -3836,7 +3978,7 @@ html[data-theme="dark"] body {
         <div class="section-header-row">
           <div>
             <span class="eyebrow">Сбалансированные блюда</span>
-            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">107</span></h2>
+            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">114</span></h2>
           </div>
           <div class="header-btn-group">
             <button type="button" class="btn btn--primary btn--sm" id="btn-open-fridge-recipes">
@@ -4099,7 +4241,7 @@ html[data-theme="dark"] body {
             План, избранное, свои рецепты, запасы и настройки сохраняются в памяти телефона. Можно скачать резервную копию в файл.
           </p>
           <div class="app-version-row">
-            <span>📱 Версия приложения: <strong id="app-version-label">v40</strong></span>
+            <span>📱 Версия приложения: <strong id="app-version-label">v41</strong></span>
             <button type="button" class="btn btn--soft btn--sm" id="btn-force-update">🔄 Обновить</button>
           </div>
           <div class="backup-actions">
@@ -5510,6 +5652,41 @@ html[data-theme="dark"] body {
         'Намажьте цельнозерновой хлеб творожным кремом, выложите ломтики яйца и подавайте со свежими огурцом и томатами.'
       ]
     },
+    {
+      id: 'b30',
+      title: 'Тонкие овсяные ПП-блины с творогом, ягодами и корицей',
+      category: 'breakfast',
+      emoji: '🥞',
+      gradient: ['#FDE68A', '#D97706'],
+      timeMin: 18,
+      servings: 1,
+      calories: 400,
+      protein: 28,
+      fat: 16.5,
+      carbs: 33,
+      fiber: 5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Нежные домашние блинчики из измельченной овсянки без белой муки и сахара, с творожной начинкой и свежими ягодами.',
+      tags: ['russian', 'vegetarian', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Овсяные хлопья', amount: 35, unit: 'г', aisle: 'grains' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Молоко', amount: 90, unit: 'мл', aisle: 'dairy' },
+        { name: 'Творог 5%', amount: 80, unit: 'г', aisle: 'dairy' },
+        { name: 'Ягоды', amount: 70, unit: 'г', aisle: 'fruits' },
+        { name: 'Оливковое масло', amount: 3, unit: 'мл', aisle: 'pantry' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' },
+        { name: 'Соль', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Измельчите овсяные хлопья в блендере в муку, смешайте с яйцом, молоком, щепоткой соли и корицей до жидкого однородного теста.',
+        'Смажьте антипригарную сковороду каплей оливкового масла и испеките 2–3 тонких блина по 1–1,5 минуты с каждой стороны.',
+        'Заверните в теплые блинчики творог 5% и свежие ягоды, при желании слегка присыпьте корицей.'
+      ]
+    },
 
     // ==================== ОБЕДЫ (24) ====================
     {
@@ -6421,6 +6598,120 @@ html[data-theme="dark"] body {
         'Добавьте нарезанный кабачок и стручковую фасоль еще на 10 минут. Подавайте с отварным бурым рисом и свежей зеленью.'
       ]
     },
+    {
+      id: 'l26',
+      title: 'Домашний картофельный суп с куриным филе, зеленью и свежим салатом',
+      category: 'lunch',
+      emoji: '🍲',
+      gradient: ['#FEF08A', '#16A34A'],
+      timeMin: 30,
+      servings: 1,
+      calories: 390,
+      protein: 29.5,
+      fat: 9.5,
+      carbs: 47,
+      fiber: 10,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Легкий и сытный домашний картофельный суп на курином бульоне — картофель закрывает углеводную четверть тарелки, а свежий салат добавляет хруста и клетчатки.',
+      tags: ['russian', 'soup', 'high-protein', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 90, unit: 'г', aisle: 'meat' },
+        { name: 'Картофель', amount: 120, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 65, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Хлеб цельнозерновой', amount: 25, unit: 'г', aisle: 'grains' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и лавровый лист', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите нарезанное кубиками куриное филе в 350 мл воды с лавровым листом 10 минут, снимите пену.',
+        'Добавьте картофель, морковь, лук и болгарский перец, варите 15–18 минут до мягкости овощей, посолите и посыпьте зеленью.',
+        'Нарежьте огурец и томаты, заправьте оливковым маслом и подавайте суп со свежим салатом и кусочком цельнозернового хлеба.'
+      ]
+    },
+    {
+      id: 'l27',
+      title: 'Домашний суп харчо с постной говядиной, бурым рисом, томатами и зеленью',
+      category: 'lunch',
+      emoji: '🍲',
+      gradient: ['#FCA5A5', '#DC2626'],
+      timeMin: 45,
+      servings: 1,
+      calories: 420,
+      protein: 27.5,
+      fat: 12.5,
+      carbs: 49,
+      fiber: 8,
+      proteinType: 'meat',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Ароматный сбалансированный харчо на постной говядине с бурым рисом, томатами, чесноком и легкой нотой грецких орехов.',
+      tags: ['russian', 'soup', 'high-protein', 'complex-carbs', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Говядина нежирная', amount: 85, unit: 'г', aisle: 'meat' },
+        { name: 'Бурый рис', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Томаты в собственном соку', amount: 120, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 45, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Томатная паста', amount: 15, unit: 'г', aisle: 'pantry' },
+        { name: 'Грецкие орехи или миндаль', amount: 8, unit: 'г', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте нежирную говядину небольшими кусочками и отварите в 400 мл воды 20–25 минут до полуготовности.',
+        'Добавьте промытый бурый рис, нарезанный лук, морковь, болгарский перец, томаты в собственном соку и томатную пасту.',
+        'Варите на тихом огне 15–18 минут. В конце добавьте измельченный чеснок, рубленые орехи, специи и свежую зелень.'
+      ]
+    },
+    {
+      id: 'l28',
+      title: 'Домашний лагман с постной говядиной, цельнозерновой лапшой и овощами',
+      category: 'lunch',
+      emoji: '🍜',
+      gradient: ['#FDBA74', '#C2410C'],
+      timeMin: 40,
+      servings: 1,
+      calories: 415,
+      protein: 28.5,
+      fat: 13,
+      carbs: 44,
+      fiber: 11,
+      proteinType: 'meat',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Насыщенный овощной лагман с постной говядиной, стручковой фасолью и цельнозерновой лапшой без лишнего жира.',
+      tags: ['tatar', 'soup', 'high-protein', 'complex-carbs', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Говядина нежирная', amount: 85, unit: 'г', aisle: 'meat' },
+        { name: 'Паста цельнозерновая', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Перец болгарский', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Стручковая фасоль', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Быстро обжарьте нарезанную полосками говядину на оливковом масле с луком и морковью 5 минут.',
+        'Добавьте болгарский перец, томаты, стручковую фасоль, чеснок, специи и 250 мл воды; тушите под крышкой 20–25 минут.',
+        'Параллельно отварите цельнозерновую лапшу. Выложите ее в глубокую тарелку, залейте ароматным густым лагманом и посыпьте зеленью.'
+      ]
+    },
 
     // ==================== УЖИНЫ (16) ====================
     {
@@ -7205,6 +7496,119 @@ html[data-theme="dark"] body {
         'Нарежьте морковь, кабачок, болгарский перец и яблоко крупными ломтиками, сбрызните оливковым маслом и перемешайте.',
         'Выложите филе утки вместе с овощами и яблоком в форму и запекайте при 185 °C 22–25 минут до готовности.',
         'Нарежьте утку ломтиками и подавайте с отварным булгуром, печеными овощами и свежей зеленью.'
+      ]
+    },
+    {
+      id: 'd23',
+      title: 'Запеченный картофель дольками с куриным филе, овощами и свежим салатом',
+      category: 'dinner',
+      emoji: '🥔',
+      gradient: ['#FDE68A', '#CA8A04'],
+      timeMin: 35,
+      servings: 1,
+      calories: 345,
+      protein: 28.5,
+      fat: 9,
+      carbs: 37,
+      fiber: 7,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Румяный картофель, запеченный на минимуме масла (отличный источник калия), вместе с сочным куриным филе и большой порцией свежих овощей.',
+      tags: ['russian', 'high-protein', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 95, unit: 'г', aisle: 'meat' },
+        { name: 'Картофель', amount: 150, unit: 'г', aisle: 'produce' },
+        { name: 'Кабачок', amount: 95, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Капуста свежая', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте картофель и кабачок дольками, сбрызните частью оливкового масла, добавьте чеснок, специи и запекайте при 200 °C 20 минут.',
+        'Добавьте на противень куриное филе (натертое специями) и запекайте все вместе еще 12–15 минут до румяной корочки.',
+        'Подавайте со свежим салатом из капусты, огурца, томатов и зелени, заправленным оставшимся маслом.'
+      ]
+    },
+    {
+      id: 'd24',
+      title: 'Облегченная домашняя лазанья с индейкой, томатами, легким сыром и салатом',
+      category: 'dinner',
+      emoji: '🍝',
+      gradient: ['#FCA5A5', '#B45309'],
+      timeMin: 40,
+      servings: 1,
+      calories: 365,
+      protein: 35.5,
+      fat: 7,
+      carbs: 38,
+      fiber: 7,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Вкусная домашняя лазанья на тонком цельнозерновом лаваше с нежным фаршем из индейки, томатным соусом, йогуртом и легким сыром.',
+      tags: ['russian', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Филе индейки', amount: 90, unit: 'г', aisle: 'meat' },
+        { name: 'Лаваш цельнозерновой', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Сыр легкий', amount: 20, unit: 'г', aisle: 'dairy' },
+        { name: 'Томаты в собственном соку', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Кабачок', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 50, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Йогурт греческий', amount: 30, unit: 'г', aisle: 'dairy' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Измельчите филе индейки в фарш, припустите на сковороде с тертой морковью, нарезанным кабачком и томатами в собственном соку 8–10 минут.',
+        'Выложите в форму слоями листы цельнозернового лаваша, овощной фарш и немного греческого йогурта (вместо бешамеля); сверху посыпьте легким сыром.',
+        'Запекайте при 185 °C около 20 минут. Подавайте со свежим салатом из огурца, листьев салата и зелени.'
+      ]
+    },
+    {
+      id: 'd25',
+      title: 'Облегченный ПП-оливье с куриным филе, яйцом, йогуртом и свежими овощами',
+      category: 'dinner',
+      emoji: '🥗',
+      gradient: ['#BBF7D0', '#15803D'],
+      timeMin: 25,
+      servings: 1,
+      calories: 350,
+      protein: 36,
+      fat: 8.5,
+      carbs: 32,
+      fiber: 8,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Любимый вкус оливье без майонеза и колбасы: нежная куриная грудка, отварная стручковая фасоль, яйцо, свежий и соленый огурец с греческим йогуртом.',
+      tags: ['russian', 'high-protein', 'high-fiber'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 85, unit: 'г', aisle: 'meat' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Картофель', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 65, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец соленый', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Стручковая фасоль', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Йогурт греческий', amount: 45, unit: 'г', aisle: 'dairy' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и черный перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите куриное филе, картофель, морковь, яйцо и стручковую фасоль до готовности, остудите.',
+        'Нарежьте все ингредиенты (включая свежий и соленый огурец) аккуратным мелким кубиком, добавьте зелень.',
+        'Заправьте греческим йогуртом, черным перцем и щепоткой соли. Подавайте со свежими томатами.'
       ]
     },
 
@@ -8884,6 +9288,8 @@ html[data-theme="dark"] body {
       ? lockedContext.prevPlan.days
       : null;
     var lockedMap = (lockedContext && lockedContext.lockedMeals) || null;
+    var memHistory = lockedContext && lockedContext.mealHistory ? lockedContext.mealHistory : null;
+    var memStatus = memHistory ? getMonthlyBalanceStatus(memHistory, new Date()) : null;
 
     var categoryPools = {};
     var relaxedCategories = [];
@@ -9139,6 +9545,31 @@ html[data-theme="dark"] body {
 
       var insights = computeWeekNutritionInsights(tempPlan, recipeMap);
       fitness += insights.rainbow.count * 2;
+
+      if (memStatus) {
+        var usedIds = {};
+        var richCount = 0;
+        var richSet = { d20: 1, d24: 1, d25: 1, l25: 1, b30: 1 };
+        candidateDays.forEach(function (cd) {
+          var cm = cd.meals || {};
+          ['breakfast', 'lunch', 'dinner'].forEach(function (sl) {
+            var rid = cm[sl];
+            if (!rid || usedIds[rid]) return;
+            usedIds[rid] = true;
+            var w = memStatus.recentRecipeWeights[rid] || 0;
+            if (w > 0) fitness -= w * 18;
+            if (richSet[rid]) richCount += 1;
+          });
+        });
+        if (memStatus.needsLighterBalance) {
+          if (weekStats.fishMeals >= 2) fitness += 10;
+          if (weekStats.soupDays >= 3) fitness += 8;
+          fitness -= richCount * 10;
+        }
+        if (memStatus.recentRedMeatOffPlan && weekStats.proteinCounts.meat > 0) {
+          fitness -= 10;
+        }
+      }
 
       if (fitness > bestFitness) {
         bestFitness = fitness;
@@ -10204,12 +10635,244 @@ html[data-theme="dark"] body {
     return { cookItems: cookItems, thawNotes: thawNotes };
   }
 
+  var MONTHLY_TREAT_PRESETS = [
+    { id: 'treat_echpochmak', label: 'Эчпочмаки', emoji: '🥟', level: 'monthly', isRedMeat: true, matchIds: [] },
+    { id: 'treat_belesh', label: 'Бэлэш', emoji: '🥧', level: 'monthly', isRedMeat: true, matchIds: [] },
+    { id: 'treat_pea_smoked', label: 'Гороховый суп с копченостями', emoji: '🍲', level: 'monthly', isRedMeat: true, matchIds: ['l11', 'l19'] },
+    { id: 'treat_sprats', label: 'Шпроты (бутерброды)', emoji: '🐟', level: 'monthly', isRedMeat: false, matchIds: [] },
+    { id: 'treat_olivier', label: 'Салат Оливье', emoji: '🥗', level: 'semi_monthly', isRedMeat: false, matchIds: ['d25'] },
+    { id: 'treat_crab', label: 'Крабовый салат', emoji: '🦀', level: 'semi_monthly', isRedMeat: false, matchIds: [] },
+    { id: 'treat_camembert', label: 'Сыр Камамбер', emoji: '🧀', level: 'semi_monthly', isRedMeat: false, matchIds: [] },
+    { id: 'treat_roti', label: 'Лепешка роти', emoji: '🫓', level: 'semi_monthly', isRedMeat: false, matchIds: [] },
+    { id: 'treat_lasagna', label: 'Лазанья', emoji: '🍝', level: 'semi_monthly', isRedMeat: false, matchIds: ['d24'] },
+    { id: 'treat_pancakes', label: 'Блины', emoji: '🥞', level: 'regular', isRedMeat: false, matchIds: ['b30'] },
+    { id: 'treat_kharcho', label: 'Харчо', emoji: '🍲', level: 'regular', isRedMeat: true, matchIds: ['l27'] },
+    { id: 'treat_lagman', label: 'Лагман', emoji: '🍜', level: 'regular', isRedMeat: true, matchIds: ['l28'] },
+    { id: 'treat_potato_soup', label: 'Картофельный суп', emoji: '🍲', level: 'regular', isRedMeat: false, matchIds: ['l26'] },
+    { id: 'treat_baked_potato', label: 'Запеченная картошка', emoji: '🥔', level: 'regular', isRedMeat: false, matchIds: ['d23'] }
+  ];
+
+  function formatDateYmd(dateObj) {
+    var d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+    var mm = d.getMonth() + 1;
+    var dd = d.getDate();
+    return d.getFullYear() + '-' + (mm < 10 ? '0' + mm : mm) + '-' + (dd < 10 ? '0' + dd : dd);
+  }
+
+  function shiftMonthKey(monthKey, deltaMonths) {
+    var m = /^(\d{4})-(\d{2})$/.exec(String(monthKey || ''));
+    if (!m) return monthKey;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1 + deltaMonths, 1);
+    return getMonthKey(d);
+  }
+
+  function normalizeMealHistory(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    var recentWeeks = Array.isArray(src.recentWeeks)
+      ? src.recentWeeks
+          .filter(function (w) { return w && Array.isArray(w.recipeIds) && w.recipeIds.length > 0; })
+          .map(function (w) {
+            var seen = {};
+            var ids = w.recipeIds
+              .map(function (x) { return String(x || '').trim(); })
+              .filter(function (x) { if (!x || seen[x]) return false; seen[x] = true; return true; });
+            return { savedAt: String(w.savedAt || ''), recipeIds: ids };
+          })
+          .slice(0, 3)
+      : [];
+    var offPlanLogs = Array.isArray(src.offPlanLogs)
+      ? src.offPlanLogs
+          .filter(function (e) { return e && typeof e === 'object' && e.title; })
+          .map(function (e) {
+            var lvl = e.level === 'monthly' || e.level === 'semi_monthly' ? e.level : 'regular';
+            return {
+              id: String(e.id || ('off_' + (e.month || '') + '_' + (e.dayIdx || 0) + '_' + (e.slot || 'extra'))),
+              month: /^\d{4}-\d{2}$/.test(String(e.month || '')) ? String(e.month) : getMonthKey(),
+              date: String(e.date || formatDateYmd()),
+              dayIdx: Math.max(0, Math.min(6, Math.round(Number(e.dayIdx) || 0))),
+              slot: String(e.slot || 'extra'),
+              title: String(e.title).trim(),
+              presetId: String(e.presetId || ''),
+              emoji: String(e.emoji || '🍳'),
+              level: lvl,
+              isHeavy: lvl !== 'regular',
+              isRedMeat: !!e.isRedMeat,
+              matchedRecipeIds: Array.isArray(e.matchedRecipeIds) ? e.matchedRecipeIds.slice() : []
+            };
+          })
+          .slice(0, 40)
+      : [];
+    return { recentWeeks: recentWeeks, offPlanLogs: offPlanLogs };
+  }
+
+  function classifyOffPlanDish(title, presetId) {
+    if (presetId) {
+      for (var i = 0; i < MONTHLY_TREAT_PRESETS.length; i++) {
+        var pr = MONTHLY_TREAT_PRESETS[i];
+        if (pr.id === presetId) {
+          return {
+            presetId: pr.id,
+            emoji: pr.emoji,
+            level: pr.level,
+            isHeavy: pr.level !== 'regular',
+            isRedMeat: !!pr.isRedMeat,
+            matchedRecipeIds: pr.matchIds.slice()
+          };
+        }
+      }
+    }
+    var s = String(title || '').toLowerCase().replace(/ё/g, 'е');
+    var rules = [
+      { re: /эчпочмак/, id: 'treat_echpochmak' },
+      { re: /бэлэш|беляш|балеш/, id: 'treat_belesh' },
+      { re: /копчен|горохов.*суп/, id: 'treat_pea_smoked' },
+      { re: /шпрот/, id: 'treat_sprats' },
+      { re: /оливье/, id: 'treat_olivier' },
+      { re: /крабов/, id: 'treat_crab' },
+      { re: /камамбер|бри\b/, id: 'treat_camembert' },
+      { re: /роти/, id: 'treat_roti' },
+      { re: /лазань/, id: 'treat_lasagna' },
+      { re: /блин/, id: 'treat_pancakes' },
+      { re: /харчо/, id: 'treat_kharcho' },
+      { re: /лагман/, id: 'treat_lagman' },
+      { re: /картофельн.*суп/, id: 'treat_potato_soup' },
+      { re: /запечен.*картош|картошк/, id: 'treat_baked_potato' }
+    ];
+    for (var r = 0; r < rules.length; r++) {
+      if (rules[r].re.test(s)) {
+        return classifyOffPlanDish(title, rules[r].id);
+      }
+    }
+    if (/пицц|бургер|шаурм|торт|бешбармак|бешпармак|казы|чебурек|хот-дог/.test(s)) {
+      return { presetId: '', emoji: '🎉', level: 'monthly', isHeavy: true, isRedMeat: /бешбармак|бешпармак|казы|бургер/.test(s), matchedRecipeIds: [] };
+    }
+    return { presetId: '', emoji: '🍳', level: 'regular', isHeavy: false, isRedMeat: false, matchedRecipeIds: [] };
+  }
+
+  function recordPlanToHistory(history, plan, dateObj) {
+    var norm = normalizeMealHistory(history);
+    if (!plan || !Array.isArray(plan.days)) return norm;
+    var seen = {};
+    var ids = [];
+    plan.days.forEach(function (d) {
+      var m = (d && d.meals) || {};
+      ['breakfast', 'lunch', 'dinner'].forEach(function (sl) {
+        var rid = m[sl];
+        if (rid && !seen[rid]) {
+          seen[rid] = true;
+          ids.push(rid);
+        }
+      });
+    });
+    if (ids.length === 0) return norm;
+    var sortedNew = ids.slice().sort().join(',');
+    var firstOld = norm.recentWeeks[0] ? norm.recentWeeks[0].recipeIds.slice().sort().join(',') : '';
+    if (sortedNew === firstOld) return norm;
+    var nextWeeks = [{ savedAt: formatDateYmd(dateObj), recipeIds: ids }].concat(norm.recentWeeks).slice(0, 3);
+    return { recentWeeks: nextWeeks, offPlanLogs: norm.offPlanLogs };
+  }
+
+  function addOffPlanLog(history, entry, dateObj) {
+    var norm = normalizeMealHistory(history);
+    var e = entry || {};
+    var title = String(e.title || '').trim();
+    if (!title) return norm;
+    var now = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+    var month = /^\d{4}-\d{2}$/.test(String(e.month || '')) ? String(e.month) : getMonthKey(now);
+    var dateStr = String(e.date || formatDateYmd(now)).trim();
+    var dayIdx = Math.max(0, Math.min(6, Math.round(Number(e.dayIdx) || 0)));
+    var slot = String(e.slot || 'lunch_dinner');
+    var cls = classifyOffPlanDish(title, e.presetId);
+    var newEntry = {
+      id: 'off_' + month + '_' + dayIdx + '_' + slot + '_' + Date.now(),
+      month: month,
+      date: dateStr,
+      dayIdx: dayIdx,
+      slot: slot,
+      title: title,
+      presetId: cls.presetId,
+      emoji: cls.emoji,
+      level: cls.level,
+      isHeavy: cls.isHeavy,
+      isRedMeat: cls.isRedMeat,
+      matchedRecipeIds: cls.matchedRecipeIds
+    };
+    var filtered = norm.offPlanLogs.filter(function (item) {
+      return !(item.date === dateStr && item.dayIdx === dayIdx && item.slot === slot);
+    });
+    return { recentWeeks: norm.recentWeeks, offPlanLogs: [newEntry].concat(filtered).slice(0, 40) };
+  }
+
+  function removeOffPlanLog(history, logId) {
+    var norm = normalizeMealHistory(history);
+    return {
+      recentWeeks: norm.recentWeeks,
+      offPlanLogs: norm.offPlanLogs.filter(function (e) { return e.id !== logId; })
+    };
+  }
+
+  function getMonthlyBalanceStatus(history, currentDate) {
+    var norm = normalizeMealHistory(history);
+    var now = currentDate instanceof Date && !isNaN(currentDate.getTime()) ? currentDate : new Date();
+    var monthKey = getMonthKey(now);
+    var prevMonthKey = shiftMonthKey(monthKey, -1);
+    var recentRecipeWeights = {};
+    var weekWeights = [3, 2, 1];
+    norm.recentWeeks.forEach(function (w, idx) {
+      var wt = weekWeights[idx] || 1;
+      w.recipeIds.forEach(function (rid) {
+        if (!recentRecipeWeights[rid] || wt > recentRecipeWeights[rid]) {
+          recentRecipeWeights[rid] = wt;
+        }
+      });
+    });
+    var monthLogs = [];
+    var heavyLogs = [];
+    var recentRedMeatOffPlan = false;
+    var sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
+    var cutoffStr = formatDateYmd(sevenDaysAgo);
+    norm.offPlanLogs.forEach(function (item) {
+      if (item.month === monthKey || item.month === prevMonthKey) {
+        (item.matchedRecipeIds || []).forEach(function (rid) {
+          recentRecipeWeights[rid] = Math.max(recentRecipeWeights[rid] || 0, 3);
+        });
+      }
+      if (item.month === monthKey) {
+        monthLogs.push(item);
+        if (item.isHeavy) heavyLogs.push(item);
+        if (item.isRedMeat && item.date >= cutoffStr) recentRedMeatOffPlan = true;
+      }
+    });
+    var heavyCount = heavyLogs.length;
+    var monthlyLimit = 4;
+    var needsLighterBalance = heavyCount >= 2;
+    var summaryText = heavyCount === 0
+      ? 'В ' + getMonthLabelRu(monthKey) + ' плотных блюд вне плана еще не было (ориентир: до ' + monthlyLimit + ' в месяц).'
+      : needsLighterBalance
+        ? 'В ' + getMonthLabelRu(monthKey) + ' отмечено плотных блюд: ' + heavyCount + '/' + monthlyLimit + ' — при следующей генерации добавим больше рыбы, супов и овощей.'
+        : 'В ' + getMonthLabelRu(monthKey) + ' отмечено плотных блюд: ' + heavyCount + '/' + monthlyLimit + ' — отличный баланс на месяц!';
+    return {
+      monthKey: monthKey,
+      monthLabel: getMonthLabelRu(monthKey),
+      weeksTracked: norm.recentWeeks.length,
+      monthLogs: monthLogs,
+      heavyLogs: heavyLogs,
+      heavyCount: heavyCount,
+      monthlyLimit: monthlyLimit,
+      needsLighterBalance: needsLighterBalance,
+      recentRedMeatOffPlan: recentRedMeatOffPlan,
+      recentRecipeWeights: recentRecipeWeights,
+      summaryText: summaryText
+    };
+  }
+
   var Planner = {
     ACTIVITY_LEVELS: ACTIVITY_LEVELS,
     DEFAULT_PEOPLE: DEFAULT_PEOPLE,
     DEFAULT_PREFS: DEFAULT_PREFS,
     SEASONS: SEASONS,
     CAFE_CUISINES: CAFE_CUISINES,
+    MONTHLY_TREAT_PRESETS: MONTHLY_TREAT_PRESETS,
     getMonthKey: getMonthKey,
     getMonthLabelRu: getMonthLabelRu,
     getCafeCuisineById: getCafeCuisineById,
@@ -10218,6 +10881,12 @@ html[data-theme="dark"] body {
     upsertMonthlyCafeEntry: upsertMonthlyCafeEntry,
     removeMonthlyCafeEntry: removeMonthlyCafeEntry,
     getMonthlyCafeRecommendation: getMonthlyCafeRecommendation,
+    normalizeMealHistory: normalizeMealHistory,
+    classifyOffPlanDish: classifyOffPlanDish,
+    recordPlanToHistory: recordPlanToHistory,
+    addOffPlanLog: addOffPlanLog,
+    removeOffPlanLog: removeOffPlanLog,
+    getMonthlyBalanceStatus: getMonthlyBalanceStatus,
     buildCookAndThawSchedule: buildCookAndThawSchedule,
     getActiveSeason: getActiveSeason,
     getGoalProfile: getGoalProfile,
@@ -11678,10 +12347,10 @@ html[data-theme="dark"] body {
   var Planner = PPApp.Planner;
   var RecipeGenerator = PPApp.RecipeGenerator;
 
-  var APP_VERSION = 'v40';
+  var APP_VERSION = 'v41';
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v22',
+    plan: 'pp_plan_v23',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -11692,6 +12361,7 @@ html[data-theme="dark"] body {
     waterLog: 'pp_water_v1',
     homeStaples: 'pp_home_staples_v1',
     cafeHistory: 'pp_cafe_history_v1',
+    mealHistory: 'pp_meal_history_v1',
     weightLog: 'pp_weight_log_v1',
     theme: 'pp_theme_v1'
   };
@@ -11750,6 +12420,9 @@ html[data-theme="dark"] body {
     cafeHistory: Planner.normalizeCafeHistory(loadJson(STORAGE_KEYS.cafeHistory, [])),
     cafeDayOverride: null,
     cafeDraftCuisine: '',
+    mealHistory: Planner.normalizeMealHistory(loadJson(STORAGE_KEYS.mealHistory, null)),
+    offPlanFormOpen: false,
+    offPlanDraftPreset: '',
     weightLog: (function () {
       var saved = loadJson(STORAGE_KEYS.weightLog, null);
       return saved && typeof saved === 'object' ? saved : {};
@@ -12543,6 +13216,8 @@ html[data-theme="dark"] body {
       }
     }
 
+    html += renderOffPlanSection(state.selectedDayIdx);
+
     container.innerHTML = html;
     renderWaterTracker();
     renderPlanShopping();
@@ -12717,6 +13392,63 @@ html[data-theme="dark"] body {
     return html;
   }
 
+  function renderOffPlanSection(dayIdx) {
+    var mem = Planner.getMonthlyBalanceStatus(state.mealHistory, new Date());
+    var dayLogs = mem.monthLogs.filter(function (e) { return e.dayIdx === dayIdx; });
+    var levelLabels = { monthly: '1 раз в мес.', semi_monthly: '1–2 раза в мес.', regular: 'вне плана' };
+
+    var html = '<div class="offplan-box">';
+    if (dayLogs.length > 0) {
+      html += '<div class="offplan-logs">';
+      dayLogs.forEach(function (item) {
+        var slotTxt = item.slot === 'breakfast' ? 'завтрак' : (item.slot === 'extra' ? 'дополнительно' : 'обед+ужин');
+        html +=
+          '<div class="offplan-log-row">' +
+            '<span class="offplan-log-row__text">' +
+              escapeHtml(item.emoji + ' ' + item.title) +
+              ' <small>(' + slotTxt + ')</small> ' +
+              '<span class="offplan-level-badge offplan-level-badge--' + escapeHtml(item.level) + '">' + (levelLabels[item.level] || 'вне плана') + '</span>' +
+            '</span>' +
+            '<button type="button" class="cafe-history__del" data-offplan-del="' + escapeHtml(item.id) + '" aria-label="Удалить запись">✕</button>' +
+          '</div>';
+      });
+      html += '</div>';
+    }
+
+    html +=
+      '<button type="button" class="offplan-toggle-btn" data-offplan-toggle="1">' +
+        '<span>🍳 Приготовили не по плану?</span>' +
+        '<span>' + (state.offPlanFormOpen ? 'Свернуть ▲' : 'Отметить ▼') + '</span>' +
+      '</button>';
+
+    if (state.offPlanFormOpen) {
+      html += '<div class="offplan-form">';
+      html += '<div class="offplan-presets">';
+      Planner.MONTHLY_TREAT_PRESETS.forEach(function (p) {
+        var active = state.offPlanDraftPreset === p.id ? ' offplan-chip--active' : '';
+        html +=
+          '<button type="button" class="offplan-chip' + active + '" data-offplan-preset="' + escapeHtml(p.id) + '">' +
+            escapeHtml(p.emoji + ' ' + p.label) +
+          '</button>';
+      });
+      html += '</div>';
+      html +=
+        '<div class="offplan-input-row">' +
+          '<input type="text" id="offplan-title-input" class="text-input" placeholder="Например: эчпочмаки, бэлэш, харчо, крабовый..." />' +
+          '<select id="offplan-slot-select" class="text-input offplan-slot-sel">' +
+            '<option value="lunch_dinner">Вместо обеда и ужина</option>' +
+            '<option value="breakfast">Вместо завтрака</option>' +
+            '<option value="extra">Дополнительно</option>' +
+          '</select>' +
+          '<button type="button" class="btn btn--primary btn--sm" data-offplan-save="1">Сохранить</button>' +
+        '</div>';
+      html += '<div class="offplan-hint">🧠 ' + escapeHtml(mem.summaryText) + '</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
   function renderDayPills(recipeMap) {
     var pillsEl = document.getElementById('day-pills');
     var todayIdx = getTodayDayIdx();
@@ -12819,6 +13551,7 @@ html[data-theme="dark"] body {
           }).join('');
           var weekCafeCtx = getActiveCafeContext();
           var weekCafeInfo = weekCafeCtx.info;
+          var weekMem = Planner.getMonthlyBalanceStatus(state.mealHistory, new Date());
           var weekCafeChip = weekCafeInfo.isCompletedThisMonth && weekCafeInfo.currentEntry
             ? '<span class="variety-chip variety-chip--ok">🎉 Кафе (' + escapeHtml(weekCafeInfo.monthLabel) + '): ' + escapeHtml(weekCafeInfo.currentEntry.cuisineLabel) + '</span>'
             : '<span class="variety-chip">🍽️ Кафе месяца: ' + escapeHtml(weekCafeInfo.recommendedCuisine.emoji + ' ' + weekCafeInfo.recommendedCuisine.label) + '</span>';
@@ -12828,6 +13561,8 @@ html[data-theme="dark"] body {
               '<span class="variety-chip' + (mn.ironDays >= 4 ? ' variety-chip--ok' : '') + '">🩸 Железо: ' + mn.ironDays + '/7 дн.</span>' +
               '<span class="variety-chip' + (mn.calciumDays >= 5 ? ' variety-chip--ok' : '') + '">🦴 Кальций: ' + mn.calciumDays + '/7 дн.</span>' +
               '<span class="variety-chip' + (mn.potassiumDays >= 6 ? ' variety-chip--ok' : '') + '">⚡ Калий: ' + mn.potassiumDays + '/7 дн.</span>' +
+              '<span class="variety-chip variety-chip--ok">🔄 Ротация: память ' + Math.max(1, weekMem.weeksTracked) + '–3 нед.</span>' +
+              '<span class="variety-chip' + (weekMem.heavyCount <= weekMem.monthlyLimit ? ' variety-chip--ok' : '') + '">📊 Плотных в ' + escapeHtml(weekMem.monthLabel) + ': ' + weekMem.heavyCount + '/' + weekMem.monthlyLimit + '</span>' +
               weekCafeChip +
             '</div>'
           );
@@ -13331,18 +14066,34 @@ html[data-theme="dark"] body {
 
   function getActiveCafeSkipSlots(scope) {
     if (!scope || scope.multiplier !== 1) return null;
-    var cafeCtx = getActiveCafeContext();
-    if (!cafeCtx.info.isCompletedThisMonth || !cafeCtx.info.currentEntry) return null;
-    var ce = cafeCtx.info.currentEntry;
-    if (Array.isArray(scope.dayIndices) && scope.dayIndices.indexOf(ce.dayIdx) === -1) return null;
     var skip = {};
-    if (ce.slot === 'lunch_dinner') {
-      skip[ce.dayIdx + ':lunch'] = true;
-      skip[ce.dayIdx + ':dinner'] = true;
-    } else {
-      skip[ce.dayIdx + ':' + (ce.slot || 'dinner')] = true;
+    var hasAny = false;
+    var cafeCtx = getActiveCafeContext();
+    if (cafeCtx.info.isCompletedThisMonth && cafeCtx.info.currentEntry) {
+      var ce = cafeCtx.info.currentEntry;
+      if (!Array.isArray(scope.dayIndices) || scope.dayIndices.indexOf(ce.dayIdx) !== -1) {
+        if (ce.slot === 'lunch_dinner') {
+          skip[ce.dayIdx + ':lunch'] = true;
+          skip[ce.dayIdx + ':dinner'] = true;
+        } else {
+          skip[ce.dayIdx + ':' + (ce.slot || 'dinner')] = true;
+        }
+        hasAny = true;
+      }
     }
-    return skip;
+    var mem = Planner.getMonthlyBalanceStatus(state.mealHistory, new Date());
+    mem.monthLogs.forEach(function (ol) {
+      if (!ol || ol.slot === 'extra') return;
+      if (Array.isArray(scope.dayIndices) && scope.dayIndices.indexOf(ol.dayIdx) === -1) return;
+      if (ol.slot === 'lunch_dinner') {
+        skip[ol.dayIdx + ':lunch'] = true;
+        skip[ol.dayIdx + ':dinner'] = true;
+      } else {
+        skip[ol.dayIdx + ':' + ol.slot] = true;
+      }
+      hasAny = true;
+    });
+    return hasAny ? skip : null;
   }
 
   function getCurrentShoppingGroups() {
@@ -13861,9 +14612,14 @@ html[data-theme="dark"] body {
       state.prefs = Planner.normalizePrefs(newPrefs);
       saveJson(STORAGE_KEYS.prefs, state.prefs);
     }
+    if (state.plan && Array.isArray(state.plan.days)) {
+      state.mealHistory = Planner.recordPlanToHistory(state.mealHistory, state.plan);
+      saveJson(STORAGE_KEYS.mealHistory, state.mealHistory);
+    }
     state.plan = Planner.generateWeeklyPlan(getAllRecipes(), state.prefs, {
       prevPlan: state.plan,
-      lockedMeals: state.lockedMeals
+      lockedMeals: state.lockedMeals,
+      mealHistory: state.mealHistory
     });
     saveJson(STORAGE_KEYS.plan, state.plan);
     state.shoppingChecked = {};
@@ -14486,6 +15242,67 @@ html[data-theme="dark"] body {
       if (e.target.closest('.cafe-outing-box')) {
         return;
       }
+      var offToggleBtn = e.target.closest('[data-offplan-toggle]');
+      if (offToggleBtn) {
+        state.offPlanFormOpen = !state.offPlanFormOpen;
+        renderPlan();
+        if (state.offPlanFormOpen) {
+          var opIn = document.getElementById('offplan-title-input');
+          if (opIn) opIn.focus();
+        }
+        return;
+      }
+      var offPresetBtn = e.target.closest('[data-offplan-preset]');
+      if (offPresetBtn) {
+        var pid = offPresetBtn.getAttribute('data-offplan-preset');
+        state.offPlanDraftPreset = pid;
+        var found = Planner.MONTHLY_TREAT_PRESETS.find(function (x) { return x.id === pid; });
+        document.querySelectorAll('.offplan-chip').forEach(function (ch) {
+          ch.classList.toggle('offplan-chip--active', ch.getAttribute('data-offplan-preset') === pid);
+        });
+        var titleEl = document.getElementById('offplan-title-input');
+        if (titleEl && found) {
+          titleEl.value = found.label;
+          titleEl.focus();
+        }
+        return;
+      }
+      var offSaveBtn = e.target.closest('[data-offplan-save]');
+      if (offSaveBtn) {
+        var opTitleEl = document.getElementById('offplan-title-input');
+        var opSlotEl = document.getElementById('offplan-slot-select');
+        var opTitle = opTitleEl ? opTitleEl.value.trim() : '';
+        if (!opTitle) {
+          showToast('Напишите название блюда или выберите из списка');
+          return;
+        }
+        var opSlot = opSlotEl ? opSlotEl.value : 'lunch_dinner';
+        state.mealHistory = Planner.addOffPlanLog(state.mealHistory, {
+          dayIdx: state.selectedDayIdx,
+          slot: opSlot,
+          title: opTitle,
+          presetId: state.offPlanDraftPreset
+        });
+        saveJson(STORAGE_KEYS.mealHistory, state.mealHistory);
+        state.offPlanFormOpen = false;
+        state.offPlanDraftPreset = '';
+        renderPlan();
+        if (state.tab === 'shopping') renderShopping();
+        showToast('Запомнили! Учтем при следующей генерации и в балансе месяца 🍳');
+        return;
+      }
+      var offDelBtn = e.target.closest('[data-offplan-del]');
+      if (offDelBtn) {
+        state.mealHistory = Planner.removeOffPlanLog(state.mealHistory, offDelBtn.getAttribute('data-offplan-del'));
+        saveJson(STORAGE_KEYS.mealHistory, state.mealHistory);
+        renderPlan();
+        if (state.tab === 'shopping') renderShopping();
+        showToast('Запись удалена');
+        return;
+      }
+      if (e.target.closest('.offplan-box')) {
+        return;
+      }
       var openSwapDayBtn = e.target.closest('[data-open-swap-day]');
       if (openSwapDayBtn) {
         openSwapDayModal(Number(openSwapDayBtn.getAttribute('data-open-swap-day')));
@@ -14636,6 +15453,10 @@ html[data-theme="dark"] body {
         e.preventDefault();
         var saveBtn = document.querySelector('[data-cafe-save]');
         if (saveBtn) saveBtn.click();
+      } else if (e.key === 'Enter' && e.target && e.target.id === 'offplan-title-input') {
+        e.preventDefault();
+        var opSave = document.querySelector('[data-offplan-save]');
+        if (opSave) opSave.click();
       }
     });
 
@@ -15097,6 +15918,7 @@ html[data-theme="dark"] body {
       state.eatenMeals = {};
       state.waterLog = {};
       state.cafeHistory = [];
+      state.mealHistory = Planner.normalizeMealHistory(null);
       state.weightLog = {};
       state.homeStaples = Object.assign({}, DEFAULT_HOME_STAPLES);
       state.theme = 'auto';
@@ -15454,6 +16276,7 @@ html[data-theme="dark"] body {
         homeStaples: state.homeStaples,
         shoppingManual: state.shoppingManual,
         cafeHistory: state.cafeHistory,
+        mealHistory: state.mealHistory,
         weightLog: state.weightLog,
         theme: state.theme
       };
@@ -15515,6 +16338,10 @@ html[data-theme="dark"] body {
           if (Array.isArray(data.cafeHistory)) {
             state.cafeHistory = Planner.normalizeCafeHistory(data.cafeHistory);
             saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
+          }
+          if (data.mealHistory && typeof data.mealHistory === 'object') {
+            state.mealHistory = Planner.normalizeMealHistory(data.mealHistory);
+            saveJson(STORAGE_KEYS.mealHistory, state.mealHistory);
           }
           if (data.weightLog && typeof data.weightLog === 'object') {
             state.weightLog = data.weightLog;

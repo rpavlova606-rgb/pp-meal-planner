@@ -3656,3 +3656,145 @@ html[data-theme="dark"] body {
   background: #332712;
   color: #fcd34d;
 }
+
+/* ==================== v41: OFF-PLAN MEALS & MONTHLY BALANCE ==================== */
+.offplan-box {
+  margin-top: 8px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.offplan-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.offplan-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.offplan-log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.offplan-level-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.offplan-level-badge--monthly {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.offplan-level-badge--semi_monthly {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.offplan-level-badge--regular {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.offplan-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.offplan-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.offplan-chip {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.offplan-chip--active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.offplan-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.offplan-input-row .text-input {
+  flex: 1 1 160px;
+  min-width: 0;
+  padding: 7px 10px;
+  font-size: 12.5px;
+}
+
+.offplan-slot-sel {
+  flex: 1 1 130px;
+}
+
+.offplan-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+[data-theme="dark"] .offplan-log-row {
+  background: #1a2420;
+}
+
+[data-theme="dark"] .offplan-level-badge--monthly {
+  background: #3b1919;
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .offplan-level-badge--semi_monthly {
+  background: #332712;
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .offplan-level-badge--regular {
+  background: #142e22;
+  color: #86efac;
+}

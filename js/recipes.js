@@ -1059,6 +1059,41 @@
         'Намажьте цельнозерновой хлеб творожным кремом, выложите ломтики яйца и подавайте со свежими огурцом и томатами.'
       ]
     },
+    {
+      id: 'b30',
+      title: 'Тонкие овсяные ПП-блины с творогом, ягодами и корицей',
+      category: 'breakfast',
+      emoji: '🥞',
+      gradient: ['#FDE68A', '#D97706'],
+      timeMin: 18,
+      servings: 1,
+      calories: 400,
+      protein: 28,
+      fat: 16.5,
+      carbs: 33,
+      fiber: 5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Нежные домашние блинчики из измельченной овсянки без белой муки и сахара, с творожной начинкой и свежими ягодами.',
+      tags: ['russian', 'vegetarian', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Овсяные хлопья', amount: 35, unit: 'г', aisle: 'grains' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Молоко', amount: 90, unit: 'мл', aisle: 'dairy' },
+        { name: 'Творог 5%', amount: 80, unit: 'г', aisle: 'dairy' },
+        { name: 'Ягоды', amount: 70, unit: 'г', aisle: 'fruits' },
+        { name: 'Оливковое масло', amount: 3, unit: 'мл', aisle: 'pantry' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' },
+        { name: 'Соль', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Измельчите овсяные хлопья в блендере в муку, смешайте с яйцом, молоком, щепоткой соли и корицей до жидкого однородного теста.',
+        'Смажьте антипригарную сковороду каплей оливкового масла и испеките 2–3 тонких блина по 1–1,5 минуты с каждой стороны.',
+        'Заверните в теплые блинчики творог 5% и свежие ягоды, при желании слегка присыпьте корицей.'
+      ]
+    },
 
     // ==================== ОБЕДЫ (24) ====================
     {
@@ -1970,6 +2005,120 @@
         'Добавьте нарезанный кабачок и стручковую фасоль еще на 10 минут. Подавайте с отварным бурым рисом и свежей зеленью.'
       ]
     },
+    {
+      id: 'l26',
+      title: 'Домашний картофельный суп с куриным филе, зеленью и свежим салатом',
+      category: 'lunch',
+      emoji: '🍲',
+      gradient: ['#FEF08A', '#16A34A'],
+      timeMin: 30,
+      servings: 1,
+      calories: 390,
+      protein: 29.5,
+      fat: 9.5,
+      carbs: 47,
+      fiber: 10,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Легкий и сытный домашний картофельный суп на курином бульоне — картофель закрывает углеводную четверть тарелки, а свежий салат добавляет хруста и клетчатки.',
+      tags: ['russian', 'soup', 'high-protein', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 90, unit: 'г', aisle: 'meat' },
+        { name: 'Картофель', amount: 120, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 65, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Хлеб цельнозерновой', amount: 25, unit: 'г', aisle: 'grains' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и лавровый лист', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите нарезанное кубиками куриное филе в 350 мл воды с лавровым листом 10 минут, снимите пену.',
+        'Добавьте картофель, морковь, лук и болгарский перец, варите 15–18 минут до мягкости овощей, посолите и посыпьте зеленью.',
+        'Нарежьте огурец и томаты, заправьте оливковым маслом и подавайте суп со свежим салатом и кусочком цельнозернового хлеба.'
+      ]
+    },
+    {
+      id: 'l27',
+      title: 'Домашний суп харчо с постной говядиной, бурым рисом, томатами и зеленью',
+      category: 'lunch',
+      emoji: '🍲',
+      gradient: ['#FCA5A5', '#DC2626'],
+      timeMin: 45,
+      servings: 1,
+      calories: 420,
+      protein: 27.5,
+      fat: 12.5,
+      carbs: 49,
+      fiber: 8,
+      proteinType: 'meat',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Ароматный сбалансированный харчо на постной говядине с бурым рисом, томатами, чесноком и легкой нотой грецких орехов.',
+      tags: ['russian', 'soup', 'high-protein', 'complex-carbs', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Говядина нежирная', amount: 85, unit: 'г', aisle: 'meat' },
+        { name: 'Бурый рис', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Томаты в собственном соку', amount: 120, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 45, unit: 'г', aisle: 'produce' },
+        { name: 'Перец болгарский', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Томатная паста', amount: 15, unit: 'г', aisle: 'pantry' },
+        { name: 'Грецкие орехи или миндаль', amount: 8, unit: 'г', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте нежирную говядину небольшими кусочками и отварите в 400 мл воды 20–25 минут до полуготовности.',
+        'Добавьте промытый бурый рис, нарезанный лук, морковь, болгарский перец, томаты в собственном соку и томатную пасту.',
+        'Варите на тихом огне 15–18 минут. В конце добавьте измельченный чеснок, рубленые орехи, специи и свежую зелень.'
+      ]
+    },
+    {
+      id: 'l28',
+      title: 'Домашний лагман с постной говядиной, цельнозерновой лапшой и овощами',
+      category: 'lunch',
+      emoji: '🍜',
+      gradient: ['#FDBA74', '#C2410C'],
+      timeMin: 40,
+      servings: 1,
+      calories: 415,
+      protein: 28.5,
+      fat: 13,
+      carbs: 44,
+      fiber: 11,
+      proteinType: 'meat',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Насыщенный овощной лагман с постной говядиной, стручковой фасолью и цельнозерновой лапшой без лишнего жира.',
+      tags: ['tatar', 'soup', 'high-protein', 'complex-carbs', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Говядина нежирная', amount: 85, unit: 'г', aisle: 'meat' },
+        { name: 'Паста цельнозерновая', amount: 40, unit: 'г', aisle: 'grains' },
+        { name: 'Перец болгарский', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Стручковая фасоль', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Быстро обжарьте нарезанную полосками говядину на оливковом масле с луком и морковью 5 минут.',
+        'Добавьте болгарский перец, томаты, стручковую фасоль, чеснок, специи и 250 мл воды; тушите под крышкой 20–25 минут.',
+        'Параллельно отварите цельнозерновую лапшу. Выложите ее в глубокую тарелку, залейте ароматным густым лагманом и посыпьте зеленью.'
+      ]
+    },
 
     // ==================== УЖИНЫ (16) ====================
     {
@@ -2754,6 +2903,119 @@
         'Нарежьте морковь, кабачок, болгарский перец и яблоко крупными ломтиками, сбрызните оливковым маслом и перемешайте.',
         'Выложите филе утки вместе с овощами и яблоком в форму и запекайте при 185 °C 22–25 минут до готовности.',
         'Нарежьте утку ломтиками и подавайте с отварным булгуром, печеными овощами и свежей зеленью.'
+      ]
+    },
+    {
+      id: 'd23',
+      title: 'Запеченный картофель дольками с куриным филе, овощами и свежим салатом',
+      category: 'dinner',
+      emoji: '🥔',
+      gradient: ['#FDE68A', '#CA8A04'],
+      timeMin: 35,
+      servings: 1,
+      calories: 345,
+      protein: 28.5,
+      fat: 9,
+      carbs: 37,
+      fiber: 7,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Румяный картофель, запеченный на минимуме масла (отличный источник калия), вместе с сочным куриным филе и большой порцией свежих овощей.',
+      tags: ['russian', 'high-protein', 'high-fiber', 'healthy-fats', 'dairy-free'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 95, unit: 'г', aisle: 'meat' },
+        { name: 'Картофель', amount: 150, unit: 'г', aisle: 'produce' },
+        { name: 'Кабачок', amount: 95, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Капуста свежая', amount: 60, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Чеснок', amount: 1, unit: 'зубч', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Нарежьте картофель и кабачок дольками, сбрызните частью оливкового масла, добавьте чеснок, специи и запекайте при 200 °C 20 минут.',
+        'Добавьте на противень куриное филе (натертое специями) и запекайте все вместе еще 12–15 минут до румяной корочки.',
+        'Подавайте со свежим салатом из капусты, огурца, томатов и зелени, заправленным оставшимся маслом.'
+      ]
+    },
+    {
+      id: 'd24',
+      title: 'Облегченная домашняя лазанья с индейкой, томатами, легким сыром и салатом',
+      category: 'dinner',
+      emoji: '🍝',
+      gradient: ['#FCA5A5', '#B45309'],
+      timeMin: 40,
+      servings: 1,
+      calories: 365,
+      protein: 35.5,
+      fat: 7,
+      carbs: 38,
+      fiber: 7,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Вкусная домашняя лазанья на тонком цельнозерновом лаваше с нежным фаршем из индейки, томатным соусом, йогуртом и легким сыром.',
+      tags: ['russian', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Филе индейки', amount: 90, unit: 'г', aisle: 'meat' },
+        { name: 'Лаваш цельнозерновой', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Сыр легкий', amount: 20, unit: 'г', aisle: 'dairy' },
+        { name: 'Томаты в собственном соку', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Кабачок', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 50, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 85, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Йогурт греческий', amount: 30, unit: 'г', aisle: 'dairy' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Измельчите филе индейки в фарш, припустите на сковороде с тертой морковью, нарезанным кабачком и томатами в собственном соку 8–10 минут.',
+        'Выложите в форму слоями листы цельнозернового лаваша, овощной фарш и немного греческого йогурта (вместо бешамеля); сверху посыпьте легким сыром.',
+        'Запекайте при 185 °C около 20 минут. Подавайте со свежим салатом из огурца, листьев салата и зелени.'
+      ]
+    },
+    {
+      id: 'd25',
+      title: 'Облегченный ПП-оливье с куриным филе, яйцом, йогуртом и свежими овощами',
+      category: 'dinner',
+      emoji: '🥗',
+      gradient: ['#BBF7D0', '#15803D'],
+      timeMin: 25,
+      servings: 1,
+      calories: 350,
+      protein: 36,
+      fat: 8.5,
+      carbs: 32,
+      fiber: 8,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Любимый вкус оливье без майонеза и колбасы: нежная куриная грудка, отварная стручковая фасоль, яйцо, свежий и соленый огурец с греческим йогуртом.',
+      tags: ['russian', 'high-protein', 'high-fiber'],
+      ingredients: [
+        { name: 'Куриное филе', amount: 85, unit: 'г', aisle: 'meat' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Картофель', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Морковь', amount: 65, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 100, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец соленый', amount: 40, unit: 'г', aisle: 'produce' },
+        { name: 'Стручковая фасоль', amount: 70, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты', amount: 75, unit: 'г', aisle: 'produce' },
+        { name: 'Йогурт греческий', amount: 45, unit: 'г', aisle: 'dairy' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и черный перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Отварите куриное филе, картофель, морковь, яйцо и стручковую фасоль до готовности, остудите.',
+        'Нарежьте все ингредиенты (включая свежий и соленый огурец) аккуратным мелким кубиком, добавьте зелень.',
+        'Заправьте греческим йогуртом, черным перцем и щепоткой соли. Подавайте со свежими томатами.'
       ]
     },
 
