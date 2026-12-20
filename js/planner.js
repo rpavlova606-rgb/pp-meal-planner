@@ -606,6 +606,12 @@
     var hasSoupsAvailable = soupPool.some(function (r) {
       return Array.isArray(r.tags) && r.tags.indexOf('soup') !== -1;
     });
+    var mainPool = p.sameLunchDinner
+      ? (categoryPools.lunch_dinner || [])
+      : (categoryPools.lunch || []).concat(categoryPools.dinner || []);
+    var hasNonPoultryMains = mainPool.some(function (r) {
+      return r && r.proteinType && r.proteinType !== 'poultry';
+    });
 
     var daysDef = PPApp.DAYS || [
       { id: 'mon' }, { id: 'tue' }, { id: 'wed' }, { id: 'thu' }, { id: 'fri' }, { id: 'sat' }, { id: 'sun' }
@@ -614,7 +620,7 @@
     var bestDays = null;
     var bestFitness = -Infinity;
 
-    for (var attempt = 0; attempt < 60; attempt++) {
+    for (var attempt = 0; attempt < 90; attempt++) {
       var slotDayRecipes = {};
       if (p.sameLunchDinner) {
         var bBlocks = isBatchSlot('breakfast', p) ? getPrepBlocks(p.prepDays) : getPrepBlocks(1);
@@ -727,6 +733,33 @@
           fitness -= 30;
         } else {
           fitness -= 10;
+        }
+      }
+
+      if (hasNonPoultryMains && !p.vegetarian) {
+        var poultryDays = 0;
+        var adjacentPoultryPairs = 0;
+        var prevDayPoultry = false;
+        for (var pdIdx = 0; pdIdx < candidateDays.length; pdIdx++) {
+          var dm = candidateDays[pdIdx].meals || {};
+          var lunchR = dm.lunch ? recipeMap[dm.lunch] : null;
+          var dinnerR = dm.dinner ? recipeMap[dm.dinner] : null;
+          var dayHasPoultry = !!((lunchR && lunchR.proteinType === 'poultry') || (dinnerR && dinnerR.proteinType === 'poultry'));
+          if (dayHasPoultry) {
+            poultryDays += 1;
+            if (prevDayPoultry) adjacentPoultryPairs += 1;
+          }
+          prevDayPoultry = dayHasPoultry;
+        }
+        if (poultryDays >= 1 && poultryDays <= 3) {
+          fitness += 24;
+        } else if (poultryDays === 4) {
+          fitness -= 18;
+        } else if (poultryDays >= 5) {
+          fitness -= 45 + (poultryDays - 5) * 20;
+        }
+        if (p.prepDays === 1) {
+          fitness -= adjacentPoultryPairs * 4;
         }
       }
 
