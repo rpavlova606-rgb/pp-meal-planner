@@ -4099,7 +4099,7 @@ html[data-theme="dark"] body {
             План, избранное, свои рецепты, запасы и настройки сохраняются в памяти телефона. Можно скачать резервную копию в файл.
           </p>
           <div class="app-version-row">
-            <span>📱 Версия приложения: <strong id="app-version-label">v39</strong></span>
+            <span>📱 Версия приложения: <strong id="app-version-label">v40</strong></span>
             <button type="button" class="btn btn--soft btn--sm" id="btn-force-update">🔄 Обновить</button>
           </div>
           <div class="backup-actions">
@@ -8711,7 +8711,7 @@ html[data-theme="dark"] body {
       if (!fiberOk) {
         tip = 'Мало клетчатки (' + totals.fiber + ' г из ' + fiberTarget + ' г) — добавьте салат, ягоды или цельнозерновой тост.';
       } else if (!hasComplexCarbs) {
-        tip = 'Добавьте сложные углеводы (гречку, овсянку, киноа или булгур) для ровной энергии.';
+        tip = 'Добавьте сложные углеводы (гречку, овсянку, бурый рис или булгур) для ровной энергии.';
       } else if (!hasHealthyFats) {
         tip = 'Включите источник полезных жиров (оливковое масло, орехи, семена или рыбу).';
       } else if (!varietyOk) {
@@ -9639,7 +9639,7 @@ html[data-theme="dark"] body {
     return n + ' дней';
   }
 
-  function formatPlanAsText(plan, recipeMap, peopleOrCount, prefs) {
+  function formatPlanAsText(plan, recipeMap, peopleOrCount, prefs, cafeEntry) {
     if (!plan || !Array.isArray(plan.days)) return '';
     var p = normalizePrefs(Object.assign({}, prefs || {}, {
       balanceGoal: (prefs && prefs.balanceGoal) || plan.balanceGoal || 'balance'
@@ -9683,14 +9683,20 @@ html[data-theme="dark"] body {
         '📅 ' + dayLabel + ' — Готовим ' + formatNumber(combined.totalScale) + '× [' + perSummary + '] · Баланс ' + combined.avgScore + '%'
       );
       var sameLD = !!(day.meals && day.meals.lunch && day.meals.lunch === day.meals.dinner);
+      var cafeText = cafeEntry
+        ? ' [🍽️ заменено на кафе: ' + (cafeEntry.dishes ? (cafeEntry.cuisineLabel + ' — ' + cafeEntry.dishes) : cafeEntry.cuisineLabel) + ']'
+        : '';
       Object.keys(day.meals).forEach(function (slot) {
         if (sameLD && slot === 'dinner') return;
         var r = recipeMap[day.meals[slot]];
         if (!r) return;
         if (sameLD && slot === 'lunch') {
+          var isCafeLD = !!(cafeEntry && cafeEntry.dayIdx === idx && cafeEntry.slot === 'lunch_dinner');
           var batchLD = getSlotBatchInfo(plan, idx, 'lunch_dinner');
           var suffixLD = '';
-          if (batchLD.isBatch) {
+          if (isCafeLD) {
+            suffixLD = cafeText;
+          } else if (batchLD.isBatch) {
             suffixLD = batchLD.isCookDay
               ? ' [готовим на ' + formatDaysPhrase(batchLD.span) + ' (обед+ужин) — ' + formatNumber(batchLD.span * 2 * combined.totalScale) + ' порц.]'
               : ' [готово с ' + batchLD.cookDayShort + ']';
@@ -9700,9 +9706,12 @@ html[data-theme="dark"] body {
           lines.push('  • Обед и ужин: ' + r.title + suffixLD);
           return;
         }
+        var isCafeSlot = !!(cafeEntry && cafeEntry.dayIdx === idx && cafeEntry.slot === slot);
         var batch = getSlotBatchInfo(plan, idx, slot);
         var suffix = '';
-        if (slot === 'salad' && prepDays > 1) {
+        if (isCafeSlot) {
+          suffix = cafeText;
+        } else if (slot === 'salad' && prepDays > 1) {
           suffix = ' [свежий каждый день]';
         } else if (batch.isBatch) {
           suffix = batch.isCookDay
@@ -9804,7 +9813,9 @@ html[data-theme="dark"] body {
       d: plan.days.map(function (day) {
         var m = day.meals || {};
         var row = [m.breakfast || '', m.lunch || '', m.dinner || ''];
-        if (m.salad) {
+        if (m.dessert) {
+          row.push(m.fruit || '', m.salad || '', m.dessert);
+        } else if (m.salad) {
           row.push(m.fruit || '', m.salad);
         } else if (m.fruit) {
           row.push(m.fruit);
@@ -9895,6 +9906,9 @@ html[data-theme="dark"] body {
         }
         if (prefs.includeFruits && row[3]) {
           meals.fruit = row[3];
+        }
+        if (row[5]) {
+          meals.dessert = row[5];
         }
         return {
           dayId: (daysDef[idx] && daysDef[idx].id) || ('d' + idx),
@@ -10580,7 +10594,7 @@ html[data-theme="dark"] body {
         title = 'Сбалансированный боул: ' + joinNames(items.slice(0, 3).map(function (i) { return i.name.toLowerCase(); }));
         timeMin = 5;
         if (hasOats) {
-          steps.push('Залейте овсяные хлопья молоком или йогуртом (и семенами чиа при наличии) и дайте настояться 15–20 минут или оставьте на ночь.');
+          steps.push('Залейте овсяные хлопья молоком или йогуртом (и корицей при наличии) и дайте настояться 15–20 минут или оставьте на ночь.');
         } else {
           steps.push('Подготовьте основу в глубокой пиале: выложите ' + (joinNames(proteins.concat(dairy).map(function (i) { return i.name.toLowerCase(); })) || 'базовые ингредиенты') + '.');
         }
@@ -11664,7 +11678,7 @@ html[data-theme="dark"] body {
   var Planner = PPApp.Planner;
   var RecipeGenerator = PPApp.RecipeGenerator;
 
-  var APP_VERSION = 'v39';
+  var APP_VERSION = 'v40';
 
   var STORAGE_KEYS = {
     plan: 'pp_plan_v22',
@@ -11686,8 +11700,7 @@ html[data-theme="dark"] body {
     'оливковое масло': true,
     'соль и специи': true,
     'корица': true,
-    'ванилин': true,
-    'соевый соус': true
+    'ванилин': true
   };
 
   var EXCLUDED_PRESETS = ['Цветная капуста', 'Грибы', 'Рыба', 'Орехи', 'Мед', 'Лук', 'Сельдерей', 'Творог'];
@@ -13917,10 +13930,50 @@ html[data-theme="dark"] body {
     saveJson(STORAGE_KEYS.prefs, state.prefs);
     if (state.tab === 'recipes') renderRecipes();
     renderSettings();
-    if (!document.getElementById('modal-recipe').hidden && state.activeRecipeId === recipeId) {
+    var swappedOut = false;
+    var modalEl = document.getElementById('modal-recipe');
+    if (added && modalEl && !modalEl.hidden && state.activeRecipeSlot && typeof state.activeRecipeDayIdx === 'number') {
+      var sDay = state.activeRecipeDayIdx;
+      var sSlot = state.activeRecipeSlot;
+      var batch = Planner.getSlotBatchInfo(state.plan, sDay, sSlot);
+      var locked = false;
+      for (var ld = batch.startDay; ld <= batch.endDay; ld++) {
+        if (sSlot === 'lunch_dinner') {
+          if (state.lockedMeals[ld + ':lunch'] || state.lockedMeals[ld + ':dinner']) { locked = true; break; }
+        } else if (state.lockedMeals[ld + ':' + sSlot]) {
+          locked = true;
+          break;
+        }
+      }
+      var curDay = state.plan && state.plan.days && state.plan.days[sDay];
+      var curId = curDay && curDay.meals
+        ? (sSlot === 'lunch_dinner' ? curDay.meals.lunch : curDay.meals[sSlot])
+        : null;
+      if (!locked && curId === recipeId) {
+        state.plan = Planner.swapMeal(state.plan, sDay, sSlot, getAllRecipes(), state.prefs);
+        for (var ed = batch.startDay; ed <= batch.endDay; ed++) {
+          if (sSlot === 'lunch_dinner') {
+            delete state.eatenMeals[ed + ':lunch'];
+            delete state.eatenMeals[ed + ':dinner'];
+          } else {
+            delete state.eatenMeals[ed + ':' + sSlot];
+          }
+        }
+        saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
+        saveJson(STORAGE_KEYS.plan, state.plan);
+        closeModal('modal-recipe');
+        renderPlan();
+        swappedOut = true;
+      }
+    }
+    if (!swappedOut && modalEl && !modalEl.hidden && state.activeRecipeId === recipeId) {
       renderRecipeModalBody();
     }
-    showToast(added ? 'Блюдо скрыто из автогенерации 👎 (вернуть можно в Настройках)' : 'Блюдо снова участвует в генерации меню ✓');
+    showToast(
+      swappedOut
+        ? 'Блюдо скрыто 👎 и сразу заменено в плане!'
+        : (added ? 'Блюдо скрыто из автогенерации 👎 (вернуть можно в Настройках)' : 'Блюдо снова участвует в генерации меню ✓')
+    );
   }
 
   // ==================== FRIDGE GENERATOR ====================
@@ -14293,12 +14346,14 @@ html[data-theme="dark"] body {
     });
 
     document.getElementById('btn-copy-plan').addEventListener('click', function () {
-      var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs);
+      var curCafe = getActiveCafeContext().info.currentEntry;
+      var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs, curCafe);
       copyToClipboard(text, 'План питания скопирован!');
     });
 
     document.getElementById('btn-share-plan').addEventListener('click', function () {
-      var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs);
+      var curCafe = getActiveCafeContext().info.currentEntry;
+      var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs, curCafe);
       shareOrCopy('Сбалансированное меню на неделю', text, 'План скопирован для отправки!');
     });
 
@@ -14952,9 +15007,18 @@ html[data-theme="dark"] body {
       var btn = e.target.closest('[data-swap-with-day]');
       if (!btn) return;
       var targetIdx = Number(btn.getAttribute('data-swap-with-day'));
-      state.plan = Planner.swapDays(state.plan, state.swapSourceDayIdx, targetIdx);
-      state.lockedMeals = swapDayKeyedMap(state.lockedMeals, state.swapSourceDayIdx, targetIdx);
-      state.eatenMeals = swapDayKeyedMap(state.eatenMeals, state.swapSourceDayIdx, targetIdx);
+      var srcIdx = state.swapSourceDayIdx;
+      state.plan = Planner.swapDays(state.plan, srcIdx, targetIdx);
+      state.lockedMeals = swapDayKeyedMap(state.lockedMeals, srcIdx, targetIdx);
+      state.eatenMeals = swapDayKeyedMap(state.eatenMeals, srcIdx, targetIdx);
+      if (state.cafeDayOverride === srcIdx) state.cafeDayOverride = targetIdx;
+      else if (state.cafeDayOverride === targetIdx) state.cafeDayOverride = srcIdx;
+      var swCafeCur = Planner.getMonthlyCafeRecommendation(state.cafeHistory, new Date()).currentEntry;
+      if (swCafeCur && (swCafeCur.dayIdx === srcIdx || swCafeCur.dayIdx === targetIdx)) {
+        var nextCafeDay = swCafeCur.dayIdx === srcIdx ? targetIdx : srcIdx;
+        state.cafeHistory = Planner.upsertMonthlyCafeEntry(state.cafeHistory, Object.assign({}, swCafeCur, { dayIdx: nextCafeDay }));
+        saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
+      }
       saveJson(STORAGE_KEYS.lockedMeals, state.lockedMeals);
       saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
       saveJson(STORAGE_KEYS.plan, state.plan);
@@ -15020,6 +15084,7 @@ html[data-theme="dark"] body {
     });
 
     document.getElementById('btn-reset-all').addEventListener('click', function () {
+      if (!window.confirm('Сбросить все настройки, историю кафе, замеры веса, свои рецепты и план?')) return;
       Object.keys(STORAGE_KEYS).forEach(function (k) {
         localStorage.removeItem(STORAGE_KEYS[k]);
       });

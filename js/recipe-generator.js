@@ -335,7 +335,7 @@
         title = 'Сбалансированный боул: ' + joinNames(items.slice(0, 3).map(function (i) { return i.name.toLowerCase(); }));
         timeMin = 5;
         if (hasOats) {
-          steps.push('Залейте овсяные хлопья молоком или йогуртом (и семенами чиа при наличии) и дайте настояться 15–20 минут или оставьте на ночь.');
+          steps.push('Залейте овсяные хлопья молоком или йогуртом (и корицей при наличии) и дайте настояться 15–20 минут или оставьте на ночь.');
         } else {
           steps.push('Подготовьте основу в глубокой пиале: выложите ' + (joinNames(proteins.concat(dairy).map(function (i) { return i.name.toLowerCase(); })) || 'базовые ингредиенты') + '.');
         }

@@ -5,7 +5,7 @@
   var Planner = PPApp.Planner;
   var RecipeGenerator = PPApp.RecipeGenerator;
 
-  var APP_VERSION = 'v39';
+  var APP_VERSION = 'v40';
 
   var STORAGE_KEYS = {
     plan: 'pp_plan_v22',
@@ -27,8 +27,7 @@
     'оливковое масло': true,
     'соль и специи': true,
     'корица': true,
-    'ванилин': true,
-    'соевый соус': true
+    'ванилин': true
   };
 
   var EXCLUDED_PRESETS = ['Цветная капуста', 'Грибы', 'Рыба', 'Орехи', 'Мед', 'Лук', 'Сельдерей', 'Творог'];
@@ -2258,10 +2257,50 @@
     saveJson(STORAGE_KEYS.prefs, state.prefs);
     if (state.tab === 'recipes') renderRecipes();
     renderSettings();
-    if (!document.getElementById('modal-recipe').hidden && state.activeRecipeId === recipeId) {
+    var swappedOut = false;
+    var modalEl = document.getElementById('modal-recipe');
+    if (added && modalEl && !modalEl.hidden && state.activeRecipeSlot && typeof state.activeRecipeDayIdx === 'number') {
+      var sDay = state.activeRecipeDayIdx;
+      var sSlot = state.activeRecipeSlot;
+      var batch = Planner.getSlotBatchInfo(state.plan, sDay, sSlot);
+      var locked = false;
+      for (var ld = batch.startDay; ld <= batch.endDay; ld++) {
+        if (sSlot === 'lunch_dinner') {
+          if (state.lockedMeals[ld + ':lunch'] || state.lockedMeals[ld + ':dinner']) { locked = true; break; }
+        } else if (state.lockedMeals[ld + ':' + sSlot]) {
+          locked = true;
+          break;
+        }
+      }
+      var curDay = state.plan && state.plan.days && state.plan.days[sDay];
+      var curId = curDay && curDay.meals
+        ? (sSlot === 'lunch_dinner' ? curDay.meals.lunch : curDay.meals[sSlot])
+        : null;
+      if (!locked && curId === recipeId) {
+        state.plan = Planner.swapMeal(state.plan, sDay, sSlot, getAllRecipes(), state.prefs);
+        for (var ed = batch.startDay; ed <= batch.endDay; ed++) {
+          if (sSlot === 'lunch_dinner') {
+            delete state.eatenMeals[ed + ':lunch'];
+            delete state.eatenMeals[ed + ':dinner'];
+          } else {
+            delete state.eatenMeals[ed + ':' + sSlot];
+          }
+        }
+        saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
+        saveJson(STORAGE_KEYS.plan, state.plan);
+        closeModal('modal-recipe');
+        renderPlan();
+        swappedOut = true;
+      }
+    }
+    if (!swappedOut && modalEl && !modalEl.hidden && state.activeRecipeId === recipeId) {
       renderRecipeModalBody();
     }
-    showToast(added ? 'Блюдо скрыто из автогенерации 👎 (вернуть можно в Настройках)' : 'Блюдо снова участвует в генерации меню ✓');
+    showToast(
+      swappedOut
+        ? 'Блюдо скрыто 👎 и сразу заменено в плане!'
+        : (added ? 'Блюдо скрыто из автогенерации 👎 (вернуть можно в Настройках)' : 'Блюдо снова участвует в генерации меню ✓')
+    );
   }
 
   // ==================== FRIDGE GENERATOR ====================
@@ -2634,12 +2673,14 @@
     });
 
     document.getElementById('btn-copy-plan').addEventListener('click', function () {
-      var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs);
+      var curCafe = getActiveCafeContext().info.currentEntry;
+      var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs, curCafe);
       copyToClipboard(text, 'План питания скопирован!');
     });
 
     document.getElementById('btn-share-plan').addEventListener('click', function () {
-      var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs);
+      var curCafe = getActiveCafeContext().info.currentEntry;
+      var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs, curCafe);
       shareOrCopy('Сбалансированное меню на неделю', text, 'План скопирован для отправки!');
     });
 
@@ -3293,9 +3334,18 @@
       var btn = e.target.closest('[data-swap-with-day]');
       if (!btn) return;
       var targetIdx = Number(btn.getAttribute('data-swap-with-day'));
-      state.plan = Planner.swapDays(state.plan, state.swapSourceDayIdx, targetIdx);
-      state.lockedMeals = swapDayKeyedMap(state.lockedMeals, state.swapSourceDayIdx, targetIdx);
-      state.eatenMeals = swapDayKeyedMap(state.eatenMeals, state.swapSourceDayIdx, targetIdx);
+      var srcIdx = state.swapSourceDayIdx;
+      state.plan = Planner.swapDays(state.plan, srcIdx, targetIdx);
+      state.lockedMeals = swapDayKeyedMap(state.lockedMeals, srcIdx, targetIdx);
+      state.eatenMeals = swapDayKeyedMap(state.eatenMeals, srcIdx, targetIdx);
+      if (state.cafeDayOverride === srcIdx) state.cafeDayOverride = targetIdx;
+      else if (state.cafeDayOverride === targetIdx) state.cafeDayOverride = srcIdx;
+      var swCafeCur = Planner.getMonthlyCafeRecommendation(state.cafeHistory, new Date()).currentEntry;
+      if (swCafeCur && (swCafeCur.dayIdx === srcIdx || swCafeCur.dayIdx === targetIdx)) {
+        var nextCafeDay = swCafeCur.dayIdx === srcIdx ? targetIdx : srcIdx;
+        state.cafeHistory = Planner.upsertMonthlyCafeEntry(state.cafeHistory, Object.assign({}, swCafeCur, { dayIdx: nextCafeDay }));
+        saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
+      }
       saveJson(STORAGE_KEYS.lockedMeals, state.lockedMeals);
       saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
       saveJson(STORAGE_KEYS.plan, state.plan);
@@ -3361,6 +3411,7 @@
     });
 
     document.getElementById('btn-reset-all').addEventListener('click', function () {
+      if (!window.confirm('Сбросить все настройки, историю кафе, замеры веса, свои рецепты и план?')) return;
       Object.keys(STORAGE_KEYS).forEach(function (k) {
         localStorage.removeItem(STORAGE_KEYS[k]);
       });

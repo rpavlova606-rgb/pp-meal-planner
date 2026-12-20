@@ -532,7 +532,7 @@
       if (!fiberOk) {
         tip = 'Мало клетчатки (' + totals.fiber + ' г из ' + fiberTarget + ' г) — добавьте салат, ягоды или цельнозерновой тост.';
       } else if (!hasComplexCarbs) {
-        tip = 'Добавьте сложные углеводы (гречку, овсянку, киноа или булгур) для ровной энергии.';
+        tip = 'Добавьте сложные углеводы (гречку, овсянку, бурый рис или булгур) для ровной энергии.';
       } else if (!hasHealthyFats) {
         tip = 'Включите источник полезных жиров (оливковое масло, орехи, семена или рыбу).';
       } else if (!varietyOk) {
@@ -1460,7 +1460,7 @@
     return n + ' дней';
   }
 
-  function formatPlanAsText(plan, recipeMap, peopleOrCount, prefs) {
+  function formatPlanAsText(plan, recipeMap, peopleOrCount, prefs, cafeEntry) {
     if (!plan || !Array.isArray(plan.days)) return '';
     var p = normalizePrefs(Object.assign({}, prefs || {}, {
       balanceGoal: (prefs && prefs.balanceGoal) || plan.balanceGoal || 'balance'
@@ -1504,14 +1504,20 @@
         '📅 ' + dayLabel + ' — Готовим ' + formatNumber(combined.totalScale) + '× [' + perSummary + '] · Баланс ' + combined.avgScore + '%'
       );
       var sameLD = !!(day.meals && day.meals.lunch && day.meals.lunch === day.meals.dinner);
+      var cafeText = cafeEntry
+        ? ' [🍽️ заменено на кафе: ' + (cafeEntry.dishes ? (cafeEntry.cuisineLabel + ' — ' + cafeEntry.dishes) : cafeEntry.cuisineLabel) + ']'
+        : '';
       Object.keys(day.meals).forEach(function (slot) {
         if (sameLD && slot === 'dinner') return;
         var r = recipeMap[day.meals[slot]];
         if (!r) return;
         if (sameLD && slot === 'lunch') {
+          var isCafeLD = !!(cafeEntry && cafeEntry.dayIdx === idx && cafeEntry.slot === 'lunch_dinner');
           var batchLD = getSlotBatchInfo(plan, idx, 'lunch_dinner');
           var suffixLD = '';
-          if (batchLD.isBatch) {
+          if (isCafeLD) {
+            suffixLD = cafeText;
+          } else if (batchLD.isBatch) {
             suffixLD = batchLD.isCookDay
               ? ' [готовим на ' + formatDaysPhrase(batchLD.span) + ' (обед+ужин) — ' + formatNumber(batchLD.span * 2 * combined.totalScale) + ' порц.]'
               : ' [готово с ' + batchLD.cookDayShort + ']';
@@ -1521,9 +1527,12 @@
           lines.push('  • Обед и ужин: ' + r.title + suffixLD);
           return;
         }
+        var isCafeSlot = !!(cafeEntry && cafeEntry.dayIdx === idx && cafeEntry.slot === slot);
         var batch = getSlotBatchInfo(plan, idx, slot);
         var suffix = '';
-        if (slot === 'salad' && prepDays > 1) {
+        if (isCafeSlot) {
+          suffix = cafeText;
+        } else if (slot === 'salad' && prepDays > 1) {
           suffix = ' [свежий каждый день]';
         } else if (batch.isBatch) {
           suffix = batch.isCookDay
@@ -1625,7 +1634,9 @@
       d: plan.days.map(function (day) {
         var m = day.meals || {};
         var row = [m.breakfast || '', m.lunch || '', m.dinner || ''];
-        if (m.salad) {
+        if (m.dessert) {
+          row.push(m.fruit || '', m.salad || '', m.dessert);
+        } else if (m.salad) {
           row.push(m.fruit || '', m.salad);
         } else if (m.fruit) {
           row.push(m.fruit);
@@ -1716,6 +1727,9 @@
         }
         if (prefs.includeFruits && row[3]) {
           meals.fruit = row[3];
+        }
+        if (row[5]) {
+          meals.dessert = row[5];
         }
         return {
           dayId: (daysDef[idx] && daysDef[idx].id) || ('d' + idx),
