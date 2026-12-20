@@ -596,7 +596,8 @@
     });
     if (p.sameLunchDinner) {
       var mainRes = pickPoolForCategory(recipes, ['lunch', 'dinner'], p);
-      categoryPools.lunch_dinner = mainRes.pool;
+      var heartyPool = mainRes.pool.filter(function (r) { return !r.lightOnly; });
+      categoryPools.lunch_dinner = heartyPool.length >= 5 ? heartyPool : mainRes.pool;
       if (mainRes.relaxed && relaxedCategories.indexOf('lunch') === -1) {
         relaxedCategories.push('lunch');
       }
@@ -868,6 +869,10 @@
       var poolC = resC.pool.filter(function (r) {
         return r.id !== currentIdC;
       });
+      var heartyPoolC = poolC.filter(function (r) { return !r.lightOnly; });
+      if (heartyPoolC.length >= 4) {
+        poolC = heartyPoolC;
+      }
       if (poolC.length === 0) {
         poolC = (recipes || []).filter(function (r) {
           return (r.category === 'lunch' || r.category === 'dinner') && r.id !== currentIdC;
