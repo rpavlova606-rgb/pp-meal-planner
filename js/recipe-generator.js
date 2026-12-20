@@ -73,7 +73,7 @@
     { key: 'lavash', name: 'Лаваш цельнозерновой', aliases: ['лаваш', 'лепешка', 'цельнозерновой лаваш'], role: 'carb', subType: 'bread', isComplex: true, per100: { kcal: 235, p: 8.5, f: 1.5, c: 46, fiber: 4.5 }, defaultAmount: 55, unit: 'г', aisle: 'grains', cookGroup: 'bread' },
     { key: 'pickle', name: 'Огурец соленый', aliases: ['соленый огурец', 'огурец соленый', 'соленые огурцы', 'маринованный огурец'], role: 'veggie', per100: { kcal: 13, p: 0.8, f: 0.1, c: 2.2, fiber: 1.2 }, defaultAmount: 50, unit: 'г', aisle: 'produce', cookGroup: 'veg_raw' },
     { key: 'honey', name: 'Мед', aliases: ['мед', 'мёд'], role: 'fat', per100: { kcal: 304, p: 0.3, f: 0, c: 82, fiber: 0 }, defaultAmount: 5, unit: 'г', aisle: 'pantry', cookGroup: 'fat_dress' },
-    { key: 'cocoa', name: 'Какао-порошок', aliases: ['какао', 'какао-порошок'], role: 'fat', per100: { kcal: 228, p: 20, f: 14, c: 12, fiber: 33 }, defaultAmount: 5, unit: 'г', aisle: 'pantry', cookGroup: 'fat_dress' }
+    { key: 'cocoa', name: 'Какао-порошок', aliases: ['какао', 'какао-порошок', 'какао порошок'], role: 'pantry', per100: { kcal: 228, p: 24, f: 14, c: 10, fiber: 33 }, defaultAmount: 7, unit: 'г', aisle: 'pantry', cookGroup: 'seasoning' }
   ];
 
   var QUICK_INGREDIENTS = [

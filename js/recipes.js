@@ -8,7 +8,8 @@
     lunch: { id: 'lunch', label: 'Обед', short: 'Обед', accent: '#10B981', emoji: '🥗' },
     dinner: { id: 'dinner', label: 'Ужин', short: 'Ужин', accent: '#6366F1', emoji: '🌙' },
     salad: { id: 'salad', label: 'Салат к ужину', short: 'Салат', accent: '#16A34A', emoji: '🥬' },
-    fruit: { id: 'fruit', label: 'Фрукты', short: 'Фрукты', accent: '#EC4899', emoji: '🍎' }
+    fruit: { id: 'fruit', label: 'Фрукты', short: 'Фрукты', accent: '#EC4899', emoji: '🍎' },
+    dessert: { id: 'dessert', label: 'ПП-десерт', short: 'Десерт', accent: '#A855F7', emoji: '🍮' }
   };
 
   PPApp.BALANCE_GOALS = {
@@ -3319,6 +3320,258 @@
         'Тонко нарежьте редис кружочками, огурец — полукольцами, листья салата порвите руками.',
         'Добавьте мелко нарубленную зелень и щепотку йодированной соли.',
         'Заправьте оливковым маслом прямо перед подачей и подавайте свежим к ужину.'
+      ]
+    },
+
+    // ==================== ПП-ДЕСЕРТЫ (8) ====================
+    {
+      id: 'ds1',
+      title: 'Запеченное яблоко с творогом, корицей и медом',
+      category: 'dessert',
+      emoji: '🍎',
+      gradient: ['#FDE68A', '#DC2626'],
+      timeMin: 20,
+      servings: 1,
+      calories: 160,
+      protein: 11,
+      fat: 3.5,
+      carbs: 20,
+      fiber: 4,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Теплый ароматный десерт без рафинированного сахара — нежная печеная мякоть яблока с белковой творожной начинкой.',
+      tags: ['russian', 'vegetarian', 'high-protein', 'high-fiber'],
+      ingredients: [
+        { name: 'Яблоко', amount: 150, unit: 'г', aisle: 'fruits' },
+        { name: 'Творог 5%', amount: 60, unit: 'г', aisle: 'dairy' },
+        { name: 'Мед', amount: 5, unit: 'г', aisle: 'pantry' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'У яблока срежьте верхушку и аккуратно вырежьте сердцевину, не прорезая дно.',
+        'Смешайте творог 5% с медом и щепоткой корицы, плотно наполните яблоко.',
+        'Запекайте при 180 °C около 18–20 минут (или 4–5 минут в микроволновке) до мягкости.'
+      ]
+    },
+    {
+      id: 'ds2',
+      title: 'Шоколадно-банановый ПП-кекс в кружке за 3 минуты',
+      category: 'dessert',
+      emoji: '🧁',
+      gradient: ['#E9D5FF', '#7C3AED'],
+      timeMin: 5,
+      servings: 1,
+      calories: 180,
+      protein: 10,
+      fat: 7,
+      carbs: 20,
+      fiber: 5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: false,
+      description: 'Быстрый шоколадный кекс без сахара и белой муки — естественная сладость спелого банана и насыщенный вкус какао.',
+      tags: ['vegetarian', 'dairy-free', 'quick', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Банан', amount: 60, unit: 'г', aisle: 'fruits' },
+        { name: 'Яйцо куриное', amount: 1, unit: 'шт', aisle: 'dairy' },
+        { name: 'Овсяные хлопья', amount: 10, unit: 'г', aisle: 'grains' },
+        { name: 'Какао-порошок', amount: 7, unit: 'г', aisle: 'pantry' },
+        { name: 'Ванилин', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Разомните спелый банан вилкой в высокой кружке до состояния пюре.',
+        'Добавьте яйцо, овсяные хлопья, какао-порошок и щепотку ванилина, тщательно перемешайте до однородности.',
+        'Готовьте в микроволновке при мощности 750–800 Вт около 2–3 минут до упругой текстуры.'
+      ]
+    },
+    {
+      id: 'ds3',
+      title: 'Нежный творожный крем-мусс с ягодами и ванилином',
+      category: 'dessert',
+      emoji: '🍮',
+      gradient: ['#FBCFE8', '#DB2777'],
+      timeMin: 5,
+      servings: 1,
+      calories: 150,
+      protein: 14,
+      fat: 3.5,
+      carbs: 14,
+      fiber: 2,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Легкий воздушный белковый десерт без выпечки — свежие или размороженные ягоды придают кислинку и аромат.',
+      tags: ['vegetarian', 'quick', 'high-protein'],
+      ingredients: [
+        { name: 'Мягкий творог 0-5%', amount: 120, unit: 'г', aisle: 'dairy' },
+        { name: 'Ягоды', amount: 70, unit: 'г', aisle: 'fruits' },
+        { name: 'Мед', amount: 5, unit: 'г', aisle: 'pantry' },
+        { name: 'Ванилин', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Выложите мягкий творог в пиалу, добавьте мед и щепотку ванилина, взбейте вилкой или блендером.',
+        'Часть ягод разомните и аккуратно вмешайте в крем для ягодного цвета.',
+        'Сверху украсьте оставшимися ягодами и сразу подавайте.'
+      ]
+    },
+    {
+      id: 'ds4',
+      title: 'Домашнее бананово-овсяное ПП-печенье без сахара',
+      category: 'dessert',
+      emoji: '🍪',
+      gradient: ['#FED7AA', '#D97706'],
+      timeMin: 20,
+      servings: 1,
+      calories: 195,
+      protein: 4.5,
+      fat: 2,
+      carbs: 39,
+      fiber: 5,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: false,
+      description: 'Мягкое ароматное печенье к чаю всего из трех доступных ингредиентов — без масла, сахара и муки.',
+      tags: ['russian', 'vegetarian', 'dairy-free', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Банан', amount: 80, unit: 'г', aisle: 'fruits' },
+        { name: 'Овсяные хлопья', amount: 30, unit: 'г', aisle: 'grains' },
+        { name: 'Яблоко', amount: 40, unit: 'г', aisle: 'fruits' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Разомните банан вилкой, добавьте мелко натертое яблоко, овсяные хлопья и корицу.',
+        'Оставьте массу на 5 минут для набухания хлопьев, затем сформируйте 2–3 печенья на пергаменте.',
+        'Выпекайте при 180 °C 15–18 минут до легкого румянца и слегка остудите.'
+      ]
+    },
+    {
+      id: 'ds5',
+      title: 'Шоколадный творожный мусс с какао и бананом',
+      category: 'dessert',
+      emoji: '🍫',
+      gradient: ['#DDD6FE', '#6D28D9'],
+      timeMin: 5,
+      servings: 1,
+      calories: 155,
+      protein: 14,
+      fat: 4,
+      carbs: 16,
+      fiber: 4,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Густой бархатистый шоколадный десерт без сахара — альтернатива магазинному пудингу с высоким содержанием белка.',
+      tags: ['vegetarian', 'quick', 'high-protein', 'high-fiber'],
+      ingredients: [
+        { name: 'Мягкий творог 0-5%', amount: 100, unit: 'г', aisle: 'dairy' },
+        { name: 'Банан', amount: 50, unit: 'г', aisle: 'fruits' },
+        { name: 'Какао-порошок', amount: 7, unit: 'г', aisle: 'pantry' },
+        { name: 'Молоко', amount: 20, unit: 'мл', aisle: 'dairy' }
+      ],
+      steps: [
+        'Сложите мягкий творог, спелый банан, какао-порошок и молоко в стакан блендера.',
+        'Пробейте до гладкой кремовой консистенции без комочков.',
+        'Переложите в креманку, при желании охладите 10 минут в холодильнике и подавайте.'
+      ]
+    },
+    {
+      id: 'ds6',
+      title: 'Запеченная груша с греческим йогуртом, орехами и корицей',
+      category: 'dessert',
+      emoji: '🍐',
+      gradient: ['#FEF08A', '#CA8A04'],
+      timeMin: 18,
+      servings: 1,
+      calories: 170,
+      protein: 6.5,
+      fat: 7,
+      carbs: 19,
+      fiber: 6,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Изысканный, но простой домашний десерт с теплым ароматом корицы, прохладным йогуртом и хрустящими орехами.',
+      tags: ['vegetarian', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Груша', amount: 150, unit: 'г', aisle: 'fruits' },
+        { name: 'Йогурт греческий', amount: 50, unit: 'г', aisle: 'dairy' },
+        { name: 'Грецкие орехи или миндаль', amount: 10, unit: 'г', aisle: 'pantry' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Разрежьте грушу пополам, удалите семенную коробочку и слегка посыпьте срез корицей.',
+        'Запекайте срезом вверх при 180 °C около 15–18 минут до мягкости.',
+        'Выложите на теплые половинки груши греческий йогурт и посыпьте рублеными орехами.'
+      ]
+    },
+    {
+      id: 'ds7',
+      title: 'Домашнее ПП-мороженое (сорбет) из банана и ягод',
+      category: 'dessert',
+      emoji: '🍨',
+      gradient: ['#F5D0FE', '#C026D3'],
+      timeMin: 5,
+      servings: 1,
+      calories: 135,
+      protein: 4,
+      fat: 1,
+      carbs: 26,
+      fiber: 5,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Освежающее кремовое мороженое без сливок и сахара — натуральная сладость банана и яркий вкус ягод.',
+      tags: ['vegetarian', 'quick', 'high-fiber'],
+      ingredients: [
+        { name: 'Банан', amount: 80, unit: 'г', aisle: 'fruits' },
+        { name: 'Ягоды', amount: 90, unit: 'г', aisle: 'fruits' },
+        { name: 'Йогурт греческий', amount: 30, unit: 'г', aisle: 'dairy' }
+      ],
+      steps: [
+        'Нарежьте банан кружочками и заранее подморозьте вместе с ягодами (1–2 часа).',
+        'Измельчите замороженный банан, ягоды и греческий йогурт в блендере до гладкой консистенции пломбира.',
+        'Подавайте сразу как мягкое мороженое или уберите в морозилку на 20 минут.'
+      ]
+    },
+    {
+      id: 'ds8',
+      title: 'Нежное творожно-тыквенное суфле с яблоком и корицей',
+      category: 'dessert',
+      emoji: '🍮',
+      gradient: ['#FED7AA', '#EA580C'],
+      timeMin: 25,
+      servings: 1,
+      calories: 185,
+      protein: 16,
+      fat: 4.5,
+      carbs: 20,
+      fiber: 3,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: false,
+      description: 'Воздушная теплая запеканка-суфле с тыквой и яблоком — минимум калорий, максимум белка и пользы.',
+      tags: ['russian', 'vegetarian', 'high-protein', 'high-fiber'],
+      ingredients: [
+        { name: 'Творог 5%', amount: 70, unit: 'г', aisle: 'dairy' },
+        { name: 'Тыква', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Яблоко', amount: 50, unit: 'г', aisle: 'fruits' },
+        { name: 'Йогурт греческий', amount: 30, unit: 'г', aisle: 'dairy' },
+        { name: 'Рисовая мука', amount: 10, unit: 'г', aisle: 'grains' },
+        { name: 'Корица', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Натрите тыкву и яблоко на мелкой терке, слегка отожмите лишний сок.',
+        'Смешайте творог, греческий йогурт, рисовую муку, корицу и тертые тыкву с яблоком до однородной массы.',
+        'Выложите в небольшую форму и запекайте при 180 °C около 20–25 минут до румяной корочки.'
       ]
     }
   ];

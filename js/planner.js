@@ -249,7 +249,7 @@
   }
 
   function isBatchSlot(slot, prefs) {
-    if (slot === 'fruit' || slot === 'salad') return false;
+    if (slot === 'fruit' || slot === 'salad' || slot === 'dessert') return false;
     if (prefs.prepDays <= 1) return false;
     if (prefs.prepAllMeals) return true;
     return slot === 'lunch' || slot === 'dinner';
@@ -976,7 +976,7 @@
     ];
     var isCombinedSlot = slot === 'lunch_dinner';
     var mealsPerDay = isCombinedSlot ? 2 : 1;
-    if (slot === 'fruit' || slot === 'salad') {
+    if (slot === 'fruit' || slot === 'salad' || slot === 'dessert') {
       var shortDay = (daysMeta[dayIndex] && daysMeta[dayIndex].short) || '';
       return {
         isBatch: false,
@@ -1459,7 +1459,8 @@
       lunch: 'Обед',
       dinner: 'Ужин',
       salad: 'Салат к ужину',
-      fruit: 'Фрукты'
+      fruit: 'Фрукты',
+      dessert: 'ПП-десерт'
     };
 
     var peopleSummary = peopleList.map(function (per) {

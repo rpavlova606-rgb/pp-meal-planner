@@ -6,7 +6,7 @@
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v20',
+    plan: 'pp_plan_v21',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -736,7 +736,7 @@
       }).join(' · ');
       discEl.innerHTML =
         '⏰ Режим: Завтрак ~08:00 · Обед ~13:00 · Ужин ~18:30 (интервал ~5 ч)<br>' +
-        '✨ Свободный запас: ' + discParts + ' — горсть несоленых орехов (~20–30 г), ягоды/сухофрукты к чаю или долька темного шоколада';
+        '✨ Свободный запас: ' + discParts + ' — горсть несоленых орехов (~20–30 г), ягоды/сухофрукты к чаю, долька темного шоколада или ПП-десерт из раздела «Рецепты»';
       discEl.hidden = false;
     }
 
@@ -746,7 +746,8 @@
       dinner: { label: 'Ужин', color: '#4F46E5', emoji: '🌙' },
       lunch_dinner: { label: 'Обед и ужин', color: '#059669', emoji: '🍲' },
       salad: { label: 'Салат к ужину', color: '#16A34A', emoji: '🥬' },
-      fruit: { label: 'Фрукты', color: '#DB2777', emoji: '🍎' }
+      fruit: { label: 'Фрукты', color: '#DB2777', emoji: '🍎' },
+      dessert: { label: 'ПП-десерт', color: '#9333EA', emoji: '🍮' }
     };
 
     var isSameLD = !!(dayPlan.meals && dayPlan.meals.lunch && dayPlan.meals.lunch === dayPlan.meals.dinner);
@@ -947,7 +948,8 @@
       dinner: 'Ужин',
       lunch_dinner: 'Обед + ужин',
       salad: 'Салат к ужину',
-      fruit: 'Фрукты'
+      fruit: 'Фрукты',
+      dessert: 'ПП-десерт'
     };
 
     var pc = refWeek.proteinCounts;
@@ -1201,7 +1203,8 @@
       { id: 'lunch', label: 'Только обед' },
       { id: 'dinner', label: 'Только ужин' },
       { id: 'salad', label: 'Салат к ужину' },
-      { id: 'fruit', label: 'Фрукты' }
+      { id: 'fruit', label: 'Фрукты' },
+      { id: 'dessert', label: 'ПП-десерт' }
     ].map(function (s) {
       var sel = s.id === defaultAssignSlot ? ' selected' : '';
       return '<option value="' + s.id + '"' + sel + '>' + s.label + '</option>';
@@ -2160,7 +2163,8 @@
       { id: 'lunch', label: 'Только обед' },
       { id: 'dinner', label: 'Только ужин' },
       { id: 'salad', label: 'Салат к ужину' },
-      { id: 'fruit', label: 'Фрукты' }
+      { id: 'fruit', label: 'Фрукты' },
+      { id: 'dessert', label: 'ПП-десерт' }
     ].map(function (s) {
       return '<option value="' + s.id + '"' + (s.id === defaultFridgeSlot ? ' selected' : '') + '>' + s.label + '</option>';
     }).join('');
