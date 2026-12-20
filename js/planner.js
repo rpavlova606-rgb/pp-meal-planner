@@ -2076,6 +2076,13 @@
     return d.getFullYear() + '-' + (mm < 10 ? '0' + mm : mm) + '-' + (dd < 10 ? '0' + dd : dd);
   }
 
+  function getCurrentWeekStartYmd(dateObj) {
+    var d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? new Date(dateObj.getTime()) : new Date();
+    var offsetToMonday = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - offsetToMonday);
+    return formatDateYmd(d);
+  }
+
   function shiftMonthKey(monthKey, deltaMonths) {
     var m = /^(\d{4})-(\d{2})$/.exec(String(monthKey || ''));
     if (!m) return monthKey;
@@ -2292,6 +2299,7 @@
     MONTHLY_TREAT_PRESETS: MONTHLY_TREAT_PRESETS,
     getMonthKey: getMonthKey,
     getMonthLabelRu: getMonthLabelRu,
+    getCurrentWeekStartYmd: getCurrentWeekStartYmd,
     getCafeCuisineById: getCafeCuisineById,
     detectCuisineIdFromText: detectCuisineIdFromText,
     normalizeCafeHistory: normalizeCafeHistory,

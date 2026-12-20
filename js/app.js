@@ -5,7 +5,7 @@
   var Planner = PPApp.Planner;
   var RecipeGenerator = PPApp.RecipeGenerator;
 
-  var APP_VERSION = 'v41';
+  var APP_VERSION = 'v42';
 
   var STORAGE_KEYS = {
     plan: 'pp_plan_v23',
@@ -924,7 +924,7 @@
 
     if (countEl) countEl.textContent = String(split.remainingActive);
     var scope = getShoppingScope();
-    var cafeDeductionNote = getActiveCafeSkipSlots(scope) ? ' · без 1 приема (кафе)' : '';
+    var cafeDeductionNote = getActiveCafeSkipSlots(scope) ? ' · учтены кафе / вне плана' : '';
     if (metaEl) metaEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ') · ' + split.totalActive + ' поз.' + cafeDeductionNote;
     document.querySelectorAll('#plan-shop-horizon [data-shop-days]').forEach(function (btn) {
       btn.classList.toggle('seg-control__btn--active', Number(btn.getAttribute('data-shop-days')) === state.shopDays);
@@ -1052,7 +1052,9 @@
 
   function renderOffPlanSection(dayIdx) {
     var mem = Planner.getMonthlyBalanceStatus(state.mealHistory, new Date());
-    var dayLogs = mem.monthLogs.filter(function (e) { return e.dayIdx === dayIdx; });
+    var weekStartYmd = Planner.getCurrentWeekStartYmd(new Date());
+    var dayLogs = mem.monthLogs.filter(function (e) { return e.dayIdx === dayIdx && e.date >= weekStartYmd; });
+    var earlierMonthLogs = mem.monthLogs.filter(function (e) { return e.date < weekStartYmd; });
     var levelLabels = { monthly: '1 раз в мес.', semi_monthly: '1–2 раза в мес.', regular: 'вне плана' };
 
     var html = '<div class="offplan-box">';
@@ -1101,6 +1103,10 @@
           '<button type="button" class="btn btn--primary btn--sm" data-offplan-save="1">Сохранить</button>' +
         '</div>';
       html += '<div class="offplan-hint">🧠 ' + escapeHtml(mem.summaryText) + '</div>';
+      if (earlierMonthLogs.length > 0) {
+        var earlierList = earlierMonthLogs.slice(0, 5).map(function (el) { return el.emoji + ' ' + el.title; }).join(', ');
+        html += '<div class="offplan-hint">📅 В этом месяце ранее: ' + escapeHtml(earlierList) + '</div>';
+      }
       html += '</div>';
     }
     html += '</div>';
@@ -1726,10 +1732,12 @@
     if (!scope || scope.multiplier !== 1) return null;
     var skip = {};
     var hasAny = false;
+    var weekStartYmd = Planner.getCurrentWeekStartYmd(new Date());
     var cafeCtx = getActiveCafeContext();
     if (cafeCtx.info.isCompletedThisMonth && cafeCtx.info.currentEntry) {
       var ce = cafeCtx.info.currentEntry;
-      if (!Array.isArray(scope.dayIndices) || scope.dayIndices.indexOf(ce.dayIdx) !== -1) {
+      var cafeThisWeek = !ce.date || ce.date >= weekStartYmd;
+      if (cafeThisWeek && (!Array.isArray(scope.dayIndices) || scope.dayIndices.indexOf(ce.dayIdx) !== -1)) {
         if (ce.slot === 'lunch_dinner') {
           skip[ce.dayIdx + ':lunch'] = true;
           skip[ce.dayIdx + ':dinner'] = true;
@@ -1742,6 +1750,7 @@
     var mem = Planner.getMonthlyBalanceStatus(state.mealHistory, new Date());
     mem.monthLogs.forEach(function (ol) {
       if (!ol || ol.slot === 'extra') return;
+      if (ol.date && ol.date < weekStartYmd) return;
       if (Array.isArray(scope.dayIndices) && scope.dayIndices.indexOf(ol.dayIdx) === -1) return;
       if (ol.slot === 'lunch_dinner') {
         skip[ol.dayIdx + ':lunch'] = true;
@@ -1860,7 +1869,7 @@
     var scope = getShoppingScope();
     var subEl = document.getElementById('shopping-subtitle');
     if (subEl) {
-      var cafeNoteShop = getActiveCafeSkipSlots(scope) ? ' · без 1 приема (кафе)' : '';
+      var cafeNoteShop = getActiveCafeSkipSlots(scope) ? ' · учтены кафе / вне плана' : '';
       subEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ')' + cafeNoteShop;
     }
     document.querySelectorAll('#shopping-horizon-bar [data-shop-days]').forEach(function (btn) {
@@ -2935,11 +2944,18 @@
           return;
         }
         var opSlot = opSlotEl ? opSlotEl.value : 'lunch_dinner';
+        var draftPreset = state.offPlanDraftPreset || '';
+        if (draftPreset) {
+          var matchedPr = Planner.MONTHLY_TREAT_PRESETS.find(function (x) { return x.id === draftPreset; });
+          if (!matchedPr || matchedPr.label.toLowerCase() !== opTitle.toLowerCase()) {
+            draftPreset = '';
+          }
+        }
         state.mealHistory = Planner.addOffPlanLog(state.mealHistory, {
           dayIdx: state.selectedDayIdx,
           slot: opSlot,
           title: opTitle,
-          presetId: state.offPlanDraftPreset
+          presetId: draftPreset
         });
         saveJson(STORAGE_KEYS.mealHistory, state.mealHistory);
         state.offPlanFormOpen = false;
