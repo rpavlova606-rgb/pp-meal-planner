@@ -5,7 +5,7 @@
   var Planner = PPApp.Planner;
   var RecipeGenerator = PPApp.RecipeGenerator;
 
-  var APP_VERSION = 'v42';
+  var APP_VERSION = 'v43';
 
   var STORAGE_KEYS = {
     plan: 'pp_plan_v23',
@@ -819,13 +819,13 @@
         ? !!(state.lockedMeals[state.selectedDayIdx + ':lunch'] || state.lockedMeals[state.selectedDayIdx + ':dinner'])
         : !!state.lockedMeals[state.selectedDayIdx + ':' + slot];
       var cafeHintHtml = '';
-      if (isCafeTargetSlot) {
-        cafeHintHtml = cafeInfo.isCompletedThisMonth
+      if (isCafeTargetSlot && !cafeCtx.isCompletedEarlierThisMonth) {
+        cafeHintHtml = cafeCtx.isCompletedThisWeek
           ? '<span class="meal-card__cafe-hint meal-card__cafe-hint--done"> (заменено на поход в кафе ✓)</span>'
           : '<span class="meal-card__cafe-hint"> (можно заменить на поход в кафе)</span>';
       }
       html +=
-        '<article class="meal-card' + (isEaten ? ' meal-card--eaten' : '') + (isCafeTargetSlot && cafeInfo.isCompletedThisMonth ? ' meal-card--cafe' : '') + '" data-open-recipe="' + escapeHtml(r.id) + '" data-open-day="' + state.selectedDayIdx + '" data-open-slot="' + slot + '">' +
+        '<article class="meal-card' + (isEaten ? ' meal-card--eaten' : '') + (isCafeTargetSlot && cafeCtx.isCompletedThisWeek ? ' meal-card--cafe' : '') + '" data-open-recipe="' + escapeHtml(r.id) + '" data-open-day="' + state.selectedDayIdx + '" data-open-slot="' + slot + '">' +
           '<div class="meal-card__thumb" style="background:linear-gradient(135deg,' + grad[0] + ',' + grad[1] + ')">' +
             '<span>' + escapeHtml(r.emoji || meta.emoji) + '</span>' +
           '</div>' +
@@ -844,17 +844,22 @@
             '<button type="button" class="swap-btn" data-swap-slot="' + slot + '" title="Заменить блюдо" aria-label="Заменить блюдо">↻</button>' +
           '</div>' +
         '</article>';
-      if (isCafeTargetSlot) {
+      if (isCafeTargetSlot && !cafeCtx.isCompletedEarlierThisMonth) {
         html += renderCafeOutingBox(cafeInfo, slot);
         cafeBoxRendered = true;
       }
     });
 
-    if (!isCafeDay && !cafeBoxRendered) {
+    if ((!isCafeDay || cafeCtx.isCompletedEarlierThisMonth) && !cafeBoxRendered) {
       var recMini = cafeInfo.recommendedCuisine;
       var entMini = cafeInfo.currentEntry;
       var targetDayShort = (PPApp.DAYS[cafeCtx.targetDayIdx] && PPApp.DAYS[cafeCtx.targetDayIdx].short) || 'Сб';
-      if (cafeInfo.isCompletedThisMonth && entMini) {
+      if (cafeCtx.isCompletedEarlierThisMonth && entMini) {
+        html +=
+          '<div class="cafe-mini-banner cafe-mini-banner--done">' +
+            '<span class="cafe-mini-banner__text">🎉 Поход в кафе в ' + escapeHtml(cafeInfo.monthLabel) + ' уже был (' + escapeHtml(entMini.date + ': ' + entMini.cuisineLabel + (entMini.dishes ? ' — ' + entMini.dishes : '')) + ') — следующая идея в следующем месяце!</span>' +
+          '</div>';
+      } else if (cafeInfo.isCompletedThisMonth && entMini) {
         html +=
           '<div class="cafe-mini-banner cafe-mini-banner--done">' +
             '<span class="cafe-mini-banner__text">🎉 Поход в кафе в ' + escapeHtml(cafeInfo.monthLabel) + ' уже отмечен (' + escapeHtml(entMini.cuisineLabel + (entMini.dishes ? ': ' + entMini.dishes : '')) + ') — учтем в следующем месяце!</span>' +
@@ -972,11 +977,25 @@
   }
 
   function getActiveCafeContext() {
-    var info = Planner.getMonthlyCafeRecommendation(state.cafeHistory, new Date());
+    var now = new Date();
+    var info = Planner.getMonthlyCafeRecommendation(state.cafeHistory, now);
+    var weekStartYmd = Planner.getCurrentWeekStartYmd(now);
+    var isCompletedThisWeek = !!(
+      info.isCompletedThisMonth &&
+      info.currentEntry &&
+      (!info.currentEntry.date || info.currentEntry.date >= weekStartYmd)
+    );
+    var isCompletedEarlierThisMonth = !!(info.isCompletedThisMonth && !isCompletedThisWeek);
     var targetDayIdx = info.currentEntry
       ? info.currentEntry.dayIdx
       : (state.cafeDayOverride !== null ? state.cafeDayOverride : 5);
-    return { info: info, targetDayIdx: targetDayIdx };
+    return {
+      info: info,
+      targetDayIdx: targetDayIdx,
+      weekStartYmd: weekStartYmd,
+      isCompletedThisWeek: isCompletedThisWeek,
+      isCompletedEarlierThisMonth: isCompletedEarlierThisMonth
+    };
   }
 
   function renderCafeOutingBox(cafeInfo, slot) {
@@ -1123,8 +1142,8 @@
       var combined = Planner.computeDayCombinedInfo(dayPlan, recipeMap, state.prefs);
       var active = idx === state.selectedDayIdx ? ' day-pill--active' : '';
       var todayCls = idx === todayIdx ? ' day-pill--today' : '';
-      var cafeDot = idx === cafeCtx.targetDayIdx
-        ? ' <span class="day-pill__cafe" title="Поход в кафе раз в месяц">' + (cafeCtx.info.isCompletedThisMonth ? '🎉' : '🍽️') + '</span>'
+      var cafeDot = (idx === cafeCtx.targetDayIdx && !cafeCtx.isCompletedEarlierThisMonth)
+        ? ' <span class="day-pill__cafe" title="Поход в кафе раз в месяц">' + (cafeCtx.isCompletedThisWeek ? '🎉' : '🍽️') + '</span>'
         : '';
       html +=
         '<button type="button" class="day-pill' + active + todayCls + '" data-day-idx="' + idx + '">' +
@@ -1292,9 +1311,9 @@
             ? '<span class="week-batch-tag week-batch-tag--cook">готовим ' + formatNum(batch.span * mealsPerDay * totalScale) + ' порц.</span>'
             : '<span class="week-batch-tag week-batch-tag--reheat">с ' + escapeHtml(batch.cookDayShort) + '</span>';
         }
-        if (idx === weekCafeCtxMain.targetDayIdx && slot === weekCafeSlot) {
+        if (idx === weekCafeCtxMain.targetDayIdx && slot === weekCafeSlot && !weekCafeCtxMain.isCompletedEarlierThisMonth) {
           var wkEnt = weekCafeCtxMain.info.currentEntry;
-          var cafeLabel = weekCafeCtxMain.info.isCompletedThisMonth && wkEnt
+          var cafeLabel = weekCafeCtxMain.isCompletedThisWeek && wkEnt
             ? ('кафе: ' + escapeHtml(wkEnt.dishes || wkEnt.cuisineLabel))
             : 'можно в кафе';
           badge += '<span class="week-batch-tag week-batch-tag--cafe">' + cafeLabel + '</span>';
@@ -2769,13 +2788,15 @@
     });
 
     document.getElementById('btn-copy-plan').addEventListener('click', function () {
-      var curCafe = getActiveCafeContext().info.currentEntry;
+      var cpCafeCtx = getActiveCafeContext();
+      var curCafe = cpCafeCtx.isCompletedThisWeek ? cpCafeCtx.info.currentEntry : null;
       var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs, curCafe);
       copyToClipboard(text, 'План питания скопирован!');
     });
 
     document.getElementById('btn-share-plan').addEventListener('click', function () {
-      var curCafe = getActiveCafeContext().info.currentEntry;
+      var shCafeCtx = getActiveCafeContext();
+      var curCafe = shCafeCtx.isCompletedThisWeek ? shCafeCtx.info.currentEntry : null;
       var text = Planner.formatPlanAsText(state.plan, getRecipeMap(), state.prefs.people, state.prefs, curCafe);
       shareOrCopy('Сбалансированное меню на неделю', text, 'План скопирован для отправки!');
     });
@@ -3514,6 +3535,26 @@
         state.cafeHistory = Planner.upsertMonthlyCafeEntry(state.cafeHistory, Object.assign({}, swCafeCur, { dayIdx: nextCafeDay }));
         saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
       }
+      var swWeekStart = Planner.getCurrentWeekStartYmd(new Date());
+      if (state.mealHistory && Array.isArray(state.mealHistory.offPlanLogs)) {
+        var movedOffPlan = false;
+        var swappedLogs = state.mealHistory.offPlanLogs.map(function (item) {
+          if (!item || (item.date && item.date < swWeekStart)) return item;
+          if (item.dayIdx === srcIdx) {
+            movedOffPlan = true;
+            return Object.assign({}, item, { dayIdx: targetIdx });
+          }
+          if (item.dayIdx === targetIdx) {
+            movedOffPlan = true;
+            return Object.assign({}, item, { dayIdx: srcIdx });
+          }
+          return item;
+        });
+        if (movedOffPlan) {
+          state.mealHistory = Planner.normalizeMealHistory({ recentWeeks: state.mealHistory.recentWeeks, offPlanLogs: swappedLogs });
+          saveJson(STORAGE_KEYS.mealHistory, state.mealHistory);
+        }
+      }
       saveJson(STORAGE_KEYS.lockedMeals, state.lockedMeals);
       saveJson(STORAGE_KEYS.eatenMeals, state.eatenMeals);
       saveJson(STORAGE_KEYS.plan, state.plan);
@@ -3913,6 +3954,10 @@
     var forceUpdateBtn = document.getElementById('btn-force-update');
     if (forceUpdateBtn) {
       forceUpdateBtn.addEventListener('click', function () {
+        if (location.protocol === 'file:') {
+          showToast('Вы открыли офлайн-файл — чтобы обновить, откройте онлайн-ссылку или скачайте свежий pp-menu-standalone.html');
+          return;
+        }
         showToast('Очищаем кэш и загружаем свежую версию...');
         var tasks = [];
         if (typeof caches !== 'undefined' && caches.keys) {
@@ -3958,7 +4003,7 @@
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'balans-menu-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = 'balans-menu-backup-' + Planner.formatDateYmd(new Date()) + '.json';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

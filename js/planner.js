@@ -2299,6 +2299,7 @@
     MONTHLY_TREAT_PRESETS: MONTHLY_TREAT_PRESETS,
     getMonthKey: getMonthKey,
     getMonthLabelRu: getMonthLabelRu,
+    formatDateYmd: formatDateYmd,
     getCurrentWeekStartYmd: getCurrentWeekStartYmd,
     getCafeCuisineById: getCafeCuisineById,
     detectCuisineIdFromText: detectCuisineIdFromText,
