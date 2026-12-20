@@ -67,6 +67,9 @@
     { key: 'feta', name: 'Сыр фета', aliases: ['фета', 'сыр фета', 'брынза'], role: 'dairy', proteinType: 'dairy_egg', per100: { kcal: 264, p: 14, f: 21, c: 4, fiber: 0 }, defaultAmount: 40, unit: 'г', aisle: 'dairy', cookGroup: 'dairy_cold' },
     { key: 'greek_yogurt', name: 'Йогурт греческий', aliases: ['йогурт', 'греческий йогурт', 'натуральный йогурт'], role: 'dairy', proteinType: 'dairy_egg', per100: { kcal: 66, p: 8.5, f: 2.0, c: 3.5, fiber: 0 }, defaultAmount: 100, unit: 'г', aisle: 'dairy', cookGroup: 'dairy_cold' },
     { key: 'milk', name: 'Молоко', aliases: ['молоко', 'овсяное молоко', 'миндальное молоко'], role: 'dairy', proteinType: 'dairy_egg', per100: { kcal: 45, p: 2.9, f: 1.5, c: 4.8, fiber: 0 }, defaultAmount: 100, unit: 'мл', aisle: 'dairy', cookGroup: 'dairy_cold' },
+    { key: 'millet', name: 'Пшено', aliases: ['пшено', 'пшенка', 'пшенная крупа'], role: 'carb', subType: 'sweet_grain', isComplex: true, per100: { kcal: 348, p: 11.5, f: 3.3, c: 66.5, fiber: 3.6 }, defaultAmount: 45, unit: 'г', aisle: 'grains', cookGroup: 'grain' },
+    { key: 'lavash', name: 'Лаваш цельнозерновой', aliases: ['лаваш', 'лепешка', 'цельнозерновой лаваш'], role: 'carb', subType: 'bread', isComplex: true, per100: { kcal: 235, p: 8.5, f: 1.5, c: 46, fiber: 4.5 }, defaultAmount: 55, unit: 'г', aisle: 'grains', cookGroup: 'bread' },
+    { key: 'pickle', name: 'Огурец соленый', aliases: ['соленый огурец', 'огурец соленый', 'соленые огурцы', 'маринованный огурец'], role: 'veggie', per100: { kcal: 13, p: 0.8, f: 0.1, c: 2.2, fiber: 1.2 }, defaultAmount: 50, unit: 'г', aisle: 'produce', cookGroup: 'veg_raw' },
     { key: 'honey', name: 'Мед', aliases: ['мед', 'мёд'], role: 'fat', per100: { kcal: 304, p: 0.3, f: 0, c: 82, fiber: 0 }, defaultAmount: 5, unit: 'г', aisle: 'pantry', cookGroup: 'fat_dress' },
     { key: 'cocoa', name: 'Какао-порошок', aliases: ['какао', 'какао-порошок'], role: 'fat', per100: { kcal: 228, p: 20, f: 14, c: 12, fiber: 33 }, defaultAmount: 5, unit: 'г', aisle: 'pantry', cookGroup: 'fat_dress' }
   ];
@@ -74,19 +77,19 @@
   var QUICK_INGREDIENTS = [
     {
       group: 'Белок',
-      items: ['Курица', 'Индейка', 'Говядина', 'Стейк лосося', 'Тунец', 'Минтай', 'Горбуша', 'Скумбрия', 'Яйца', 'Творог', 'Тофу']
+      items: ['Курица', 'Индейка', 'Говядина', 'Минтай', 'Горбуша', 'Скумбрия', 'Тунец', 'Яйца', 'Творог', 'Стейк лосося']
     },
     {
       group: 'Сложные углеводы',
-      items: ['Гречка', 'Овсянка', 'Рисовая мука', 'Бурый рис', 'Киноа', 'Булгур', 'Паста', 'Батат', 'Нут', 'Чечевица', 'Цельнозерновой хлеб']
+      items: ['Гречка', 'Овсянка', 'Пшено', 'Картофель', 'Бурый рис', 'Булгур', 'Паста', 'Фасоль', 'Чечевица', 'Лаваш', 'Цельнозерновой хлеб', 'Рисовая мука']
     },
     {
       group: 'Овощи и фрукты',
-      items: ['Стручковая фасоль', 'Кабачок', 'Огурец', 'Томаты', 'Болгарский перец', 'Шпинат', 'Шампиньоны', 'Ягоды', 'Банан', 'Яблоко', 'Груша']
+      items: ['Капуста', 'Морковь', 'Свекла', 'Кабачок', 'Огурец', 'Томаты', 'Болгарский перец', 'Стручковая фасоль', 'Тыква', 'Шампиньоны', 'Яблоко', 'Банан', 'Груша']
     },
     {
       group: 'Полезные жиры и молочка',
-      items: ['Оливковое масло', 'Орехи', 'Семена чиа', 'Сыр', 'Греческий йогурт', 'Хумус', 'Молоко']
+      items: ['Оливковое масло', 'Сыр', 'Греческий йогурт', 'Молоко', 'Орехи']
     }
   ];
 
@@ -108,6 +111,7 @@
 
     INGREDIENT_DB.forEach(function (entry) {
       if (entry.key === 'pasta' && norm.indexOf('томатн') !== -1) return;
+      if (entry.key === 'cucumber' && norm.indexOf('солен') !== -1) return;
       var candidates = [entry.name].concat(entry.aliases || []);
       candidates.forEach(function (cand) {
         var cNorm = normalizeText(cand);
@@ -954,67 +958,73 @@
     light_cheese: { nom: 'легкий сыр', gen: 'легкого сыра', acc: 'легкий сыр', ins: 'легким сыром', phrases: [['легким сыром', 'ins'], ['легкого сыра', 'gen'], ['легкий сыр', 'nomacc'], ['сыр легкий', 'nomacc'], ['сыром', 'ins'], ['сыра', 'gen'], ['сыр', 'nomacc']] },
     feta: { nom: 'фета', gen: 'феты', acc: 'фету', ins: 'фетой', phrases: [['сыром фета', 'ins'], ['сыра фета', 'gen'], ['сыр фета', 'nomacc'], ['фетой', 'ins'], ['феты', 'gen'], ['фету', 'acc'], ['фета', 'nom']] },
     greek_yogurt: { nom: 'греческий йогурт', gen: 'греческого йогурта', acc: 'греческий йогурт', ins: 'греческим йогуртом', phrases: [['греческим йогуртом', 'ins'], ['греческого йогурта', 'gen'], ['греческий йогурт', 'nomacc'], ['йогурт греческий', 'nomacc'], ['йогуртом', 'ins'], ['йогурта', 'gen'], ['йогурт', 'nomacc']] },
+    millet: { nom: 'пшено', gen: 'пшена', acc: 'пшено', ins: 'пшеном', phrases: [['пшеном', 'ins'], ['пшена', 'gen'], ['пшено', 'nomacc']] },
+    lavash: { nom: 'цельнозерновой лаваш', gen: 'цельнозернового лаваша', acc: 'цельнозерновой лаваш', ins: 'цельнозерновым лавашом', phrases: [['цельнозерновым лавашом', 'ins'], ['цельнозернового лаваша', 'gen'], ['цельнозерновой лаваш', 'nomacc'], ['лаваш цельнозерновой', 'nomacc'], ['лавашом', 'ins'], ['лаваша', 'gen'], ['лаваш', 'nomacc']] },
+    pickle: { nom: 'соленый огурец', gen: 'соленого огурца', acc: 'соленый огурец', ins: 'соленым огурцом', phrases: [['огурец соленый', 'nomacc'], ['соленым огурцом', 'ins'], ['соленого огурца', 'gen'], ['соленый огурец', 'nomacc']] },
     milk: { nom: 'молоко', gen: 'молока', acc: 'молоко', ins: 'молоком', phrases: [['молоком', 'ins'], ['молока', 'gen'], ['молоко', 'nomacc']] }
   };
 
   var SUBSTITUTION_GROUPS = {
-    turkey: ['chicken', 'beef', 'pink_salmon', 'white_fish', 'salmon_steak', 'mackerel', 'tuna', 'tofu'],
-    chicken: ['turkey', 'beef', 'pink_salmon', 'white_fish', 'salmon_steak', 'mackerel', 'tuna', 'tofu'],
-    beef: ['turkey', 'chicken', 'salmon_steak', 'pink_salmon', 'mackerel', 'tofu'],
-    salmon_steak: ['pink_salmon', 'mackerel', 'white_fish', 'turkey', 'chicken', 'beef', 'tuna', 'tofu'],
-    pink_salmon: ['salmon_steak', 'white_fish', 'mackerel', 'turkey', 'chicken', 'tuna', 'tofu'],
-    mackerel: ['salmon_steak', 'pink_salmon', 'white_fish', 'chicken', 'turkey', 'beef', 'tofu'],
-    white_fish: ['pink_salmon', 'salmon_steak', 'mackerel', 'chicken', 'turkey', 'tuna', 'tofu'],
-    tuna: ['pink_salmon', 'white_fish', 'chicken', 'turkey', 'egg', 'tofu', 'cottage_cheese'],
+    turkey: ['chicken', 'beef', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
+    chicken: ['turkey', 'beef', 'pink_salmon', 'white_fish', 'mackerel', 'tuna'],
+    beef: ['chicken', 'turkey', 'pink_salmon', 'white_fish', 'mackerel'],
+    salmon_steak: ['pink_salmon', 'mackerel', 'white_fish', 'chicken', 'turkey', 'beef', 'tuna'],
+    pink_salmon: ['mackerel', 'white_fish', 'chicken', 'turkey', 'tuna'],
+    mackerel: ['pink_salmon', 'white_fish', 'chicken', 'turkey', 'beef'],
+    white_fish: ['pink_salmon', 'mackerel', 'chicken', 'turkey', 'tuna'],
+    tuna: ['chicken', 'turkey', 'pink_salmon', 'white_fish', 'egg', 'cottage_cheese'],
     tofu: ['chicken', 'turkey', 'white_fish', 'pink_salmon', 'cottage_cheese', 'egg'],
-    cottage_cheese: ['soft_curd', 'greek_yogurt', 'tofu', 'feta', 'light_cheese'],
-    soft_curd: ['cottage_cheese', 'greek_yogurt', 'tofu'],
-    egg: ['tofu', 'cottage_cheese', 'turkey', 'chicken', 'tuna'],
+    cottage_cheese: ['soft_curd', 'greek_yogurt', 'light_cheese'],
+    soft_curd: ['cottage_cheese', 'greek_yogurt'],
+    egg: ['chicken', 'turkey', 'cottage_cheese', 'tuna'],
 
-    buckwheat: ['bulgur', 'quinoa', 'brown_rice', 'pasta', 'sweet_potato', 'lentils'],
-    bulgur: ['buckwheat', 'quinoa', 'brown_rice', 'pasta', 'sweet_potato'],
-    brown_rice: ['buckwheat', 'quinoa', 'bulgur', 'pasta', 'sweet_potato'],
-    quinoa: ['bulgur', 'buckwheat', 'brown_rice', 'pasta', 'lentils'],
-    pasta: ['buckwheat', 'bulgur', 'quinoa', 'brown_rice'],
-    sweet_potato: ['potato', 'buckwheat', 'quinoa', 'brown_rice', 'pumpkin'],
-    potato: ['sweet_potato', 'buckwheat', 'brown_rice', 'cauliflower'],
-    chickpeas: ['beans', 'lentils', 'quinoa', 'bulgur'],
-    lentils: ['chickpeas', 'beans', 'buckwheat', 'quinoa'],
-    beans: ['chickpeas', 'lentils', 'buckwheat', 'quinoa'],
-    oats: ['quinoa', 'buckwheat', 'rice_flour'],
+    buckwheat: ['brown_rice', 'bulgur', 'pasta', 'potato', 'millet', 'lentils'],
+    bulgur: ['buckwheat', 'brown_rice', 'pasta', 'potato', 'millet'],
+    brown_rice: ['buckwheat', 'bulgur', 'pasta', 'potato', 'millet'],
+    quinoa: ['buckwheat', 'brown_rice', 'bulgur', 'millet', 'pasta'],
+    pasta: ['buckwheat', 'brown_rice', 'bulgur', 'potato'],
+    millet: ['oats', 'buckwheat', 'brown_rice', 'bulgur'],
+    sweet_potato: ['potato', 'buckwheat', 'brown_rice', 'pumpkin'],
+    potato: ['buckwheat', 'brown_rice', 'bulgur', 'pasta', 'cauliflower'],
+    chickpeas: ['beans', 'lentils', 'buckwheat', 'brown_rice'],
+    lentils: ['beans', 'buckwheat', 'brown_rice', 'bulgur'],
+    beans: ['lentils', 'buckwheat', 'brown_rice', 'bulgur'],
+    oats: ['millet', 'buckwheat', 'rice_flour'],
     rice_flour: ['oats'],
-    bread: ['oats', 'buckwheat'],
+    bread: ['lavash', 'oats', 'buckwheat'],
+    lavash: ['bread', 'oats'],
 
-    cauliflower: ['green_beans', 'zucchini', 'pumpkin', 'spinach'],
-    zucchini: ['eggplant', 'green_beans', 'cauliflower', 'bell_pepper', 'pumpkin'],
-    eggplant: ['zucchini', 'bell_pepper', 'mushrooms', 'green_beans'],
-    green_beans: ['cauliflower', 'zucchini', 'spinach', 'bell_pepper'],
-    spinach: ['green_beans', 'lettuce', 'zucchini', 'mushrooms'],
-    mushrooms: ['zucchini', 'eggplant', 'green_beans', 'bell_pepper'],
-    pumpkin: ['sweet_potato', 'zucchini', 'carrot', 'cauliflower'],
+    cauliflower: ['cabbage', 'green_beans', 'zucchini', 'pumpkin', 'carrot'],
+    zucchini: ['cabbage', 'green_beans', 'cauliflower', 'carrot', 'pumpkin', 'eggplant'],
+    eggplant: ['zucchini', 'cabbage', 'bell_pepper', 'mushrooms', 'green_beans'],
+    green_beans: ['cabbage', 'cauliflower', 'zucchini', 'carrot', 'bell_pepper'],
+    spinach: ['cabbage', 'green_beans', 'lettuce', 'zucchini'],
+    mushrooms: ['zucchini', 'cabbage', 'green_beans', 'bell_pepper', 'carrot'],
+    pumpkin: ['carrot', 'zucchini', 'cauliflower', 'potato'],
     beet: ['carrot', 'pumpkin', 'cabbage', 'zucchini'],
-    carrot: ['bell_pepper', 'pumpkin', 'zucchini', 'tomato'],
-    onion: ['bell_pepper', 'carrot', 'zucchini'],
-    cucumber: ['bell_pepper', 'tomato', 'cabbage', 'lettuce'],
-    tomato: ['bell_pepper', 'cucumber', 'lettuce'],
-    bell_pepper: ['tomato', 'cucumber', 'zucchini', 'green_beans'],
-    lettuce: ['spinach', 'cabbage', 'cucumber'],
-    cabbage: ['lettuce', 'cucumber', 'bell_pepper', 'zucchini'],
+    carrot: ['cabbage', 'pumpkin', 'zucchini', 'bell_pepper', 'tomato'],
+    onion: ['carrot', 'bell_pepper', 'zucchini', 'cabbage'],
+    cucumber: ['cabbage', 'tomato', 'bell_pepper', 'lettuce'],
+    pickle: ['cucumber', 'tomato', 'cabbage'],
+    tomato: ['bell_pepper', 'cucumber', 'cabbage', 'lettuce'],
+    bell_pepper: ['tomato', 'carrot', 'cucumber', 'cabbage', 'zucchini'],
+    lettuce: ['cabbage', 'cucumber', 'tomato'],
+    cabbage: ['carrot', 'zucchini', 'green_beans', 'cucumber', 'bell_pepper'],
 
-    berries: ['banana', 'apple', 'pear', 'kiwi'],
-    banana: ['apple', 'pear', 'berries', 'kiwi'],
-    apple: ['pear', 'banana', 'berries', 'kiwi'],
-    pear: ['apple', 'banana', 'berries', 'kiwi'],
-    kiwi: ['apple', 'pear', 'berries', 'banana'],
+    berries: ['apple', 'banana', 'pear'],
+    banana: ['apple', 'pear'],
+    apple: ['pear', 'banana'],
+    pear: ['apple', 'banana'],
+    kiwi: ['apple', 'pear', 'banana'],
 
-    light_cheese: ['feta', 'tofu', 'cottage_cheese', 'greek_yogurt'],
-    feta: ['light_cheese', 'tofu', 'cottage_cheese'],
-    greek_yogurt: ['soft_curd', 'cottage_cheese', 'hummus'],
+    light_cheese: ['cottage_cheese', 'greek_yogurt'],
+    feta: ['light_cheese', 'cottage_cheese'],
+    greek_yogurt: ['soft_curd', 'cottage_cheese'],
     milk: ['greek_yogurt'],
-    olive_oil: ['nuts', 'hummus'],
-    nuts: ['chia', 'olive_oil'],
+    olive_oil: ['nuts'],
+    nuts: ['olive_oil'],
     chia: ['nuts'],
-    hummus: ['greek_yogurt', 'feta', 'olive_oil']
+    hummus: ['greek_yogurt', 'olive_oil']
   };
 
   var NON_REPLACEABLE_KEYS = {
