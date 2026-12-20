@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Баланс Меню" />
-  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 92 рецепта (включая татарские и русские блюда и свежие салаты к ужину), генератор меню и список покупок." />
+  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 93 рецепта (включая татарские и русские блюда и свежие салаты к ужину), генератор меню и список покупок." />
   <title>Баланс Меню — Сбалансированное питание на неделю</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -3358,7 +3358,7 @@ html[data-theme="dark"] body {
         <div class="section-header-row">
           <div>
             <span class="eyebrow">Сбалансированные блюда</span>
-            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">92</span></h2>
+            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">93</span></h2>
           </div>
           <div class="header-btn-group">
             <button type="button" class="btn btn--primary btn--sm" id="btn-open-fridge-recipes">
@@ -4903,6 +4903,42 @@ html[data-theme="dark"] body {
         'Промойте пшено горячей водой. Нарежьте тыкву маленькими кубиками и варите с пшеном в молоке с небольшим количеством воды 15–18 минут.',
         'За 3 минуты до готовности добавьте кубики яблока и щепотку корицы.',
         'Снимите с огня и дайте настояться под крышкой 3 минуты.'
+      ]
+    },
+    {
+      id: 'b27',
+      title: 'Яичница-глазунья со свежим овощным салатом, зеленью и цельнозерновым тостом',
+      category: 'breakfast',
+      emoji: '🍳',
+      gradient: ['#FEF08A', '#F59E0B'],
+      timeMin: 8,
+      servings: 1,
+      calories: 355,
+      protein: 19.5,
+      fat: 17,
+      carbs: 30,
+      fiber: 6,
+      proteinType: 'dairy_egg',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Классическая яичница-глазунья на капле оливкового масла по правилу здоровой тарелки — со свежими овощами, зеленью и цельнозерновым тостом.',
+      tags: ['russian', 'vegetarian', 'dairy-free', 'quick', 'high-protein', 'complex-carbs', 'healthy-fats'],
+      ingredients: [
+        { name: 'Яйцо куриное', amount: 2, unit: 'шт', aisle: 'dairy' },
+        { name: 'Хлеб цельнозерновой', amount: 55, unit: 'г', aisle: 'grains' },
+        { name: 'Томаты', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 30, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 5, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Смажьте антипригарную сковороду половиной оливкового масла и разогрейте на умеренном огне.',
+        'Аккуратно разбейте яйца, посолите йодированной солью, поперчите и готовьте 3–4 минуты (можно накрыть крышкой на 1 минуту, чтобы белок полностью схватился).',
+        'Нарежьте огурец и томаты, порвите листья салата, добавьте зелень и сбрызните оставшимся оливковым маслом.',
+        'Подсушите ломтик цельнозернового хлеба и подавайте с яичницей-глазуньей и свежим салатом.'
       ]
     },
 
@@ -10342,7 +10378,7 @@ html[data-theme="dark"] body {
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v18',
+    plan: 'pp_plan_v19',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',

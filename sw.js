@@ -1,13 +1,13 @@
-const CACHE_NAME = 'pp-menu-v33';
+const CACHE_NAME = 'pp-menu-v34';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=33',
+  './styles.css?v=34',
   './manifest.json',
-  './js/recipes.js?v=33',
-  './js/planner.js?v=33',
-  './js/recipe-generator.js?v=33',
-  './js/app.js?v=33',
+  './js/recipes.js?v=34',
+  './js/planner.js?v=34',
+  './js/recipe-generator.js?v=34',
+  './js/app.js?v=34',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png'
