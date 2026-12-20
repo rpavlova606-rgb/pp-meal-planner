@@ -6,7 +6,7 @@
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v17',
+    plan: 'pp_plan_v18',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -701,9 +701,16 @@
           (sameDayLD ? '✓ Обед = ужин' : '! Разные обед/ужин') + '</span>'
       : '<span class="plate-pill ' + (c.varietyOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
           (c.varietyOk ? '✓' : '!') + ' Разный белок</span>';
+    var prodGramsList = combined.people.map(function (e) { return e.balance.checks.produceGrams || 0; });
+    var minProd = Math.min.apply(null, prodGramsList);
+    var maxProd = Math.max.apply(null, prodGramsList);
+    var allProdOk = combined.people.every(function (e) { return !!e.balance.checks.produceOk; });
+    var prodLabel = minProd === maxProd ? (minProd + ' г') : (minProd + '–' + maxProd + ' г');
     checksEl.innerHTML =
       '<span class="plate-pill ' + (c.macrosOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
         (c.macrosOk ? '✓' : '!') + ' БЖУ баланс</span>' +
+      '<span class="plate-pill ' + (allProdOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
+        (allProdOk ? '✓' : '!') + ' Овощи/фрукты ' + prodLabel + '</span>' +
       '<span class="plate-pill ' + (c.fiberOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
         (c.fiberOk ? '✓' : '!') + ' Клетчатка</span>' +
       '<span class="plate-pill ' + (c.hasComplexCarbs ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
@@ -727,7 +734,9 @@
         var buf = Math.max(80, Math.round((entry.norm.targetCalories * 0.06) / 10) * 10);
         return ic + ' ~' + buf + ' ккал';
       }).join(' · ');
-      discEl.textContent = '✨ Свободный запас: ' + discParts + ' (на кофе, мед или дольку темного шоколада без вреда для баланса)';
+      discEl.innerHTML =
+        '⏰ Режим: Завтрак ~08:00 · Обед ~13:00 · Ужин ~18:30 (интервал ~5 ч)<br>' +
+        '✨ Свободный запас: ' + discParts + ' — горсть несоленых орехов (~20–30 г), ягоды/сухофрукты к чаю или долька темного шоколада';
       discEl.hidden = false;
     }
 

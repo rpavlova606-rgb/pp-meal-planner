@@ -3149,3 +3149,32 @@ html[data-theme="dark"] body {
   border-color: #6b4e18;
   color: #fde68a;
 }
+
+.nutrition-note--legumes {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+[data-theme="dark"] .nutrition-note--legumes {
+  background: #142e22;
+  border-color: #1f4f38;
+  color: #86efac;
+}
+
+.health-ref-note {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f4f8f5;
+  border: 1px dashed var(--border);
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--muted);
+}
+
+[data-theme="dark"] .health-ref-note {
+  background: #1a2420;
+  border-color: #2f4238;
+  color: #b7c9be;
+}

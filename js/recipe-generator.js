@@ -40,6 +40,7 @@
     { key: 'zucchini', name: 'Кабачок', aliases: ['кабачок', 'кабачки', 'цукини'], role: 'veggie', per100: { kcal: 24, p: 0.6, f: 0.3, c: 4.6, fiber: 1.0 }, defaultAmount: 140, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
     { key: 'eggplant', name: 'Баклажан', aliases: ['баклажан', 'баклажаны'], role: 'veggie', per100: { kcal: 25, p: 1.0, f: 0.2, c: 5.9, fiber: 3.0 }, defaultAmount: 130, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
     { key: 'cucumber', name: 'Огурец', aliases: ['огурец', 'огурцы'], role: 'veggie', per100: { kcal: 15, p: 0.8, f: 0.1, c: 2.8, fiber: 0.7 }, defaultAmount: 100, unit: 'г', aisle: 'produce', cookGroup: 'veg_raw' },
+    { key: 'radish', name: 'Редис', aliases: ['редис', 'редиска'], role: 'veggie', per100: { kcal: 16, p: 1.2, f: 0.1, c: 3.4, fiber: 1.6 }, defaultAmount: 80, unit: 'г', aisle: 'produce', cookGroup: 'veg_raw' },
     { key: 'tomato', name: 'Томаты', aliases: ['томаты', 'помидор', 'помидоры', 'черри', 'томаты черри'], role: 'veggie', per100: { kcal: 20, p: 1.1, f: 0.2, c: 3.8, fiber: 1.2 }, defaultAmount: 110, unit: 'г', aisle: 'produce', cookGroup: 'veg_raw' },
     { key: 'bell_pepper', name: 'Перец болгарский', aliases: ['перец', 'болгарский перец', 'сладкий перец'], role: 'veggie', per100: { kcal: 27, p: 1.3, f: 0.3, c: 5.3, fiber: 1.7 }, defaultAmount: 80, unit: 'г', aisle: 'produce', cookGroup: 'veg_raw' },
     { key: 'spinach', name: 'Шпинат', aliases: ['шпинат'], role: 'veggie', per100: { kcal: 23, p: 2.9, f: 0.4, c: 2.0, fiber: 2.2 }, defaultAmount: 50, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
@@ -920,6 +921,10 @@
       nom: 'картофель', gen: 'картофеля', acc: 'картофель', ins: 'картофелем',
       phrases: [['картофелем', 'ins'], ['картофеля', 'gen'], ['картофель', 'nomacc'], ['картошкой', 'ins'], ['картошки', 'gen'], ['картошку', 'acc'], ['картошка', 'nom']]
     },
+    radish: {
+      nom: 'редис', gen: 'редиса', acc: 'редис', ins: 'редисом',
+      phrases: [['редисом', 'ins'], ['редиса', 'gen'], ['редис', 'nomacc'], ['редиской', 'ins'], ['редиски', 'gen'], ['редиску', 'acc'], ['редиска', 'nom']]
+    },
     chickpeas: {
       nom: 'нут', gen: 'нута', acc: 'нут', ins: 'нутом',
       phrases: [['отварным нутом', 'ins'], ['отварного нута', 'gen'], ['отварной нут', 'nomacc'], ['нут отварной', 'nomacc'], ['нутом', 'ins'], ['нута', 'gen'], ['нут', 'nomacc']]
@@ -1010,6 +1015,7 @@
     beet: ['carrot', 'pumpkin', 'cabbage', 'zucchini'],
     carrot: ['cabbage', 'pumpkin', 'zucchini', 'bell_pepper', 'tomato'],
     onion: ['carrot', 'bell_pepper', 'zucchini', 'cabbage'],
+    radish: ['cucumber', 'tomato', 'cabbage', 'bell_pepper'],
     cucumber: ['cabbage', 'tomato', 'bell_pepper', 'lettuce'],
     pickle: ['cucumber', 'tomato', 'cabbage'],
     tomato: ['bell_pepper', 'cucumber', 'cabbage', 'lettuce'],

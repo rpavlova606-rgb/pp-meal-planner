@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Баланс Меню" />
-  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 90 рецептов (включая татарские и русские блюда и свежие салаты к ужину), генератор меню и список покупок." />
+  <meta name="description" content="Сбалансированное питание на неделю по принципам Гарвардской тарелки и БЖУ ВОЗ: 92 рецепта (включая татарские и русские блюда и свежие салаты к ужину), генератор меню и список покупок." />
   <title>Баланс Меню — Сбалансированное питание на неделю</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -3165,6 +3165,35 @@ html[data-theme="dark"] body {
   color: #fde68a;
 }
 
+.nutrition-note--legumes {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+[data-theme="dark"] .nutrition-note--legumes {
+  background: #142e22;
+  border-color: #1f4f38;
+  color: #86efac;
+}
+
+.health-ref-note {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f4f8f5;
+  border: 1px dashed var(--border);
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--muted);
+}
+
+[data-theme="dark"] .health-ref-note {
+  background: #1a2420;
+  border-color: #2f4238;
+  color: #b7c9be;
+}
+
 </style>
 </head>
 <body>
@@ -3329,7 +3358,7 @@ html[data-theme="dark"] body {
         <div class="section-header-row">
           <div>
             <span class="eyebrow">Сбалансированные блюда</span>
-            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">90</span></h2>
+            <h2 class="section-heading">Рецепты <span class="count-pill" id="recipes-count">92</span></h2>
           </div>
           <div class="header-btn-group">
             <button type="button" class="btn btn--primary btn--sm" id="btn-open-fridge-recipes">
@@ -3450,6 +3479,7 @@ html[data-theme="dark"] body {
               <button type="button" class="text-btn" id="btn-settings-edit-people">✏️ Изменить</button>
             </div>
             <div id="settings-people-summary" class="people-summary-list"></div>
+            <div class="health-ref-note">📏 Ориентиры НМИЦ ТПМ: контролируйте вес и талию 1 раз в месяц утром натощак (норма талии: &lt;102 см для мужчин, &lt;88 см для женщин) · цель по активности — ~10 000 шагов/день.</div>
           </div>
 
           <div class="form-group">
@@ -4995,9 +5025,9 @@ html[data-theme="dark"] body {
       timeMin: 20,
       servings: 1,
       calories: 440,
-      protein: 29.5,
+      protein: 29,
       fat: 14.5,
-      carbs: 48,
+      carbs: 49,
       fiber: 8,
       proteinType: 'poultry',
       hasVeggies: true,
@@ -5011,14 +5041,15 @@ html[data-theme="dark"] body {
         { name: 'Стручковая фасоль', amount: 150, unit: 'г', aisle: 'produce' },
         { name: 'Морковь', amount: 60, unit: 'г', aisle: 'produce' },
         { name: 'Оливковое масло', amount: 11, unit: 'мл', aisle: 'pantry' },
-        { name: 'Соевый соус', amount: 10, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 10, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
         { name: 'Соль и специи', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
       ],
       steps: [
         'Отварите бурый рис до готовности (20–25 минут).',
         'Куриное филе нарежьте полосками, морковь соломкой и обжарьте на сковороде с оливковым маслом 6–7 минут.',
         'Добавьте стручковую фасоль и готовьте еще 5–6 минут под крышкой.',
-        'Выложите в миску теплый бурый рис, курицу с овощами и сбрызните соевым соусом.'
+        'Выложите в миску теплый бурый рис, курицу с овощами, сбрызните лимонным соком и посыпьте зеленью.'
       ]
     },
     {
@@ -5102,10 +5133,10 @@ html[data-theme="dark"] body {
       gradient: ['#E7E5E4', '#78716C'],
       timeMin: 18,
       servings: 1,
-      calories: 420,
-      protein: 30.5,
+      calories: 415,
+      protein: 29.5,
       fat: 14,
-      carbs: 42,
+      carbs: 43,
       fiber: 5,
       proteinType: 'poultry',
       hasVeggies: true,
@@ -5120,14 +5151,15 @@ html[data-theme="dark"] body {
         { name: 'Огурец', amount: 110, unit: 'г', aisle: 'produce' },
         { name: 'Лук репчатый', amount: 30, unit: 'г', aisle: 'produce' },
         { name: 'Оливковое масло', amount: 10, unit: 'мл', aisle: 'pantry' },
-        { name: 'Соевый соус', amount: 15, unit: 'мл', aisle: 'pantry' },
+        { name: 'Лимонный сок', amount: 10, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
         { name: 'Сухой чеснок и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
       ],
       steps: [
         'Отварите бурый рис до готовности (20–25 минут).',
         'Нарежьте шампиньоны пластинками, лук мелко порубите, куриное филе нарежьте небольшими кубиками.',
         'Обжарьте лук, курицу и шампиньоны на сковороде с оливковым маслом 7–8 минут до готовности и испарения влаги.',
-        'Всыпьте бурый рис, влейте соевый соус, добавьте сухой чеснок и перец, прогрейте 2 минуты.',
+        'Всыпьте бурый рис, добавьте сухой чеснок, перец и лимонный сок, прогрейте 2 минуты и посыпьте зеленью.',
         'Подавайте со свежим нарезанным огурцом для дополнительной клетчатки.'
       ]
     },
@@ -6385,6 +6417,43 @@ html[data-theme="dark"] body {
         'Подавайте горячий стейк семги с гречкой, запеченными овощами и свежей зеленью.'
       ]
     },
+    {
+      id: 'd19',
+      title: 'Перец фаршированный курицей, бурым рисом и зеленью',
+      category: 'dinner',
+      emoji: '🫑',
+      gradient: ['#FDE68A', '#DC2626'],
+      timeMin: 35,
+      servings: 1,
+      calories: 410,
+      protein: 28.5,
+      fat: 10.5,
+      carbs: 50,
+      fiber: 8,
+      proteinType: 'poultry',
+      hasVeggies: true,
+      hasComplexCarbs: true,
+      hasHealthyFats: true,
+      description: 'Классическое домашнее русское блюдо из рекомендаций НМИЦ ТПМ: сочный болгарский перец с курицей, бурым рисом и зеленью.',
+      tags: ['russian', 'dairy-free', 'high-protein', 'complex-carbs', 'high-fiber'],
+      ingredients: [
+        { name: 'Перец болгарский', amount: 150, unit: 'г', aisle: 'produce' },
+        { name: 'Куриное филе', amount: 90, unit: 'г', aisle: 'meat' },
+        { name: 'Бурый рис', amount: 45, unit: 'г', aisle: 'grains' },
+        { name: 'Морковь', amount: 45, unit: 'г', aisle: 'produce' },
+        { name: 'Лук репчатый', amount: 35, unit: 'г', aisle: 'produce' },
+        { name: 'Томаты в собственном соку', amount: 90, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 7, unit: 'мл', aisle: 'pantry' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Соль и перец', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Промойте бурый рис и отварите до полуготовности (12–15 минут).',
+        'Измельчите куриное филе в фарш, смешайте с рисом, мелко нарезанным луком, половиной тертой моркови, зеленью, солью и перцем.',
+        'Удалите семена из болгарского перца, плотно начините фаршем и выложите в кастрюлю или глубокую сковороду.',
+        'Добавьте оставшуюся морковь, томаты в собственном соку, оливковое масло и 120 мл воды, тушите под крышкой 25–30 минут. Посыпьте свежей зеленью.'
+      ]
+    },
 
     // ==================== ФРУКТЫ (12) ====================
     {
@@ -7065,6 +7134,39 @@ html[data-theme="dark"] body {
         'Натрите сырую или отварную свеклу и морковь на крупной терке, добавьте зелень.',
         'Заправьте лимонным соком и оливковым маслом, перемешайте и сразу подавайте.'
       ]
+    },
+    {
+      id: 's11',
+      title: 'Свежий салат с редисом, огурцом и зеленью',
+      category: 'salad',
+      emoji: '🥗',
+      gradient: ['#FECDD3', '#16A34A'],
+      timeMin: 5,
+      servings: 1,
+      calories: 85,
+      protein: 2,
+      fat: 6,
+      carbs: 6,
+      fiber: 2,
+      proteinType: 'plant',
+      hasVeggies: true,
+      hasComplexCarbs: false,
+      hasHealthyFats: true,
+      description: 'Хрустящий весенне-летний салат с редисом, огурцом и листьями салата — готовится свежим к ужину.',
+      tags: ['russian', 'vegetarian', 'dairy-free', 'quick', 'high-fiber', 'healthy-fats'],
+      ingredients: [
+        { name: 'Редис', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Огурец', amount: 80, unit: 'г', aisle: 'produce' },
+        { name: 'Салат листовой', amount: 25, unit: 'г', aisle: 'produce' },
+        { name: 'Зелень свежая', amount: 5, unit: 'г', aisle: 'produce' },
+        { name: 'Оливковое масло', amount: 6, unit: 'мл', aisle: 'pantry' },
+        { name: 'Соль', amount: 0, unit: 'по вкусу', aisle: 'pantry' }
+      ],
+      steps: [
+        'Тонко нарежьте редис кружочками, огурец — полукольцами, листья салата порвите руками.',
+        'Добавьте мелко нарубленную зелень и щепотку йодированной соли.',
+        'Заправьте оливковым маслом прямо перед подачей и подавайте свежим к ужину.'
+      ]
     }
   ];
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -7390,6 +7492,13 @@ html[data-theme="dark"] body {
         text: 'Контроль натрия (<2300 мг/д): в составе уже есть соленый продукт — досаливайте блюдо минимально.'
       });
     }
+    if (/(фасоль отварная|чечевиц)/.test(names)) {
+      notes.push({
+        type: 'legumes',
+        icon: '🌿',
+        text: 'Бобовые + зелень: свежий укроп, петрушка или кинза улучшают пищеварение и снижают метеоризм; консервированную фасоль промывайте водой.'
+      });
+    }
     return notes;
   }
 
@@ -7406,7 +7515,7 @@ html[data-theme="dark"] body {
     }
     var colorRe = {
       green: /(огурец|капуста свежая|стручковая фасоль|салат листовой|зелень свежая|кабачок|киви)/,
-      red: /(томат|перец болгарский|яблоко)/,
+      red: /(томат|перец болгарский|яблоко|редис)/,
       orange: /(морковь|тыква|апельсин|мандарин|грейпфрут|хурма|персик|банан|груша)/,
       purple: /(свекла|ягоды|сливы)/,
       white: /(лук репчатый|чеснок|цветная капуста|шампиньоны|картофель)/
@@ -7531,6 +7640,7 @@ html[data-theme="dark"] body {
     var hasHealthyFats = false;
     var lunchType = null;
     var dinnerType = null;
+    var baseProduceG = 0;
 
     if (dayPlan && dayPlan.meals) {
       Object.keys(dayPlan.meals).forEach(function (slot) {
@@ -7541,8 +7651,18 @@ html[data-theme="dark"] body {
         if (r.hasHealthyFats) hasHealthyFats = true;
         if (slot === 'lunch') lunchType = r.proteinType || null;
         if (slot === 'dinner') dinnerType = r.proteinType || null;
+        if (Array.isArray(r.ingredients)) {
+          r.ingredients.forEach(function (ing) {
+            if (!ing || ing.unit !== 'г' || !(Number(ing.amount) > 0)) return;
+            if (ing.aisle !== 'produce' && ing.aisle !== 'fruits') return;
+            if (String(ing.name || '').toLowerCase() === 'картофель') return;
+            baseProduceG += Number(ing.amount);
+          });
+        }
       });
     }
+    var produceGrams = Math.round((baseProduceG * scale) / 10) * 10;
+    var produceOk = produceGrams >= 400;
 
     var pDiff = Math.abs(proteinPct - goal.proteinPct);
     var fDiff = Math.abs(fatPct - goal.fatPct);
@@ -7610,6 +7730,8 @@ html[data-theme="dark"] body {
         plateOk: plateOk,
         varietyOk: varietyOk,
         veggiesMeals: veggiesMeals,
+        produceGrams: produceGrams,
+        produceOk: produceOk,
         hasComplexCarbs: hasComplexCarbs,
         hasHealthyFats: hasHealthyFats
       },
@@ -8393,7 +8515,7 @@ html[data-theme="dark"] body {
               /(соль|перец|спец|чеснок|паприк|трав|куркум|лавровый|зира)/.test(key)
             ) {
               key = 'соль и специи';
-              rawName = 'Соль и специи (проверить дома)';
+              rawName = 'Йодированная соль и специи (проверить дома)';
             }
 
             if (!byKey[key]) {
@@ -8850,6 +8972,7 @@ html[data-theme="dark"] body {
     { key: 'zucchini', name: 'Кабачок', aliases: ['кабачок', 'кабачки', 'цукини'], role: 'veggie', per100: { kcal: 24, p: 0.6, f: 0.3, c: 4.6, fiber: 1.0 }, defaultAmount: 140, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
     { key: 'eggplant', name: 'Баклажан', aliases: ['баклажан', 'баклажаны'], role: 'veggie', per100: { kcal: 25, p: 1.0, f: 0.2, c: 5.9, fiber: 3.0 }, defaultAmount: 130, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
     { key: 'cucumber', name: 'Огурец', aliases: ['огурец', 'огурцы'], role: 'veggie', per100: { kcal: 15, p: 0.8, f: 0.1, c: 2.8, fiber: 0.7 }, defaultAmount: 100, unit: 'г', aisle: 'produce', cookGroup: 'veg_raw' },
+    { key: 'radish', name: 'Редис', aliases: ['редис', 'редиска'], role: 'veggie', per100: { kcal: 16, p: 1.2, f: 0.1, c: 3.4, fiber: 1.6 }, defaultAmount: 80, unit: 'г', aisle: 'produce', cookGroup: 'veg_raw' },
     { key: 'tomato', name: 'Томаты', aliases: ['томаты', 'помидор', 'помидоры', 'черри', 'томаты черри'], role: 'veggie', per100: { kcal: 20, p: 1.1, f: 0.2, c: 3.8, fiber: 1.2 }, defaultAmount: 110, unit: 'г', aisle: 'produce', cookGroup: 'veg_raw' },
     { key: 'bell_pepper', name: 'Перец болгарский', aliases: ['перец', 'болгарский перец', 'сладкий перец'], role: 'veggie', per100: { kcal: 27, p: 1.3, f: 0.3, c: 5.3, fiber: 1.7 }, defaultAmount: 80, unit: 'г', aisle: 'produce', cookGroup: 'veg_raw' },
     { key: 'spinach', name: 'Шпинат', aliases: ['шпинат'], role: 'veggie', per100: { kcal: 23, p: 2.9, f: 0.4, c: 2.0, fiber: 2.2 }, defaultAmount: 50, unit: 'г', aisle: 'produce', cookGroup: 'veg_cook' },
@@ -9730,6 +9853,10 @@ html[data-theme="dark"] body {
       nom: 'картофель', gen: 'картофеля', acc: 'картофель', ins: 'картофелем',
       phrases: [['картофелем', 'ins'], ['картофеля', 'gen'], ['картофель', 'nomacc'], ['картошкой', 'ins'], ['картошки', 'gen'], ['картошку', 'acc'], ['картошка', 'nom']]
     },
+    radish: {
+      nom: 'редис', gen: 'редиса', acc: 'редис', ins: 'редисом',
+      phrases: [['редисом', 'ins'], ['редиса', 'gen'], ['редис', 'nomacc'], ['редиской', 'ins'], ['редиски', 'gen'], ['редиску', 'acc'], ['редиска', 'nom']]
+    },
     chickpeas: {
       nom: 'нут', gen: 'нута', acc: 'нут', ins: 'нутом',
       phrases: [['отварным нутом', 'ins'], ['отварного нута', 'gen'], ['отварной нут', 'nomacc'], ['нут отварной', 'nomacc'], ['нутом', 'ins'], ['нута', 'gen'], ['нут', 'nomacc']]
@@ -9820,6 +9947,7 @@ html[data-theme="dark"] body {
     beet: ['carrot', 'pumpkin', 'cabbage', 'zucchini'],
     carrot: ['cabbage', 'pumpkin', 'zucchini', 'bell_pepper', 'tomato'],
     onion: ['carrot', 'bell_pepper', 'zucchini', 'cabbage'],
+    radish: ['cucumber', 'tomato', 'cabbage', 'bell_pepper'],
     cucumber: ['cabbage', 'tomato', 'bell_pepper', 'lettuce'],
     pickle: ['cucumber', 'tomato', 'cabbage'],
     tomato: ['bell_pepper', 'cucumber', 'cabbage', 'lettuce'],
@@ -10214,7 +10342,7 @@ html[data-theme="dark"] body {
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v17',
+    plan: 'pp_plan_v18',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -10909,9 +11037,16 @@ html[data-theme="dark"] body {
           (sameDayLD ? '✓ Обед = ужин' : '! Разные обед/ужин') + '</span>'
       : '<span class="plate-pill ' + (c.varietyOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
           (c.varietyOk ? '✓' : '!') + ' Разный белок</span>';
+    var prodGramsList = combined.people.map(function (e) { return e.balance.checks.produceGrams || 0; });
+    var minProd = Math.min.apply(null, prodGramsList);
+    var maxProd = Math.max.apply(null, prodGramsList);
+    var allProdOk = combined.people.every(function (e) { return !!e.balance.checks.produceOk; });
+    var prodLabel = minProd === maxProd ? (minProd + ' г') : (minProd + '–' + maxProd + ' г');
     checksEl.innerHTML =
       '<span class="plate-pill ' + (c.macrosOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
         (c.macrosOk ? '✓' : '!') + ' БЖУ баланс</span>' +
+      '<span class="plate-pill ' + (allProdOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
+        (allProdOk ? '✓' : '!') + ' Овощи/фрукты ' + prodLabel + '</span>' +
       '<span class="plate-pill ' + (c.fiberOk ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
         (c.fiberOk ? '✓' : '!') + ' Клетчатка</span>' +
       '<span class="plate-pill ' + (c.hasComplexCarbs ? 'plate-pill--ok' : 'plate-pill--warn') + '">' +
@@ -10935,7 +11070,9 @@ html[data-theme="dark"] body {
         var buf = Math.max(80, Math.round((entry.norm.targetCalories * 0.06) / 10) * 10);
         return ic + ' ~' + buf + ' ккал';
       }).join(' · ');
-      discEl.textContent = '✨ Свободный запас: ' + discParts + ' (на кофе, мед или дольку темного шоколада без вреда для баланса)';
+      discEl.innerHTML =
+        '⏰ Режим: Завтрак ~08:00 · Обед ~13:00 · Ужин ~18:30 (интервал ~5 ч)<br>' +
+        '✨ Свободный запас: ' + discParts + ' — горсть несоленых орехов (~20–30 г), ягоды/сухофрукты к чаю или долька темного шоколада';
       discEl.hidden = false;
     }
 

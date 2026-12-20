@@ -318,6 +318,13 @@
         text: 'Контроль натрия (<2300 мг/д): в составе уже есть соленый продукт — досаливайте блюдо минимально.'
       });
     }
+    if (/(фасоль отварная|чечевиц)/.test(names)) {
+      notes.push({
+        type: 'legumes',
+        icon: '🌿',
+        text: 'Бобовые + зелень: свежий укроп, петрушка или кинза улучшают пищеварение и снижают метеоризм; консервированную фасоль промывайте водой.'
+      });
+    }
     return notes;
   }
 
@@ -334,7 +341,7 @@
     }
     var colorRe = {
       green: /(огурец|капуста свежая|стручковая фасоль|салат листовой|зелень свежая|кабачок|киви)/,
-      red: /(томат|перец болгарский|яблоко)/,
+      red: /(томат|перец болгарский|яблоко|редис)/,
       orange: /(морковь|тыква|апельсин|мандарин|грейпфрут|хурма|персик|банан|груша)/,
       purple: /(свекла|ягоды|сливы)/,
       white: /(лук репчатый|чеснок|цветная капуста|шампиньоны|картофель)/
@@ -459,6 +466,7 @@
     var hasHealthyFats = false;
     var lunchType = null;
     var dinnerType = null;
+    var baseProduceG = 0;
 
     if (dayPlan && dayPlan.meals) {
       Object.keys(dayPlan.meals).forEach(function (slot) {
@@ -469,8 +477,18 @@
         if (r.hasHealthyFats) hasHealthyFats = true;
         if (slot === 'lunch') lunchType = r.proteinType || null;
         if (slot === 'dinner') dinnerType = r.proteinType || null;
+        if (Array.isArray(r.ingredients)) {
+          r.ingredients.forEach(function (ing) {
+            if (!ing || ing.unit !== 'г' || !(Number(ing.amount) > 0)) return;
+            if (ing.aisle !== 'produce' && ing.aisle !== 'fruits') return;
+            if (String(ing.name || '').toLowerCase() === 'картофель') return;
+            baseProduceG += Number(ing.amount);
+          });
+        }
       });
     }
+    var produceGrams = Math.round((baseProduceG * scale) / 10) * 10;
+    var produceOk = produceGrams >= 400;
 
     var pDiff = Math.abs(proteinPct - goal.proteinPct);
     var fDiff = Math.abs(fatPct - goal.fatPct);
@@ -538,6 +556,8 @@
         plateOk: plateOk,
         varietyOk: varietyOk,
         veggiesMeals: veggiesMeals,
+        produceGrams: produceGrams,
+        produceOk: produceOk,
         hasComplexCarbs: hasComplexCarbs,
         hasHealthyFats: hasHealthyFats
       },
@@ -1321,7 +1341,7 @@
               /(соль|перец|спец|чеснок|паприк|трав|куркум|лавровый|зира)/.test(key)
             ) {
               key = 'соль и специи';
-              rawName = 'Соль и специи (проверить дома)';
+              rawName = 'Йодированная соль и специи (проверить дома)';
             }
 
             if (!byKey[key]) {
