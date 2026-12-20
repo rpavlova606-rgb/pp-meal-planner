@@ -1611,9 +1611,10 @@ body {
 
 .detail-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 14px;
 }
 
@@ -3466,6 +3467,211 @@ html[data-theme="dark"] body {
   color: #ddd6fe;
 }
 
+/* ==================== v39: COOK/THAW, DISLIKE, WEIGHT TRACKER, APP VERSION ==================== */
+.cook-schedule-card {
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.cook-schedule-card__head {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cook-schedule-card__head::-webkit-details-marker {
+  display: none;
+}
+
+.cook-schedule-card__head::after {
+  content: '▾';
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cook-schedule-card[open] .cook-schedule-card__head::after {
+  content: '▴';
+}
+
+.cook-schedule-list {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cook-schedule-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.cook-schedule-row__main {
+  color: var(--text);
+}
+
+.cook-thaw-tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.btn--disliked-active {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.recipe-card--disliked {
+  opacity: 0.72;
+}
+
+.recipe-card__disliked-badge {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+.weight-tracker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.weight-person-card {
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: #f4f8f5;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weight-person-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.weight-person-card__sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.weight-delta-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.weight-delta-badge--down {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.weight-delta-badge--up {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.weight-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.weight-form-row .text-input {
+  padding: 7px 9px;
+  font-size: 12.5px;
+}
+
+.weight-history {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.weight-history__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.app-version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: #f4f8f5;
+  border: 1px dashed var(--border);
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+[data-theme="dark"] .cook-thaw-tag {
+  background: #0c2c44;
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .btn--disliked-active {
+  background: #3b1919;
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .weight-person-card,
+[data-theme="dark"] .app-version-row {
+  background: #1a2420;
+  border-color: #2f4238;
+}
+
+[data-theme="dark"] .weight-delta-badge {
+  background: #27352e;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .weight-delta-badge--down {
+  background: #142e22;
+  color: #86efac;
+}
+
+[data-theme="dark"] .weight-delta-badge--up {
+  background: #332712;
+  color: #fcd34d;
+}
+
 </style>
 </head>
 <body>
@@ -3648,7 +3854,7 @@ html[data-theme="dark"] body {
             type="search"
             id="recipe-search"
             class="search-box__input"
-            placeholder="Найти блюдо или продукт (лосось, булгур, нут...)"
+            placeholder="Найти блюдо или продукт (семга, гречка, конина, сырники...)"
             autocomplete="off"
           />
         </div>
@@ -3841,9 +4047,20 @@ html[data-theme="dark"] body {
             <div id="settings-excluded-presets" class="excluded-presets"></div>
           </div>
 
+          <div class="form-group excluded-block" id="settings-disliked-wrap" hidden>
+            <span class="form-label">👎 Скрытые блюда (не выпадают при генерации)</span>
+            <div id="settings-disliked-chips" class="excluded-chips"></div>
+          </div>
+
           <button type="button" class="btn btn--primary btn--full" id="btn-apply-settings">
             ✨ Применить и сбалансировать план
           </button>
+        </div>
+
+        <div class="card" id="card-weight-tracker">
+          <h3 class="card__title">⚖️ Трекер веса и талии</h3>
+          <p class="card__desc">Записывайте вес и талию раз в неделю или месяц — норма калорий и размер порций пересчитаются автоматически.</p>
+          <div id="weight-tracker-body" class="weight-tracker-list"></div>
         </div>
 
         <div class="card">
@@ -3881,6 +4098,10 @@ html[data-theme="dark"] body {
           <p class="card__desc">
             План, избранное, свои рецепты, запасы и настройки сохраняются в памяти телефона. Можно скачать резервную копию в файл.
           </p>
+          <div class="app-version-row">
+            <span>📱 Версия приложения: <strong id="app-version-label">v39</strong></span>
+            <button type="button" class="btn btn--soft btn--sm" id="btn-force-update">🔄 Обновить</button>
+          </div>
           <div class="backup-actions">
             <button type="button" class="btn btn--soft btn--sm" id="btn-export-backup">💾 Скачать копию</button>
             <button type="button" class="btn btn--soft btn--sm" id="btn-import-backup">📂 Восстановить</button>
@@ -7988,7 +8209,8 @@ html[data-theme="dark"] body {
     includeDinnerSalad: true,
     includeFruits: true,
     season: 'auto',
-    excludedIngredients: []
+    excludedIngredients: [],
+    dislikedRecipes: []
   };
 
   var SEASONS = {
@@ -8087,6 +8309,17 @@ html[data-theme="dark"] body {
         return true;
       })
       .slice(0, 30);
+
+    var rawDis = Array.isArray(merged.dislikedRecipes) ? merged.dislikedRecipes : [];
+    var disSeen = {};
+    merged.dislikedRecipes = rawDis
+      .map(function (x) { return String(x || '').trim(); })
+      .filter(function (x) {
+        if (!x || disSeen[x]) return false;
+        disSeen[x] = true;
+        return true;
+      })
+      .slice(0, 60);
 
     return merged;
   }
@@ -8190,6 +8423,7 @@ html[data-theme="dark"] body {
       if (p.quickOnly && recipe.timeMin > 15) return false;
       if (Array.isArray(recipe.seasons) && recipe.seasons.length > 0 && recipe.seasons.indexOf(activeSeason) === -1) return false;
       if (isRecipeExcluded(recipe, p.excludedIngredients)) return false;
+      if (p.dislikedRecipes.length > 0 && p.dislikedRecipes.indexOf(recipe.id) !== -1) return false;
       return true;
     });
   }
@@ -9267,6 +9501,7 @@ html[data-theme="dark"] body {
         if (!isNaN(n) && n >= 0 && n < 7) daySet[n] = true;
       });
     }
+    var skipSlots = (opts.skipSlots && typeof opts.skipSlots === 'object') ? opts.skipSlots : null;
 
     if (plan && Array.isArray(plan.days)) {
       plan.days.forEach(function (day, dayIdx) {
@@ -9281,6 +9516,7 @@ html[data-theme="dark"] body {
         }
 
         Object.keys(day.meals).forEach(function (slot) {
+          if (skipSlots && skipSlots[dayIdx + ':' + slot]) return;
           var recipe = recipeMap[day.meals[slot]];
           if (!recipe || !Array.isArray(recipe.ingredients)) return;
 
@@ -9540,7 +9776,7 @@ html[data-theme="dark"] body {
     return decodeURIComponent(escape(atob(b64)));
   }
 
-  function encodeSyncPayload(plan, prefs, lockedMeals) {
+  function encodeSyncPayload(plan, prefs, lockedMeals, cafeHistory) {
     if (!plan || !Array.isArray(plan.days) || plan.days.length !== 7) return '';
     var p = normalizePrefs(prefs);
     var locks = [];
@@ -9577,6 +9813,15 @@ html[data-theme="dark"] body {
       }),
       l: locks
     };
+    if (Array.isArray(p.dislikedRecipes) && p.dislikedRecipes.length > 0) {
+      payload.dl = p.dislikedRecipes;
+    }
+    var cfNorm = normalizeCafeHistory(cafeHistory || []).slice(0, 3);
+    if (cfNorm.length > 0) {
+      payload.cf = cfNorm.map(function (e) {
+        return [e.month, e.dayIdx, e.slot, e.cuisineId, e.dishes || ''];
+      });
+    }
     return utf8ToBase64Url(JSON.stringify(payload));
   }
 
@@ -9618,8 +9863,23 @@ html[data-theme="dark"] body {
         quickOnly: !!raw.q,
         season: raw.s || 'auto',
         excludedIngredients: Array.isArray(raw.ex) ? raw.ex : [],
+        dislikedRecipes: Array.isArray(raw.dl) ? raw.dl : [],
         people: people
       });
+
+      var cafeHistory = [];
+      if (Array.isArray(raw.cf)) {
+        cafeHistory = normalizeCafeHistory(raw.cf.map(function (arr) {
+          if (!Array.isArray(arr) || !arr[0]) return null;
+          return {
+            month: arr[0],
+            dayIdx: arr[1],
+            slot: arr[2],
+            cuisineId: arr[3],
+            dishes: arr[4] || ''
+          };
+        }));
+      }
 
       var daysDef = PPApp.DAYS || [
         { id: 'mon' }, { id: 'tue' }, { id: 'wed' }, { id: 'thu' }, { id: 'fri' }, { id: 'sat' }, { id: 'sun' }
@@ -9665,7 +9925,8 @@ html[data-theme="dark"] body {
           relaxedCategories: [],
           days: days
         },
-        lockedMeals: lockedMeals
+        lockedMeals: lockedMeals,
+        cafeHistory: cafeHistory
       };
     } catch (e) {
       return null;
@@ -9868,6 +10129,67 @@ html[data-theme="dark"] body {
     };
   }
 
+  function buildCookAndThawSchedule(plan, recipeMap) {
+    var cookItems = [];
+    var thawNotes = [];
+    if (!plan || !Array.isArray(plan.days)) {
+      return { cookItems: cookItems, thawNotes: thawNotes };
+    }
+    var daysMeta = PPApp.DAYS || [
+      { short: 'Пн' }, { short: 'Вт' }, { short: 'Ср' },
+      { short: 'Чт' }, { short: 'Пт' }, { short: 'Сб' }, { short: 'Вс' }
+    ];
+    for (var d = 0; d < plan.days.length; d++) {
+      var day = plan.days[d];
+      if (!day || !day.meals) continue;
+      var sameLD = !!(day.meals.lunch && day.meals.lunch === day.meals.dinner);
+      var slotsToCheck = sameLD ? ['lunch_dinner'] : ['lunch', 'dinner'];
+      slotsToCheck.forEach(function (slot) {
+        var batch = getSlotBatchInfo(plan, d, slot);
+        if (!batch.isCookDay) return;
+        var rId = slot === 'lunch_dinner' ? day.meals.lunch : day.meals[slot];
+        var r = recipeMap && recipeMap[rId];
+        if (!r) return;
+        var thawItemName = '';
+        if (r.proteinType === 'meat' || r.proteinType === 'poultry' || r.proteinType === 'fish') {
+          var ings = Array.isArray(r.ingredients) ? r.ingredients : [];
+          for (var i = 0; i < ings.length; i++) {
+            var ing = ings[i];
+            if (!ing || ing.aisle !== 'meat' || !ing.name) continue;
+            var low = ing.name.toLowerCase();
+            if (low.indexOf('собственном соку') !== -1 || low.indexOf('консерв') !== -1) continue;
+            thawItemName = ing.name;
+            break;
+          }
+        }
+        var thawDayIdx = (d + 6) % 7;
+        var thawDayShort = (daysMeta[thawDayIdx] && daysMeta[thawDayIdx].short) || '';
+        var dayShort = (daysMeta[d] && daysMeta[d].short) || '';
+        cookItems.push({
+          dayIdx: d,
+          dayShort: dayShort,
+          rangeLabel: batch.rangeLabel,
+          span: batch.span,
+          isBatch: batch.isBatch,
+          slot: slot,
+          title: r.title,
+          emoji: r.emoji || '🍳',
+          thawItem: thawItemName,
+          thawDayShort: thawDayShort
+        });
+        if (thawItemName) {
+          thawNotes.push({
+            thawDayShort: thawDayShort,
+            forDayShort: dayShort,
+            itemName: thawItemName,
+            dishTitle: r.title
+          });
+        }
+      });
+    }
+    return { cookItems: cookItems, thawNotes: thawNotes };
+  }
+
   var Planner = {
     ACTIVITY_LEVELS: ACTIVITY_LEVELS,
     DEFAULT_PEOPLE: DEFAULT_PEOPLE,
@@ -9882,6 +10204,7 @@ html[data-theme="dark"] body {
     upsertMonthlyCafeEntry: upsertMonthlyCafeEntry,
     removeMonthlyCafeEntry: removeMonthlyCafeEntry,
     getMonthlyCafeRecommendation: getMonthlyCafeRecommendation,
+    buildCookAndThawSchedule: buildCookAndThawSchedule,
     getActiveSeason: getActiveSeason,
     getGoalProfile: getGoalProfile,
     normalizePerson: normalizePerson,
@@ -11341,6 +11664,8 @@ html[data-theme="dark"] body {
   var Planner = PPApp.Planner;
   var RecipeGenerator = PPApp.RecipeGenerator;
 
+  var APP_VERSION = 'v39';
+
   var STORAGE_KEYS = {
     plan: 'pp_plan_v22',
     prefs: 'pp_prefs_v5',
@@ -11353,6 +11678,7 @@ html[data-theme="dark"] body {
     waterLog: 'pp_water_v1',
     homeStaples: 'pp_home_staples_v1',
     cafeHistory: 'pp_cafe_history_v1',
+    weightLog: 'pp_weight_log_v1',
     theme: 'pp_theme_v1'
   };
 
@@ -11411,6 +11737,10 @@ html[data-theme="dark"] body {
     cafeHistory: Planner.normalizeCafeHistory(loadJson(STORAGE_KEYS.cafeHistory, [])),
     cafeDayOverride: null,
     cafeDraftCuisine: '',
+    weightLog: (function () {
+      var saved = loadJson(STORAGE_KEYS.weightLog, null);
+      return saved && typeof saved === 'object' ? saved : {};
+    })(),
     theme: loadJson(STORAGE_KEYS.theme, 'auto'),
     timer: { running: false, remainingSec: 0, totalSec: 0, title: '', intervalId: null },
     wakeLockSentinel: null,
@@ -12248,7 +12578,8 @@ html[data-theme="dark"] body {
 
     if (countEl) countEl.textContent = String(split.remainingActive);
     var scope = getShoppingScope();
-    if (metaEl) metaEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ') · ' + split.totalActive + ' поз.';
+    var cafeDeductionNote = getActiveCafeSkipSlots(scope) ? ' · без 1 приема (кафе)' : '';
+    if (metaEl) metaEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ') · ' + split.totalActive + ' поз.' + cafeDeductionNote;
     document.querySelectorAll('#plan-shop-horizon [data-shop-days]').forEach(function (btn) {
       btn.classList.toggle('seg-control__btn--active', Number(btn.getAttribute('data-shop-days')) === state.shopDays);
     });
@@ -12490,6 +12821,27 @@ html[data-theme="dark"] body {
         })() +
       '</div>';
 
+    var sched = Planner.buildCookAndThawSchedule ? Planner.buildCookAndThawSchedule(state.plan, recipeMap) : { cookItems: [], thawNotes: [] };
+    if (sched.cookItems.length > 0) {
+      var openAttr = (state.prefs.prepDays || 1) > 1 ? ' open' : '';
+      html +=
+        '<details class="cook-schedule-card"' + openAttr + '>' +
+          '<summary class="cook-schedule-card__head">🍳 План готовки и разморозки (' + sched.cookItems.length + ' · ' + sched.thawNotes.length + ' размороз.)</summary>' +
+          '<div class="cook-schedule-list">';
+      sched.cookItems.forEach(function (ci) {
+        var spanTxt = ci.isBatch ? ' · на ' + pluralizeDays(ci.span) + ' (' + escapeHtml(ci.rangeLabel) + ')' : '';
+        var thawHtml = ci.thawItem
+          ? '<span class="cook-thaw-tag">❄️ разморозить с вечера ' + escapeHtml(ci.thawDayShort) + ': ' + escapeHtml(ci.thawItem) + '</span>'
+          : '';
+        html +=
+          '<div class="cook-schedule-row">' +
+            '<div class="cook-schedule-row__main"><strong>' + escapeHtml(ci.dayShort) + '</strong>' + spanTxt + ' — ' + escapeHtml(ci.emoji + ' ' + ci.title) + '</div>' +
+            thawHtml +
+          '</div>';
+      });
+      html += '</div></details>';
+    }
+
     var weekCafeCtxMain = getActiveCafeContext();
     state.plan.days.forEach(function (dayPlan, idx) {
       var meta = PPApp.DAYS[idx];
@@ -12585,8 +12937,9 @@ html[data-theme="dark"] body {
       var cat = PPApp.CATEGORIES[r.category] || { label: 'Блюдо' };
       var grad = r.gradient || ['#D1FAE5', '#10B981'];
       var isFav = !!state.favorites[r.id];
+      var isDisliked = (state.prefs.dislikedRecipes || []).indexOf(r.id) !== -1;
       html +=
-        '<article class="recipe-card" data-open-recipe="' + escapeHtml(r.id) + '">' +
+        '<article class="recipe-card' + (isDisliked ? ' recipe-card--disliked' : '') + '" data-open-recipe="' + escapeHtml(r.id) + '">' +
           '<div class="recipe-card__banner" style="background:linear-gradient(135deg,' + grad[0] + ',' + grad[1] + ')">' +
             '<span class="recipe-card__cat">' + escapeHtml(cat.label) + '</span>' +
             '<button type="button" class="recipe-card__fav" data-fav-id="' + escapeHtml(r.id) + '" aria-label="В избранное">' +
@@ -12601,6 +12954,7 @@ html[data-theme="dark"] body {
               '<span>🔥 ' + r.calories + ' ккал</span>' +
               '<span>⏱ ' + r.timeMin + ' мин</span>' +
               '<span>Б ' + r.protein + ' · Кл ' + (r.fiber || 0) + ' г</span>' +
+              (isDisliked ? '<span class="recipe-card__disliked-badge" title="Скрыто из автогенерации">👎 скрыто</span>' : '') +
             '</div>' +
           '</div>' +
         '</article>';
@@ -12666,6 +13020,7 @@ html[data-theme="dark"] body {
     var cat = PPApp.CATEGORIES[recipe.category] || { label: 'Блюдо' };
     var grad = recipe.gradient || ['#D1FAE5', '#10B981'];
     var isFav = !!state.favorites[recipe.id];
+    var isDisliked = (state.prefs.dislikedRecipes || []).indexOf(recipe.id) !== -1;
 
     var dayOptions = PPApp.DAYS.map(function (d, i) {
       var sel = i === modalDayIdx ? ' selected' : '';
@@ -12902,6 +13257,9 @@ html[data-theme="dark"] body {
         '<button type="button" class="btn btn--soft btn--sm" id="btn-modal-fav">' +
           (isFav ? '❤️ В избранном' : '🤍 В избранное') +
         '</button>' +
+        '<button type="button" class="btn btn--soft btn--sm' + (isDisliked ? ' btn--disliked-active' : '') + '" id="btn-modal-dislike">' +
+          (isDisliked ? '👎 Скрыто' : '👎 Не предлагать') +
+        '</button>' +
       '</div>' +
 
       '<div class="detail-kbju">' +
@@ -12958,16 +13316,33 @@ html[data-theme="dark"] body {
     };
   }
 
+  function getActiveCafeSkipSlots(scope) {
+    if (!scope || scope.multiplier !== 1) return null;
+    var cafeCtx = getActiveCafeContext();
+    if (!cafeCtx.info.isCompletedThisMonth || !cafeCtx.info.currentEntry) return null;
+    var ce = cafeCtx.info.currentEntry;
+    if (Array.isArray(scope.dayIndices) && scope.dayIndices.indexOf(ce.dayIdx) === -1) return null;
+    var skip = {};
+    if (ce.slot === 'lunch_dinner') {
+      skip[ce.dayIdx + ':lunch'] = true;
+      skip[ce.dayIdx + ':dinner'] = true;
+    } else {
+      skip[ce.dayIdx + ':' + (ce.slot || 'dinner')] = true;
+    }
+    return skip;
+  }
+
   function getCurrentShoppingGroups() {
     ensurePlan();
     var scope = getShoppingScope();
+    var skipSlots = getActiveCafeSkipSlots(scope);
     return Planner.buildShoppingList(
       state.plan,
       getRecipeMap(),
       state.shoppingManual,
       state.prefs.people,
       state.prefs,
-      { dayIndices: scope.dayIndices, multiplier: scope.multiplier, smartRounding: true }
+      { dayIndices: scope.dayIndices, multiplier: scope.multiplier, smartRounding: true, skipSlots: skipSlots }
     );
   }
 
@@ -13063,7 +13438,8 @@ html[data-theme="dark"] body {
     var scope = getShoppingScope();
     var subEl = document.getElementById('shopping-subtitle');
     if (subEl) {
-      subEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ')';
+      var cafeNoteShop = getActiveCafeSkipSlots(scope) ? ' · без 1 приема (кафе)' : '';
+      subEl.textContent = scope.label + ' · ' + peopleList.length + ' чел. (' + getPeopleSummaryText() + ')' + cafeNoteShop;
     }
     document.querySelectorAll('#shopping-horizon-bar [data-shop-days]').forEach(function (btn) {
       btn.classList.toggle('seg-control__btn--active', Number(btn.getAttribute('data-shop-days')) === state.shopDays);
@@ -13148,8 +13524,79 @@ html[data-theme="dark"] body {
     document.getElementById('setting-quick').checked = !!state.prefs.quickOnly;
     var themeSel = document.getElementById('setting-theme');
     if (themeSel) themeSel.value = state.theme || 'auto';
+    var verEl = document.getElementById('app-version-label');
+    if (verEl) verEl.textContent = APP_VERSION;
     renderExcludedControls();
+    renderDislikedControls();
+    renderWeightTracker();
     updatePhoneUrlDisplays();
+  }
+
+  function renderDislikedControls() {
+    var wrap = document.getElementById('settings-disliked-wrap');
+    var chipsEl = document.getElementById('settings-disliked-chips');
+    if (!wrap || !chipsEl) return;
+    var list = state.prefs.dislikedRecipes || [];
+    if (list.length === 0) {
+      wrap.hidden = true;
+      chipsEl.innerHTML = '';
+      return;
+    }
+    var rMap = getRecipeMap();
+    wrap.hidden = false;
+    chipsEl.innerHTML = list.map(function (id) {
+      var title = rMap[id] ? rMap[id].title : id;
+      return '<button type="button" class="excluded-chip" data-remove-disliked="' + escapeHtml(id) + '">👎 ' + escapeHtml(title) + ' ✕</button>';
+    }).join('');
+  }
+
+  function renderWeightTracker() {
+    var body = document.getElementById('weight-tracker-body');
+    if (!body) return;
+    var people = state.prefs.people || [];
+    body.innerHTML = people.map(function (per) {
+      var entries = Array.isArray(state.weightLog[per.id]) ? state.weightLog[per.id] : [];
+      var icon = per.gender === 'female' ? '👩' : '👨';
+      var norm = Planner.calculatePersonNorm(per, state.prefs.balanceGoal);
+      var maxWaist = per.gender === 'female' ? 88 : 102;
+      var deltaHtml = '';
+      if (entries.length >= 2) {
+        var diff = Math.round((entries[0].weightKg - entries[entries.length - 1].weightKg) * 10) / 10;
+        var sign = diff > 0 ? '+' : '';
+        var cls = diff < 0 ? ' weight-delta-badge--down' : (diff > 0 ? ' weight-delta-badge--up' : '');
+        deltaHtml = '<span class="weight-delta-badge' + cls + '">' + sign + diff + ' кг</span>';
+      }
+      var latestWaist = entries.find(function (e) { return e.waistCm > 0; });
+      var waistHint = latestWaist
+        ? ('Талия: ' + latestWaist.waistCm + ' см ' + (latestWaist.waistCm < maxWaist ? '✓' : '⚠️'))
+        : ('Норма талии: <' + maxWaist + ' см');
+      var histHtml = '';
+      if (entries.length > 0) {
+        histHtml = '<div class="weight-history">' + entries.slice(0, 5).map(function (en, idx) {
+          return (
+            '<div class="weight-history__row">' +
+              '<span>' + escapeHtml(en.date) + ' · <strong>' + en.weightKg + ' кг</strong>' + (en.waistCm > 0 ? ' · талия ' + en.waistCm + ' см' : '') + '</span>' +
+              '<button type="button" class="cafe-history__del" data-wt-del="' + escapeHtml(per.id) + ':' + idx + '" aria-label="Удалить">✕</button>' +
+            '</div>'
+          );
+        }).join('') + '</div>';
+      }
+      return (
+        '<div class="weight-person-card" data-wt-person="' + escapeHtml(per.id) + '">' +
+          '<div class="weight-person-card__head">' +
+            '<span><strong>' + icon + ' ' + escapeHtml(per.name) + '</strong> · ' + per.weightKg + ' кг (' + norm.targetCalories + ' ккал)</span>' +
+            deltaHtml +
+          '</div>' +
+          '<div class="weight-person-card__sub">' + waistHint + '</div>' +
+          '<div class="weight-form-row">' +
+            '<input type="number" step="0.1" min="35" max="200" class="text-input" data-wt-weight placeholder="Вес, кг" value="' + escapeHtml(String(per.weightKg)) + '" />' +
+            '<input type="number" step="0.5" min="45" max="170" class="text-input" data-wt-waist placeholder="Талия, см" value="' + (latestWaist ? escapeHtml(String(latestWaist.waistCm)) : '') + '" />' +
+            '<button type="button" class="btn btn--primary btn--sm" data-wt-save="' + escapeHtml(per.id) + '">Записать</button>' +
+          '</div>' +
+          histHtml +
+        '</div>'
+      );
+    }).join('');
   }
 
   function syncPrefsModal() {
@@ -13299,6 +13746,12 @@ html[data-theme="dark"] body {
     state.prefs = decoded.prefs;
     state.plan = decoded.plan;
     state.lockedMeals = decoded.lockedMeals || {};
+    if (Array.isArray(decoded.cafeHistory) && decoded.cafeHistory.length > 0) {
+      decoded.cafeHistory.forEach(function (entry) {
+        state.cafeHistory = Planner.upsertMonthlyCafeEntry(state.cafeHistory, entry);
+      });
+      saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
+    }
     state.eatenMeals = {};
     state.shoppingChecked = {};
     saveJson(STORAGE_KEYS.prefs, state.prefs);
@@ -13447,6 +13900,27 @@ html[data-theme="dark"] body {
     if (!document.getElementById('modal-recipe').hidden && state.activeRecipeId === recipeId) {
       renderRecipeModalBody();
     }
+  }
+
+  function toggleDislikedRecipe(recipeId) {
+    if (!recipeId) return;
+    var cur = Array.isArray(state.prefs.dislikedRecipes) ? state.prefs.dislikedRecipes.slice() : [];
+    var idx = cur.indexOf(recipeId);
+    var added = false;
+    if (idx !== -1) {
+      cur.splice(idx, 1);
+    } else {
+      cur.push(recipeId);
+      added = true;
+    }
+    state.prefs = Planner.normalizePrefs(Object.assign({}, state.prefs, { dislikedRecipes: cur }));
+    saveJson(STORAGE_KEYS.prefs, state.prefs);
+    if (state.tab === 'recipes') renderRecipes();
+    renderSettings();
+    if (!document.getElementById('modal-recipe').hidden && state.activeRecipeId === recipeId) {
+      renderRecipeModalBody();
+    }
+    showToast(added ? 'Блюдо скрыто из автогенерации 👎 (вернуть можно в Настройках)' : 'Блюдо снова участвует в генерации меню ✓');
   }
 
   // ==================== FRIDGE GENERATOR ====================
@@ -14340,6 +14814,8 @@ html[data-theme="dark"] body {
         renderRecipeModalBody();
       } else if (e.target.id === 'btn-modal-fav') {
         toggleFavorite(state.activeRecipeId);
+      } else if (e.target.id === 'btn-modal-dislike') {
+        toggleDislikedRecipe(state.activeRecipeId);
       } else if (e.target.id === 'btn-assign-meal') {
         var dayIdx = Number(document.getElementById('assign-day-select').value);
         var slot = document.getElementById('assign-slot-select').value;
@@ -14555,6 +15031,8 @@ html[data-theme="dark"] body {
       state.lockedMeals = {};
       state.eatenMeals = {};
       state.waterLog = {};
+      state.cafeHistory = [];
+      state.weightLog = {};
       state.homeStaples = Object.assign({}, DEFAULT_HOME_STAPLES);
       state.theme = 'auto';
       state.shopDays = 7;
@@ -14796,12 +15274,102 @@ html[data-theme="dark"] body {
     });
 
     document.getElementById('btn-sync-partner').addEventListener('click', function () {
-      var code = Planner.encodeSyncPayload(state.plan, state.prefs, state.lockedMeals);
+      var code = Planner.encodeSyncPayload(state.plan, state.prefs, state.lockedMeals, state.cafeHistory);
       if (!code) return;
       var syncUrl = getShareBaseUrl() + '#sync=' + code;
       var shareText = 'Наше сбалансированное меню и список покупок на неделю:\n' + syncUrl;
       shareOrCopy('Общее меню на двоих — Баланс Меню', shareText, 'Ссылка на общее меню скопирована! Отправьте партнёру.');
     });
+
+    var dislikedChipsEl = document.getElementById('settings-disliked-chips');
+    if (dislikedChipsEl) {
+      dislikedChipsEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-remove-disliked]');
+        if (!btn) return;
+        toggleDislikedRecipe(btn.getAttribute('data-remove-disliked'));
+      });
+    }
+
+    var wtBodyEl = document.getElementById('weight-tracker-body');
+    if (wtBodyEl) {
+      wtBodyEl.addEventListener('click', function (e) {
+        var saveBtn = e.target.closest('[data-wt-save]');
+        if (saveBtn) {
+          var perId = saveBtn.getAttribute('data-wt-save');
+          var card = saveBtn.closest('[data-wt-person]');
+          var wEl = card ? card.querySelector('[data-wt-weight]') : null;
+          var waistEl = card ? card.querySelector('[data-wt-waist]') : null;
+          var wVal = wEl ? Math.round(Number(wEl.value) * 10) / 10 : NaN;
+          var waistRaw = waistEl && waistEl.value !== '' ? Math.round(Number(waistEl.value) * 10) / 10 : 0;
+          if (isNaN(wVal) || wVal < 35 || wVal > 200) {
+            showToast('Укажите вес от 35 до 200 кг');
+            return;
+          }
+          if (waistRaw && (waistRaw < 45 || waistRaw > 170)) {
+            showToast('Укажите талию от 45 до 170 см');
+            return;
+          }
+          var now = new Date();
+          var mm = now.getMonth() + 1;
+          var dd = now.getDate();
+          var today = now.getFullYear() + '-' + (mm < 10 ? '0' + mm : mm) + '-' + (dd < 10 ? '0' + dd : dd);
+          var list = Array.isArray(state.weightLog[perId]) ? state.weightLog[perId].slice() : [];
+          list = list.filter(function (item) { return item && item.date !== today; });
+          list.unshift({ date: today, weightKg: wVal, waistCm: waistRaw || 0 });
+          state.weightLog[perId] = list.slice(0, 24);
+          saveJson(STORAGE_KEYS.weightLog, state.weightLog);
+
+          var updatedNorm = null;
+          var nextPeople = (state.prefs.people || []).map(function (p) {
+            if (p.id !== perId) return p;
+            var np = Object.assign({}, p, { weightKg: wVal });
+            updatedNorm = Planner.calculatePersonNorm(np, state.prefs.balanceGoal);
+            return np;
+          });
+          state.prefs = Planner.normalizePrefs(Object.assign({}, state.prefs, { people: nextPeople }));
+          saveJson(STORAGE_KEYS.prefs, state.prefs);
+          renderSettings();
+          renderPlan();
+          if (state.tab === 'shopping') renderShopping();
+          showToast(updatedNorm ? ('Вес сохранен! Новая норма: ' + updatedNorm.targetCalories + ' ккал') : 'Вес сохранен!');
+          return;
+        }
+        var delBtn = e.target.closest('[data-wt-del]');
+        if (delBtn) {
+          var parts = String(delBtn.getAttribute('data-wt-del') || '').split(':');
+          var dPerId = parts[0];
+          var dIdx = Number(parts[1]);
+          if (Array.isArray(state.weightLog[dPerId]) && !isNaN(dIdx)) {
+            state.weightLog[dPerId].splice(dIdx, 1);
+            saveJson(STORAGE_KEYS.weightLog, state.weightLog);
+            renderWeightTracker();
+            showToast('Запись удалена');
+          }
+        }
+      });
+    }
+
+    var forceUpdateBtn = document.getElementById('btn-force-update');
+    if (forceUpdateBtn) {
+      forceUpdateBtn.addEventListener('click', function () {
+        showToast('Очищаем кэш и загружаем свежую версию...');
+        var tasks = [];
+        if (typeof caches !== 'undefined' && caches.keys) {
+          tasks.push(caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+          }));
+        }
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+            return Promise.all(regs.map(function (r) { return r.unregister(); }));
+          }));
+        }
+        Promise.all(tasks).catch(function () {}).then(function () {
+          var targetUrl = location.pathname + '?v=' + APP_VERSION + '&r=' + Date.now() + (location.hash || '');
+          location.replace(targetUrl);
+        });
+      });
+    }
 
     document.getElementById('btn-bar-timer-toggle').addEventListener('click', pauseOrResumeCookTimer);
     document.getElementById('btn-bar-timer-stop').addEventListener('click', function () {
@@ -14821,6 +15389,7 @@ html[data-theme="dark"] body {
         homeStaples: state.homeStaples,
         shoppingManual: state.shoppingManual,
         cafeHistory: state.cafeHistory,
+        weightLog: state.weightLog,
         theme: state.theme
       };
       var blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -14881,6 +15450,10 @@ html[data-theme="dark"] body {
           if (Array.isArray(data.cafeHistory)) {
             state.cafeHistory = Planner.normalizeCafeHistory(data.cafeHistory);
             saveJson(STORAGE_KEYS.cafeHistory, state.cafeHistory);
+          }
+          if (data.weightLog && typeof data.weightLog === 'object') {
+            state.weightLog = data.weightLog;
+            saveJson(STORAGE_KEYS.weightLog, state.weightLog);
           }
           if (data.theme) {
             setThemeMode(data.theme);

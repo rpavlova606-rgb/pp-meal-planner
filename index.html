@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=38" />
+  <link rel="stylesheet" href="styles.css?v=39" />
 </head>
 <body>
   <div class="app-shell">
@@ -194,7 +194,7 @@
             type="search"
             id="recipe-search"
             class="search-box__input"
-            placeholder="Найти блюдо или продукт (лосось, булгур, нут...)"
+            placeholder="Найти блюдо или продукт (семга, гречка, конина, сырники...)"
             autocomplete="off"
           />
         </div>
@@ -387,9 +387,20 @@
             <div id="settings-excluded-presets" class="excluded-presets"></div>
           </div>
 
+          <div class="form-group excluded-block" id="settings-disliked-wrap" hidden>
+            <span class="form-label">👎 Скрытые блюда (не выпадают при генерации)</span>
+            <div id="settings-disliked-chips" class="excluded-chips"></div>
+          </div>
+
           <button type="button" class="btn btn--primary btn--full" id="btn-apply-settings">
             ✨ Применить и сбалансировать план
           </button>
+        </div>
+
+        <div class="card" id="card-weight-tracker">
+          <h3 class="card__title">⚖️ Трекер веса и талии</h3>
+          <p class="card__desc">Записывайте вес и талию раз в неделю или месяц — норма калорий и размер порций пересчитаются автоматически.</p>
+          <div id="weight-tracker-body" class="weight-tracker-list"></div>
         </div>
 
         <div class="card">
@@ -427,6 +438,10 @@
           <p class="card__desc">
             План, избранное, свои рецепты, запасы и настройки сохраняются в памяти телефона. Можно скачать резервную копию в файл.
           </p>
+          <div class="app-version-row">
+            <span>📱 Версия приложения: <strong id="app-version-label">v39</strong></span>
+            <button type="button" class="btn btn--soft btn--sm" id="btn-force-update">🔄 Обновить</button>
+          </div>
           <div class="backup-actions">
             <button type="button" class="btn btn--soft btn--sm" id="btn-export-backup">💾 Скачать копию</button>
             <button type="button" class="btn btn--soft btn--sm" id="btn-import-backup">📂 Восстановить</button>
@@ -773,9 +788,9 @@
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/recipes.js?v=38"></script>
-  <script src="js/planner.js?v=38"></script>
-  <script src="js/recipe-generator.js?v=38"></script>
-  <script src="js/app.js?v=38"></script>
+  <script src="js/recipes.js?v=39"></script>
+  <script src="js/planner.js?v=39"></script>
+  <script src="js/recipe-generator.js?v=39"></script>
+  <script src="js/app.js?v=39"></script>
 </body>
 </html>

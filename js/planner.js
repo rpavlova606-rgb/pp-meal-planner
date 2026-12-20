@@ -30,7 +30,8 @@
     includeDinnerSalad: true,
     includeFruits: true,
     season: 'auto',
-    excludedIngredients: []
+    excludedIngredients: [],
+    dislikedRecipes: []
   };
 
   var SEASONS = {
@@ -129,6 +130,17 @@
         return true;
       })
       .slice(0, 30);
+
+    var rawDis = Array.isArray(merged.dislikedRecipes) ? merged.dislikedRecipes : [];
+    var disSeen = {};
+    merged.dislikedRecipes = rawDis
+      .map(function (x) { return String(x || '').trim(); })
+      .filter(function (x) {
+        if (!x || disSeen[x]) return false;
+        disSeen[x] = true;
+        return true;
+      })
+      .slice(0, 60);
 
     return merged;
   }
@@ -232,6 +244,7 @@
       if (p.quickOnly && recipe.timeMin > 15) return false;
       if (Array.isArray(recipe.seasons) && recipe.seasons.length > 0 && recipe.seasons.indexOf(activeSeason) === -1) return false;
       if (isRecipeExcluded(recipe, p.excludedIngredients)) return false;
+      if (p.dislikedRecipes.length > 0 && p.dislikedRecipes.indexOf(recipe.id) !== -1) return false;
       return true;
     });
   }
@@ -1309,6 +1322,7 @@
         if (!isNaN(n) && n >= 0 && n < 7) daySet[n] = true;
       });
     }
+    var skipSlots = (opts.skipSlots && typeof opts.skipSlots === 'object') ? opts.skipSlots : null;
 
     if (plan && Array.isArray(plan.days)) {
       plan.days.forEach(function (day, dayIdx) {
@@ -1323,6 +1337,7 @@
         }
 
         Object.keys(day.meals).forEach(function (slot) {
+          if (skipSlots && skipSlots[dayIdx + ':' + slot]) return;
           var recipe = recipeMap[day.meals[slot]];
           if (!recipe || !Array.isArray(recipe.ingredients)) return;
 
@@ -1582,7 +1597,7 @@
     return decodeURIComponent(escape(atob(b64)));
   }
 
-  function encodeSyncPayload(plan, prefs, lockedMeals) {
+  function encodeSyncPayload(plan, prefs, lockedMeals, cafeHistory) {
     if (!plan || !Array.isArray(plan.days) || plan.days.length !== 7) return '';
     var p = normalizePrefs(prefs);
     var locks = [];
@@ -1619,6 +1634,15 @@
       }),
       l: locks
     };
+    if (Array.isArray(p.dislikedRecipes) && p.dislikedRecipes.length > 0) {
+      payload.dl = p.dislikedRecipes;
+    }
+    var cfNorm = normalizeCafeHistory(cafeHistory || []).slice(0, 3);
+    if (cfNorm.length > 0) {
+      payload.cf = cfNorm.map(function (e) {
+        return [e.month, e.dayIdx, e.slot, e.cuisineId, e.dishes || ''];
+      });
+    }
     return utf8ToBase64Url(JSON.stringify(payload));
   }
 
@@ -1660,8 +1684,23 @@
         quickOnly: !!raw.q,
         season: raw.s || 'auto',
         excludedIngredients: Array.isArray(raw.ex) ? raw.ex : [],
+        dislikedRecipes: Array.isArray(raw.dl) ? raw.dl : [],
         people: people
       });
+
+      var cafeHistory = [];
+      if (Array.isArray(raw.cf)) {
+        cafeHistory = normalizeCafeHistory(raw.cf.map(function (arr) {
+          if (!Array.isArray(arr) || !arr[0]) return null;
+          return {
+            month: arr[0],
+            dayIdx: arr[1],
+            slot: arr[2],
+            cuisineId: arr[3],
+            dishes: arr[4] || ''
+          };
+        }));
+      }
 
       var daysDef = PPApp.DAYS || [
         { id: 'mon' }, { id: 'tue' }, { id: 'wed' }, { id: 'thu' }, { id: 'fri' }, { id: 'sat' }, { id: 'sun' }
@@ -1707,7 +1746,8 @@
           relaxedCategories: [],
           days: days
         },
-        lockedMeals: lockedMeals
+        lockedMeals: lockedMeals,
+        cafeHistory: cafeHistory
       };
     } catch (e) {
       return null;
@@ -1910,6 +1950,67 @@
     };
   }
 
+  function buildCookAndThawSchedule(plan, recipeMap) {
+    var cookItems = [];
+    var thawNotes = [];
+    if (!plan || !Array.isArray(plan.days)) {
+      return { cookItems: cookItems, thawNotes: thawNotes };
+    }
+    var daysMeta = PPApp.DAYS || [
+      { short: 'Пн' }, { short: 'Вт' }, { short: 'Ср' },
+      { short: 'Чт' }, { short: 'Пт' }, { short: 'Сб' }, { short: 'Вс' }
+    ];
+    for (var d = 0; d < plan.days.length; d++) {
+      var day = plan.days[d];
+      if (!day || !day.meals) continue;
+      var sameLD = !!(day.meals.lunch && day.meals.lunch === day.meals.dinner);
+      var slotsToCheck = sameLD ? ['lunch_dinner'] : ['lunch', 'dinner'];
+      slotsToCheck.forEach(function (slot) {
+        var batch = getSlotBatchInfo(plan, d, slot);
+        if (!batch.isCookDay) return;
+        var rId = slot === 'lunch_dinner' ? day.meals.lunch : day.meals[slot];
+        var r = recipeMap && recipeMap[rId];
+        if (!r) return;
+        var thawItemName = '';
+        if (r.proteinType === 'meat' || r.proteinType === 'poultry' || r.proteinType === 'fish') {
+          var ings = Array.isArray(r.ingredients) ? r.ingredients : [];
+          for (var i = 0; i < ings.length; i++) {
+            var ing = ings[i];
+            if (!ing || ing.aisle !== 'meat' || !ing.name) continue;
+            var low = ing.name.toLowerCase();
+            if (low.indexOf('собственном соку') !== -1 || low.indexOf('консерв') !== -1) continue;
+            thawItemName = ing.name;
+            break;
+          }
+        }
+        var thawDayIdx = (d + 6) % 7;
+        var thawDayShort = (daysMeta[thawDayIdx] && daysMeta[thawDayIdx].short) || '';
+        var dayShort = (daysMeta[d] && daysMeta[d].short) || '';
+        cookItems.push({
+          dayIdx: d,
+          dayShort: dayShort,
+          rangeLabel: batch.rangeLabel,
+          span: batch.span,
+          isBatch: batch.isBatch,
+          slot: slot,
+          title: r.title,
+          emoji: r.emoji || '🍳',
+          thawItem: thawItemName,
+          thawDayShort: thawDayShort
+        });
+        if (thawItemName) {
+          thawNotes.push({
+            thawDayShort: thawDayShort,
+            forDayShort: dayShort,
+            itemName: thawItemName,
+            dishTitle: r.title
+          });
+        }
+      });
+    }
+    return { cookItems: cookItems, thawNotes: thawNotes };
+  }
+
   var Planner = {
     ACTIVITY_LEVELS: ACTIVITY_LEVELS,
     DEFAULT_PEOPLE: DEFAULT_PEOPLE,
@@ -1924,6 +2025,7 @@
     upsertMonthlyCafeEntry: upsertMonthlyCafeEntry,
     removeMonthlyCafeEntry: removeMonthlyCafeEntry,
     getMonthlyCafeRecommendation: getMonthlyCafeRecommendation,
+    buildCookAndThawSchedule: buildCookAndThawSchedule,
     getActiveSeason: getActiveSeason,
     getGoalProfile: getGoalProfile,
     normalizePerson: normalizePerson,
