@@ -3038,3 +3038,114 @@ html[data-theme="dark"] body {
 [data-theme="dark"] .water-row__ml {
   color: #38bdf8;
 }
+
+/* ==================== HUMAN NUTRITION INSIGHTS (v32) ==================== */
+.discretionary-note {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #f4f8f5;
+  border: 1px dashed var(--border);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.water-food-note {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.prep-safety-note {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(33, 94, 67, 0.25);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--primary-dark);
+}
+
+.nutrition-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.nutrition-note {
+  padding: 8px 11px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.38;
+}
+
+.nutrition-note--iron {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.nutrition-note--sodium {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.rainbow-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.rainbow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  opacity: 0.22;
+}
+
+.rainbow-dot--on {
+  opacity: 1;
+}
+
+.rainbow-dot--green { background: #16a34a; }
+.rainbow-dot--red { background: #dc2626; }
+.rainbow-dot--orange { background: #f59e0b; }
+.rainbow-dot--purple { background: #9333ea; }
+.rainbow-dot--white { background: #94a3b8; }
+
+.week-variety-row--micro {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+[data-theme="dark"] .discretionary-note {
+  background: #1a2420;
+  border-color: #2f4238;
+  color: #b7c9be;
+}
+
+[data-theme="dark"] .prep-safety-note {
+  border-top-color: rgba(199, 210, 254, 0.25);
+  color: #c7d2fe;
+}
+
+[data-theme="dark"] .nutrition-note--iron {
+  background: #3b1919;
+  border-color: #7f1d1d;
+  color: #fecaca;
+}
+
+[data-theme="dark"] .nutrition-note--sodium {
+  background: #332712;
+  border-color: #6b4e18;
+  color: #fde68a;
+}

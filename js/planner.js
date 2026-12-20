@@ -255,8 +255,12 @@
     return slot === 'lunch' || slot === 'dinner';
   }
 
-  function assignSlotBlocks(basePool, blocks) {
+  function assignSlotBlocks(basePool, blocks, opts) {
     var shuffled = shuffleArray(basePool);
+    var nonFish = shuffled.filter(function (r) {
+      return !r || r.proteinType !== 'fish';
+    });
+    var avoidFishLong = !!(opts && opts.avoidFishOnLongBlocks);
     var assigned = [];
     var idx = 0;
 
@@ -265,19 +269,21 @@
         assigned.push(null);
         continue;
       }
+      var isLongBlock = avoidFishLong && blocks[b].length >= 3;
+      var activePool = (isLongBlock && nonFish.length > 0) ? nonFish : shuffled;
       var prevId = b > 0 && assigned[b - 1] ? assigned[b - 1].id : null;
       var chosen = null;
 
-      for (var tries = 0; tries < shuffled.length; tries++) {
-        var candidate = shuffled[(idx + tries) % shuffled.length];
-        if (!prevId || shuffled.length < 2 || candidate.id !== prevId) {
+      for (var tries = 0; tries < activePool.length; tries++) {
+        var candidate = activePool[(idx + tries) % activePool.length];
+        if (!prevId || activePool.length < 2 || candidate.id !== prevId) {
           chosen = candidate;
-          idx = (idx + tries + 1) % shuffled.length;
+          idx = (idx + tries + 1) % activePool.length;
           break;
         }
       }
       if (!chosen) {
-        chosen = shuffled[0];
+        chosen = activePool[0];
       }
       assigned.push(chosen);
     }
@@ -290,6 +296,84 @@
       }
     }
     return dayRecipes;
+  }
+
+  function getRecipeNutritionNotes(recipe) {
+    var notes = [];
+    if (!recipe || !Array.isArray(recipe.ingredients)) return notes;
+    var names = recipe.ingredients.map(function (i) {
+      return String((i && i.name) || '').toLowerCase();
+    }).join(' | ');
+    if (/(говядин|гречк|чечевиц|фасоль отварная)/.test(names)) {
+      notes.push({
+        type: 'iron',
+        icon: '🩸',
+        text: 'Железо (норма для женщин 18 мг/д): сочетайте с овощами или лимонным соком (витамин C усиливает усвоение), а чай и кофе лучше через 30–40 мин после еды.'
+      });
+    }
+    if (/(соевый соус|огурец соленый|тунец в собственном соку)/.test(names)) {
+      notes.push({
+        type: 'sodium',
+        icon: '🧂',
+        text: 'Контроль натрия (<2300 мг/д): в составе уже есть соленый продукт — досаливайте блюдо минимально.'
+      });
+    }
+    return notes;
+  }
+
+  function computeWeekNutritionInsights(plan, recipeMap) {
+    var groups = { green: false, red: false, orange: false, purple: false, white: false };
+    var ironDays = 0;
+    var calciumDays = 0;
+    var potassiumDays = 0;
+    if (!plan || !Array.isArray(plan.days)) {
+      return {
+        rainbow: { count: 0, total: 5, groups: groups },
+        micronutrients: { ironDays: 0, calciumDays: 0, potassiumDays: 0 }
+      };
+    }
+    var colorRe = {
+      green: /(огурец|капуста свежая|стручковая фасоль|салат листовой|зелень свежая|кабачок|киви)/,
+      red: /(томат|перец болгарский|яблоко)/,
+      orange: /(морковь|тыква|апельсин|мандарин|грейпфрут|хурма|персик|банан|груша)/,
+      purple: /(свекла|ягоды|сливы)/,
+      white: /(лук репчатый|чеснок|цветная капуста|шампиньоны|картофель)/
+    };
+    var ironRe = /(говядин|гречк|чечевиц|фасоль отварная)/;
+    var calciumRe = /(творог|йогурт|сыр легкий|молоко|капуста свежая)/;
+    var potassiumRe = /(картофель|банан|фасоль отварная|чечевиц|томат|свекла|тыква)/;
+
+    plan.days.forEach(function (day) {
+      if (!day || !day.meals) return;
+      var dayIron = false, dayCa = false, dayK = false;
+      Object.keys(day.meals).forEach(function (slot) {
+        var r = recipeMap[day.meals[slot]];
+        if (!r || !Array.isArray(r.ingredients)) return;
+        r.ingredients.forEach(function (ing) {
+          var n = String((ing && ing.name) || '').toLowerCase();
+          if (!n) return;
+          if (!groups.green && colorRe.green.test(n)) groups.green = true;
+          if (!groups.red && colorRe.red.test(n)) groups.red = true;
+          if (!groups.orange && colorRe.orange.test(n)) groups.orange = true;
+          if (!groups.purple && colorRe.purple.test(n)) groups.purple = true;
+          if (!groups.white && colorRe.white.test(n)) groups.white = true;
+          if (!dayIron && ironRe.test(n)) dayIron = true;
+          if (!dayCa && calciumRe.test(n)) dayCa = true;
+          if (!dayK && potassiumRe.test(n)) dayK = true;
+        });
+      });
+      if (dayIron) ironDays += 1;
+      if (dayCa) calciumDays += 1;
+      if (dayK) potassiumDays += 1;
+    });
+
+    var count = (groups.green ? 1 : 0) + (groups.red ? 1 : 0) + (groups.orange ? 1 : 0) +
+      (groups.purple ? 1 : 0) + (groups.white ? 1 : 0);
+
+    return {
+      rainbow: { count: count, total: 5, groups: groups },
+      micronutrients: { ironDays: ironDays, calciumDays: calciumDays, potassiumDays: potassiumDays }
+    };
   }
 
   function buildRecipeMap(recipes) {
@@ -636,7 +720,7 @@
         slotDayRecipes.breakfast = assignSlotBlocks(categoryPools.breakfast, bBlocks);
 
         var mainBlocks = isBatchSlot('lunch', p) ? getPrepBlocks(p.prepDays) : getPrepBlocks(1);
-        var mainAssigned = assignSlotBlocks(categoryPools.lunch_dinner, mainBlocks);
+        var mainAssigned = assignSlotBlocks(categoryPools.lunch_dinner, mainBlocks, { avoidFishOnLongBlocks: true });
         slotDayRecipes.lunch = mainAssigned;
         slotDayRecipes.dinner = mainAssigned;
 
@@ -650,7 +734,8 @@
         slots.forEach(function (slot) {
           var cat = slot;
           var blocks = isBatchSlot(slot, p) ? getPrepBlocks(p.prepDays) : getPrepBlocks(1);
-          slotDayRecipes[slot] = assignSlotBlocks(categoryPools[cat], blocks);
+          var slotOpts = (slot === 'lunch' || slot === 'dinner') ? { avoidFishOnLongBlocks: true } : null;
+          slotDayRecipes[slot] = assignSlotBlocks(categoryPools[cat], blocks, slotOpts);
         });
       }
 
@@ -840,6 +925,9 @@
         }
       }
 
+      var insights = computeWeekNutritionInsights(tempPlan, recipeMap);
+      fitness += insights.rainbow.count * 2;
+
       if (fitness > bestFitness) {
         bestFitness = fitness;
         bestDays = candidateDays;
@@ -963,6 +1051,12 @@
       if (heartyPoolC.length >= 4) {
         poolC = heartyPoolC;
       }
+      if (batchC.span >= 3) {
+        var nonFishPoolC = poolC.filter(function (r) { return !r || r.proteinType !== 'fish'; });
+        if (nonFishPoolC.length > 0) {
+          poolC = nonFishPoolC;
+        }
+      }
       if (poolC.length === 0) {
         poolC = (recipes || []).filter(function (r) {
           return (r.category === 'lunch' || r.category === 'dinner') && r.id !== currentIdC;
@@ -1004,6 +1098,12 @@
     var pool = res.pool.filter(function (r) {
       return r.id !== currentId;
     });
+    if ((slot === 'lunch' || slot === 'dinner') && batch.span >= 3) {
+      var nonFishPool = pool.filter(function (r) { return !r || r.proteinType !== 'fish'; });
+      if (nonFishPool.length > 0) {
+        pool = nonFishPool;
+      }
+    }
 
     if (pool.length === 0) {
       pool = (recipes || []).filter(function (r) {
@@ -1621,6 +1721,8 @@
     computeDayBalance: computeDayBalance,
     computeDayCombinedInfo: computeDayCombinedInfo,
     computeWeekBalance: computeWeekBalance,
+    computeWeekNutritionInsights: computeWeekNutritionInsights,
+    getRecipeNutritionNotes: getRecipeNutritionNotes,
     buildShoppingList: buildShoppingList,
     formatPlanAsText: formatPlanAsText,
     formatShoppingListAsText: formatShoppingListAsText

@@ -6,7 +6,7 @@
   var RecipeGenerator = PPApp.RecipeGenerator;
 
   var STORAGE_KEYS = {
-    plan: 'pp_plan_v16',
+    plan: 'pp_plan_v17',
     prefs: 'pp_prefs_v5',
     favorites: 'pp_favorites_v1',
     shoppingChecked: 'pp_shopping_checked_v1',
@@ -720,6 +720,17 @@
       tipEl.hidden = true;
     }
 
+    var discEl = document.getElementById('summary-discretionary');
+    if (discEl) {
+      var discParts = combined.people.map(function (entry) {
+        var ic = entry.person.gender === 'female' ? '👩' : '👨';
+        var buf = Math.max(80, Math.round((entry.norm.targetCalories * 0.06) / 10) * 10);
+        return ic + ' ~' + buf + ' ккал';
+      }).join(' · ');
+      discEl.textContent = '✨ Свободный запас: ' + discParts + ' (на кофе, мед или дольку темного шоколада без вреда для баланса)';
+      discEl.hidden = false;
+    }
+
     var slotMeta = {
       breakfast: { label: 'Завтрак', color: '#D97706', emoji: '🌅' },
       lunch: { label: 'Обед', color: '#059669', emoji: '🥗' },
@@ -831,7 +842,8 @@
           '</div>' +
         '</div>'
       );
-    }).join('');
+    }).join('') +
+      '<div class="water-food-note">💧 ~20% суточной жидкости уже приходит с супами, овощами, салатами и фруктами (IOM) — остальное добираем водой и напитками.</div>';
   }
 
   function renderPlanShopping() {
@@ -980,6 +992,22 @@
           '<span class="variety-chip">🥩 Мясо: ' + pc.meat + '</span>' +
           '<span class="variety-chip">🌱 Раст.: ' + pc.plant + '</span>' +
         '</div>' +
+        (function () {
+          var insights = Planner.computeWeekNutritionInsights(state.plan, recipeMap);
+          var g = insights.rainbow.groups;
+          var mn = insights.micronutrients;
+          var dots = ['green', 'red', 'orange', 'purple', 'white'].map(function (cKey) {
+            return '<span class="rainbow-dot rainbow-dot--' + cKey + (g[cKey] ? ' rainbow-dot--on' : '') + '"></span>';
+          }).join('');
+          return (
+            '<div class="week-variety-row week-variety-row--micro">' +
+              '<span class="variety-chip' + (insights.rainbow.count >= 4 ? ' variety-chip--ok' : '') + '">🌈 Радуга: ' + insights.rainbow.count + '/5<span class="rainbow-dots">' + dots + '</span></span>' +
+              '<span class="variety-chip' + (mn.ironDays >= 4 ? ' variety-chip--ok' : '') + '">🩸 Железо: ' + mn.ironDays + '/7 дн.</span>' +
+              '<span class="variety-chip' + (mn.calciumDays >= 5 ? ' variety-chip--ok' : '') + '">🦴 Кальций: ' + mn.calciumDays + '/7 дн.</span>' +
+              '<span class="variety-chip' + (mn.potassiumDays >= 6 ? ' variety-chip--ok' : '') + '">⚡ Калий: ' + mn.potassiumDays + '/7 дн.</span>' +
+            '</div>'
+          );
+        })() +
       '</div>';
 
     state.plan.days.forEach(function (dayPlan, idx) {
@@ -1300,11 +1328,28 @@
         ? '🍲 Одно блюдо сразу на обед и ужин — выберите масштаб'
         : '👥 Готовим сразу на всех — выберите масштаб';
 
+    var prepSafetyHtml = '';
+    if (state.activeRecipeBatch && state.activeRecipeBatch.isBatch) {
+      var safetyText = recipe.proteinType === 'fish'
+        ? '🧊 Хранение: уберите в холодильник (≤4 °C) за 2 ч · рыбу лучше съесть за 1–2 дня · разморозка только в холодильнике.'
+        : '🧊 Хранение: уберите в холодильник (≤4 °C) за 2 ч · безопасно хранится 2–3 дня · мясо размораживайте в холодильнике.';
+      prepSafetyHtml = '<div class="prep-safety-note">' + safetyText + '</div>';
+    }
+
+    var nutritionNotesList = Planner.getRecipeNutritionNotes ? Planner.getRecipeNutritionNotes(recipe) : [];
+    var nutritionNotesHtml = nutritionNotesList.length > 0
+      ? '<div class="nutrition-notes">' + nutritionNotesList.map(function (nt) {
+          return '<div class="nutrition-note nutrition-note--' + escapeHtml(nt.type) + '">' + nt.icon + ' ' + escapeHtml(nt.text) + '</div>';
+        }).join('') + '</div>'
+      : '';
+
     var prepBannerHtml =
       '<div class="prep-banner">' +
         '<div class="prep-banner__title">' + prepBannerTitle + '</div>' +
         '<div class="prep-banner__presets">' + presetChips + '</div>' +
+        prepSafetyHtml +
       '</div>' +
+      nutritionNotesHtml +
       platingGuideHtml;
 
     var plateBadges = '';
